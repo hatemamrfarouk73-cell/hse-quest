@@ -554,6 +554,7 @@
       for (const tk of w.tokens) if (vis(tk.x - 20, 40)) A.drawToken(ctx, tk, t);
       w.dyn.draw(ctx, t, vis);
 
+      this.player.working = this.mode === 'dialog';
       if (this.mode !== 'title') this.player.draw(ctx, st.ppe, t);
 
       for (const v of w.vents) if (vis(v.x - 160, v.w + 320)) A.drawVent(ctx, v, t);

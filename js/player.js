@@ -130,7 +130,7 @@
       ctx.translate(this.cx, this.bottom); ctx.scale(this.sqx, this.sqy); ctx.translate(-this.cx, -this.bottom);
       H.art.drawPlayer(ctx, this.cx, this.bottom, {
         facing: this.facing, walk: this.walk, air: !this.onGround, vy: this.vy,
-        speed: Math.abs(this.vx), ppe, time, blink: this.blinkT < 0, hurt,
+        speed: Math.abs(this.vx), ppe, time, blink: this.blinkT < 0, hurt, work: this.working,
         mood: this.stun > 0 || this.invuln > 0.6 ? 'scared' : this.happyT > 0 ? 'happy' : ''
       });
       ctx.restore();

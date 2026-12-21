@@ -1,13 +1,24 @@
-// HSE Quest — main character: adult male HSE engineer, blue coveralls.
+// HSE Quest — main character: the HSE HERO engineer (styled after the supplied character sheet).
 // Collected PPE appears on him: white hard hat, safety glasses, HSE hi-vis vest, gloves, boots, ear defenders.
 // PLACEHOLDER ART — replace A.drawPlayer with the approved sprite sheet when available.
 (function (H) {
   'use strict';
   const A = H.art, C = A.C;
 
-  // (x, y) = feet centre. pose: {facing, walk (phase), air, vy, speed, ppe:Set, blink, hurt, mood: 'happy'|'scared'|''}
+  // (x, y) = feet centre. pose: {facing, walk (phase), air, vy, speed, ppe:Set, blink, hurt,
+  //   mood: 'happy'|'scared'|'', work: bool (operating a station / reporting)}
+  // Style follows the "HSE HERO" character sheet: chibi proportions, navy coveralls with white
+  // reflective bands, yellow HSE vest, red ear defenders, clear goggles, yellow gloves, brown boots.
+  const K = {
+    cov: '#22346a', covDark: '#17244c', band: '#eef3f7', bandDark: '#b8c4d0',
+    vest: '#f4e81c', vestShade: '#d9c90c', vestBand: '#c9d4dd',
+    glove: '#ffc21a', gloveShade: '#e39a00',
+    boot: '#7b4a22', bootLight: '#a8693a', sole: '#3a2414',
+    belt: '#6b4423', pouch: '#8d5b2e', hair: '#3b2516'
+  };
+  A.PLAYER_COLORS = K;
   A.drawPlayer = function (ctx, x, y, pose) {
-    const ppe = pose.ppe, ol = C.ol;
+    const ppe = pose.ppe, ol = C.ol, t = pose.time || 0;
     ctx.save();
     ctx.translate(x, y);
     if (pose.facing < 0) ctx.scale(-1, 1);
@@ -17,130 +28,138 @@
     const ph = pose.walk, air = pose.air;
     const run = Math.min(1, pose.speed / 390);
     const moving = pose.speed > 20 && !air;
-    const swing = moving ? Math.sin(ph) * (0.42 + 0.22 * run) : 0;
-    const bob = moving ? Math.abs(Math.cos(ph)) * (2 + run) : Math.sin(pose.time * 2.2) * 0.8;
-    if (!air) A.shadow(ctx, 0, 1, 20, 4);
-    // lean into a run, lean back a little in the air
-    ctx.rotate(moving ? run * 0.11 : air ? (pose.vy < 0 ? -0.05 : 0.04) : 0);
+    const work = pose.work && !air;
+    const cheer = pose.mood === 'happy' && !moving && !air && !work;
+    const swing = moving ? Math.sin(ph) * (0.5 + 0.3 * run) : 0;
+    let bob = moving ? Math.abs(Math.cos(ph)) * (2 + 1.5 * run) : Math.sin(t * 2.4) * 0.8;
+    if (cheer) bob = -Math.abs(Math.sin(t * 7)) * 4;                  // little celebration hops
+    if (!air) A.shadow(ctx, 0, 1, 21, 4);
+    ctx.rotate(moving ? run * 0.14 : air ? (pose.vy < 0 ? -0.05 : 0.05) : 0);
 
-    const hipY = -30 - bob;
-    const coverall = C.blue, coverallDark = C.blueDark, refl = '#dfe7ee';
+    const hipY = -25 - bob;
     function leg(angle, back) {
       ctx.save();
-      ctx.translate(back ? -3 : 3, hipY);
+      ctx.translate(back ? -5 : 4, hipY);
       ctx.rotate(angle);
-      A.rrect(ctx, -6, 0, 12, 24, 5, back ? coverallDark : coverall, ol, 2.2);
-      A.rect(ctx, -6, 12, 12, 3, back ? '#b9c6d0' : refl); // reflective band
+      // knee bend when tucked in the air
+      A.rrect(ctx, -6.5, -2, 13, 16, 5, back ? K.covDark : K.cov, ol, 2.2);
+      A.rect(ctx, -6.5, 7, 13, 3, back ? K.bandDark : K.band);
       if (ppe.has('boots')) {
-        A.rrect(ctx, -7, 19, 20, 12, 4, '#4a3324', ol, 2.2);   // leather boot
-        A.rrect(ctx, 7, 22, 7, 8, 3, '#7a5a40');                 // steel toe cap
-        A.rect(ctx, -7, 28, 21, 3.5, '#1b1410');                  // sole
-        for (let k = -5; k < 12; k += 4) A.line(ctx, k, 31, k + 2, 31, '#3a2a1e', 1.2);
-        A.line(ctx, -4, 21, 3, 21, '#c9b27a', 1.5);               // laces
+        A.rrect(ctx, -6.5, 12, 13, 8, 3, back ? '#5f3919' : K.boot, ol, 2);       // boot shaft
+        A.rrect(ctx, -6.5, 17, 19, 8, 4, back ? '#6a4020' : K.bootLight, ol, 2.2); // foot + toe cap
+        A.rect(ctx, -6.5, 23, 19.5, 2.5, K.sole);
+        A.line(ctx, -3, 14.5, 3, 14.5, '#d7b77c', 1.3);
       } else {
-        A.rrect(ctx, -6, 21, 17, 9, 4, '#e7ecef', ol, 2.2);
-        A.rect(ctx, -6, 27, 17, 3, '#9aa8b2');
-        A.line(ctx, -2, 23, 6, 23, '#4fb6ec', 2);
+        A.rrect(ctx, -6, 15, 17, 9, 4, '#e7ecef', ol, 2.2);
+        A.rect(ctx, -6, 21.5, 17, 2.5, '#9aa8b2');
+        A.line(ctx, -2, 17.5, 6, 17.5, '#4fb6ec', 2);
       }
       ctx.restore();
     }
+    const shY = -47 - bob;
     function arm(angle, back) {
       ctx.save();
-      ctx.translate(back ? -4 : 2, -55 - bob);
+      ctx.translate(back ? -7 : 2, shY);
       ctx.rotate(angle);
-      A.rrect(ctx, -5, 0, 10, 22, 5, back ? coverallDark : coverall, ol, 2.2);
-      A.rect(ctx, -5, 9, 10, 2.5, back ? '#b9c6d0' : refl);
+      A.rrect(ctx, -5, -1, 10, 15, 5, back ? K.covDark : K.cov, ol, 2.1);
+      A.rect(ctx, -5, 6, 10, 2.6, back ? K.bandDark : K.band);
       if (ppe.has('gloves')) {
-        A.rrect(ctx, -6, 17, 12, 12, 4, '#f39c1f', ol, 2.2);
-        A.rect(ctx, -6, 17, 12, 3, '#d67d0e');
-      } else A.circle(ctx, 0, 23, 5.5, C.skin, ol, 2);
+        A.rrect(ctx, -5, 11, 10, 4, 1.5, back ? K.gloveShade : K.glove, ol, 1.6);  // cuff
+        A.circle(ctx, 0, 18.5, 5.6, back ? K.gloveShade : K.glove, ol, 2);
+        A.circle(ctx, 4, 16.5, 2.2, back ? K.gloveShade : K.glove, ol, 1.4);        // thumb
+      } else A.circle(ctx, 0, 17.5, 4.6, C.skin, ol, 2);
       ctx.restore();
     }
     let la = swing, lb = -swing;
-    if (air) { la = pose.vy < 0 ? -0.6 : -0.25; lb = pose.vy < 0 ? 0.5 : 0.3; }
-    let aa = -swing * 1.1, ab = swing * 1.1;
-    if (air) { aa = -2.3; ab = -0.6; }
-    if (pose.mood === 'happy' && !moving && !air) { aa = -2.6 + Math.sin(pose.time * 10) * 0.25; } // celebratory wave
+    if (air) { la = pose.vy < 0 ? -0.95 : -0.35; lb = pose.vy < 0 ? 0.55 : 0.35; }
+    let aa = -swing * 1.15, ab = swing * 1.15;
+    if (air) { aa = pose.vy < 0 ? -2.6 : -2.0; ab = -0.7; }
+    if (work) { const c = Math.sin(t * 7) * 0.28; aa = -1.4 + c; ab = -1.65 - c; }   // turning a valve / operating
+    if (cheer) { aa = -2.95 + Math.sin(t * 9) * 0.15; ab = -2.75 - Math.sin(t * 9) * 0.15; }
     leg(lb, true);
     arm(ab, true);
 
-    // ---- torso: coverall with collar, chest pocket, belt + radio ----
-    const ty = -61 - bob;
-    A.rrect(ctx, -12, ty, 24, 35, 7, coverall, ol, 2.4);
-    A.poly(ctx, [-6, ty + 1, 0, ty + 7, 6, ty + 1, 4, ty - 1, -4, ty - 1]); A.fillStroke(ctx, coverallDark, ol, 1.6);
-    A.rect(ctx, -12, ty + 27, 24, 5, '#2b2f33');                       // belt
-    A.rect(ctx, -2, ty + 27, 5, 5, '#c9b27a');                          // buckle
-    A.rrect(ctx, -15, ty + 22, 6, 10, 2, '#2b2f33', ol, 1.5);            // radio
-    A.line(ctx, -13, ty + 22, -13, ty + 15, '#2b2f33', 1.8);
-    A.circle(ctx, -13, ty + 15, 1.2, '#e2412f');
+    // ---- torso: coverall, belt, tool pouch, vest, radio ----
+    const ty = -50 - bob;
+    A.rrect(ctx, -15, ty, 30, 28, 9, K.cov, ol, 2.4);
+    A.rect(ctx, -15, ty + 21, 30, 4.5, K.belt);
+    A.rect(ctx, 3, ty + 21, 4.5, 4.5, '#d7b77c');
+    A.rrect(ctx, -18, ty + 18, 8, 10, 2.5, K.pouch, ol, 1.6);           // tool pouch on the hip
+    A.line(ctx, -18, ty + 21, -10, ty + 21, '#6b4423', 1.4);
     if (ppe.has('vest')) {
-      A.rrect(ctx, -13, ty + 2, 26, 25, 5, '#e9f53b', ol, 2.4);
-      A.rect(ctx, -13, ty + 10, 26, 4, '#d8e1e8'); A.rect(ctx, -13, ty + 19, 26, 4, '#d8e1e8');
-      A.line(ctx, 0, ty + 2, 0, ty + 27, '#b9c400', 1.5);                 // zip
-      A.rrect(ctx, 3, ty + 3, 7, 6, 1.5, '#ffffff', ol, 1);               // ID badge
-      A.rect(ctx, 3, ty + 3, 7, 2, C.blue);
-      A.text(ctx, 'HSE', -6, ty + 6.5, { size: 5.5, color: C.navy, weight: '900' });
+      A.rrect(ctx, -14, ty + 1, 28, 21, 6, K.vest, ol, 2.3);
+      A.rect(ctx, -14, ty + 8.5, 28, 3.4, K.vestBand); A.rect(ctx, -14, ty + 15, 28, 3.4, K.vestBand);
+      A.line(ctx, 3, ty + 2, 3, ty + 21, K.vestShade, 1.4);
+      A.text(ctx, 'HSE', -3, ty + 5.3, { size: 6, color: C.navy, weight: '900' });
     } else {
-      A.line(ctx, 0, ty + 3, 0, ty + 25, '#173f6c', 1.6);
-      A.rrect(ctx, 3, ty + 6, 7, 6, 1.5, '#173f6c');
-      A.line(ctx, 8, ty + 4, 8, ty + 8, '#e2412f', 1.5);                  // pen
+      A.line(ctx, 3, ty + 3, 3, ty + 20, K.covDark, 1.6);
+      A.rect(ctx, -15, ty + 10, 30, 2.6, K.band);
+      A.rrect(ctx, 5, ty + 4, 6, 5, 1.5, K.covDark);
     }
+    // radio clipped on the chest strap
+    A.rrect(ctx, 10, ty + 4, 4.5, 8, 1.5, '#2b2f33', ol, 1.3);
+    A.line(ctx, 12, ty + 4, 12, ty - 1, '#2b2f33', 1.6);
     leg(la, false);
 
-    // ---- head ----
-    const hy = -71 - bob;
-    A.rect(ctx, -4, hy + 6, 8, 6, C.skinShade);
-    A.circle(ctx, 1, hy, 11, C.skin, ol, 2.2);
-    A.circle(ctx, -6, hy + 1, 3.2, C.skinShade, ol, 1.5);
-    // hair at the back of the head / sideburn
-    ctx.beginPath(); ctx.arc(1, hy, 11, Math.PI * 0.62, Math.PI * 1.12); ctx.lineTo(-4, hy - 2); ctx.closePath();
-    A.fillStroke(ctx, '#4a3020');
-    // face
+    // ---- head (big, chibi) ----
+    const hy = -64 - bob, R = 15;
+    A.rect(ctx, -4, hy + 10, 8, 6, C.skinShade);                         // neck
+    A.circle(ctx, 1, hy, R, C.skin, ol, 2.4);
+    // hair at the back of the head
+    ctx.beginPath(); ctx.arc(1, hy, R, Math.PI * 0.6, Math.PI * 1.15); ctx.lineTo(-5, hy - 3); ctx.closePath();
+    A.fillStroke(ctx, K.hair);
     const mood = pose.mood;
-    A.circle(ctx, 8, hy + 3.5, 2.6, 'rgba(240,120,110,0.35)');           // cheek
+    A.circle(ctx, 9, hy + 6, 3, 'rgba(240,120,110,0.35)');              // cheek
+    const ex = 9, ey = hy - 0.5;
     if (mood === 'scared') {
-      A.circle(ctx, 7.5, hy - 1.5, 2.8, '#fff', ol, 1.2); A.circle(ctx, 8.2, hy - 1.5, 1.3, ol);
-      A.circle(ctx, 2.6, hy - 1.5, 2.2, '#fff', ol, 1.1); A.circle(ctx, 3.1, hy - 1.5, 1, ol);
-      A.ellipse(ctx, 7, hy + 5.5, 2, 2.6, '#6b2b22', ol, 1.2);
-      A.line(ctx, 4.5, hy - 7, 10, hy - 5.5, '#5a3b26', 2);
-      ctx.beginPath(); ctx.moveTo(-3, hy - 4); ctx.quadraticCurveTo(-5, hy, -3, hy + 1); ctx.quadraticCurveTo(-1, hy, -3, hy - 4);
+      A.circle(ctx, ex, ey, 3.3, '#fff', ol, 1.2); A.circle(ctx, ex + 0.8, ey, 1.6, ol);
+      A.ellipse(ctx, 9.5, hy + 8, 2.2, 2.8, '#6b2b22', ol, 1.2);
+      ctx.beginPath(); ctx.moveTo(-4, hy - 5); ctx.quadraticCurveTo(-6.5, hy, -4, hy + 1.5); ctx.quadraticCurveTo(-1.5, hy, -4, hy - 5);
       A.fillStroke(ctx, '#9fdcff', '#2a64a8', 1);                        // sweat drop
     } else {
-      if (pose.blink) { A.line(ctx, 5.5, hy - 1, 9.5, hy - 1, ol, 1.8); A.line(ctx, 1.2, hy - 1, 3.6, hy - 1, ol, 1.5); }
-      else if (mood === 'happy') {
-        for (const [ex, r] of [[7.5, 2.4], [2.6, 1.8]]) { ctx.beginPath(); ctx.arc(ex, hy, r, Math.PI * 1.1, Math.PI * 1.9); ctx.strokeStyle = ol; ctx.lineWidth = 1.8; ctx.stroke(); }
-      } else {
-        A.circle(ctx, 7.5, hy - 1, 2, ol); A.circle(ctx, 8.1, hy - 1.7, 0.7, '#fff');
-        A.circle(ctx, 2.6, hy - 1, 1.5, ol);
-      }
-      A.line(ctx, 4.5, hy - 5.5, 10, hy - 6, '#5a3b26', 2);
+      if (pose.blink) A.line(ctx, ex - 2.5, ey, ex + 2.5, ey, ol, 1.8);
+      else if (mood === 'happy') { ctx.beginPath(); ctx.arc(ex, ey + 1, 2.6, Math.PI * 1.1, Math.PI * 1.9); ctx.strokeStyle = ol; ctx.lineWidth = 2; ctx.stroke(); }
+      else { A.ellipse(ctx, ex, ey, 2, 2.7, ol); A.circle(ctx, ex + 0.7, ey - 1, 0.8, '#fff'); }
       ctx.beginPath();
-      if (mood === 'happy') { ctx.arc(6.5, hy + 3.5, 3.6, 0.15, Math.PI * 0.85); ctx.closePath(); A.fillStroke(ctx, '#8a2f26', ol, 1.4); }
-      else { ctx.arc(7, hy + 4.5, 3, 0.15, Math.PI * 0.8); ctx.strokeStyle = ol; ctx.lineWidth = 1.6; ctx.stroke(); }
+      if (mood === 'happy') { ctx.arc(9, hy + 6, 4, 0.1, Math.PI * 0.85); ctx.closePath(); A.fillStroke(ctx, '#8a2f26', ol, 1.4); }
+      else { ctx.arc(9.5, hy + 6, 3.2, 0.2, Math.PI * 0.75); ctx.strokeStyle = ol; ctx.lineWidth = 1.7; ctx.stroke(); }
     }
-    A.circle(ctx, 12, hy + 1.5, 2, C.skinShade);                       // nose
+    A.circle(ctx, 15, hy + 2.5, 2, C.skinShade);                       // nose
     if (ppe.has('goggles')) {
-      A.line(ctx, -9, hy - 2, 2, hy - 2, '#26333d', 2.5);
-      A.rrect(ctx, 1, hy - 5.5, 12.5, 7.5, 3, 'rgba(150,215,255,0.85)', '#26333d', 2);
-      A.line(ctx, 4, hy - 4, 8, hy - 4, '#fff', 1.4);
-    }
+      A.line(ctx, -12, hy - 3, 4, hy - 3, '#1d252c', 3);                // strap
+      A.rrect(ctx, 3, hy - 7.5, 14, 10, 4, 'rgba(175,225,255,0.78)', '#1d252c', 2.2);
+      A.line(ctx, 6, hy - 5.5, 10, hy - 5.5, '#fff', 1.5);
+      A.line(ctx, 13.5, hy - 5, 13.5, hy - 2, 'rgba(255,255,255,0.7)', 1.2);
+    } else A.line(ctx, ex - 3, ey - 5, ex + 3, ey - 5.5, '#5a3b26', 2);
     if (ppe.has('hardhat')) {
-      ctx.beginPath(); ctx.ellipse(1, hy - 7, 13.5, 11.5, 0, Math.PI, 0); ctx.closePath();
-      A.fillStroke(ctx, '#ffffff', ol, 2.4, { x: -12.5, y: hy - 18.5, w: 27, h: 23, m: 'r' });
-      A.rrect(ctx, -13, hy - 9, 31, 4.5, 2, '#eef3f6', ol, 2);
-      A.line(ctx, 1, hy - 18, 1, hy - 10, '#cfd9e0', 2.2);
-      A.rect(ctx, -9, hy - 14, 7, 3, C.green);
-      A.rect(ctx, -6.9, hy - 15.5, 2.8, 6, C.green);
+      ctx.beginPath(); ctx.ellipse(1.5, hy - 9, 16.5, 14.5, 0, Math.PI, 0); ctx.closePath();
+      A.fillStroke(ctx, '#ffffff', ol, 2.5, { x: -15, y: hy - 23.5, w: 33, h: 29, m: 'r' });
+      A.rrect(ctx, -15, hy - 11.5, 36, 5, 2.5, '#eef3f6', ol, 2.1);        // brim, longer at the front
+      A.line(ctx, 1.5, hy - 23, 1.5, hy - 12, '#d3dde4', 2.4);            // ridge
+      A.rect(ctx, 6, hy - 19, 7.5, 3, C.green);                           // green cross
+      A.rect(ctx, 8.25, hy - 21.3, 3, 7.6, C.green);
     } else {
-      ctx.beginPath(); ctx.ellipse(0, hy - 5, 11.5, 8, -0.2, Math.PI * 0.95, Math.PI * 2.1); ctx.closePath();
-      A.fillStroke(ctx, '#4a3020', ol, 2);
-      A.line(ctx, 4, hy - 11, 9, hy - 7, '#6b4a33', 1.5);
+      ctx.beginPath(); ctx.ellipse(0, hy - 6, 15, 10, -0.15, Math.PI * 0.95, Math.PI * 2.08); ctx.closePath();
+      A.fillStroke(ctx, K.hair, ol, 2);
+      A.line(ctx, 5, hy - 14, 11, hy - 9, '#5c3c26', 1.6);
     }
     if (ppe.has('hearing')) {
-      ctx.beginPath(); ctx.arc(-4, hy - 4, 12.5, Math.PI * 1.15, Math.PI * 1.85); ctx.strokeStyle = '#333'; ctx.lineWidth = 3; ctx.stroke();
-      A.rrect(ctx, -10.5, hy - 5, 9, 12, 3.5, '#e8453c', ol, 2);
+      if (!ppe.has('hardhat')) { ctx.beginPath(); ctx.arc(-2, hy - 2, 15.5, Math.PI * 1.2, Math.PI * 1.8); ctx.strokeStyle = '#20262c'; ctx.lineWidth = 3.4; ctx.stroke(); }
+      else A.rrect(ctx, -5.5, hy - 8, 5, 6, 1.5, '#20262c');              // strap up under the brim
+      A.circle(ctx, -3, hy + 1, 7, '#20262c', ol, 1.8);                    // cup base
+      A.circle(ctx, -2.5, hy + 1, 5.8, '#e8312a', ol, 2);                  // red cup
+      A.circle(ctx, -1, hy - 1, 1.8, 'rgba(255,255,255,0.55)');
     }
     arm(aa, false);
+    if (cheer) {                                                          // celebration sparkles
+      ctx.save(); ctx.strokeStyle = '#ffcf1a'; ctx.lineWidth = 2.4;
+      for (let k = 0; k < 5; k++) {
+        const an = -Math.PI / 2 + (k - 2) * 0.48, r0 = 30 + Math.sin(t * 9 + k) * 2;
+        ctx.beginPath(); ctx.moveTo(Math.cos(an) * r0, hy - 6 + Math.sin(an) * r0);
+        ctx.lineTo(Math.cos(an) * (r0 + 7), hy - 6 + Math.sin(an) * (r0 + 7)); ctx.stroke();
+      }
+      ctx.restore();
+    }
     ctx.restore();
   };
 
@@ -170,12 +189,12 @@
         A.text(ctx, 'HSE', 0, 13.5, { size: 6.5, color: C.navy, weight: '900' });
         break;
       case 'gloves':
-        A.rrect(ctx, -14, -6, 14, 20, 5, '#f39c1f', ol, 2.5);
-        A.rrect(ctx, -12, -16, 4, 12, 2, '#f39c1f', ol, 2);
-        A.rrect(ctx, -7, -17, 4, 13, 2, '#f39c1f', ol, 2);
-        A.rrect(ctx, 2, -4, 14, 20, 5, '#f7b23f', ol, 2.5);
-        A.rrect(ctx, 4, -14, 4, 12, 2, '#f7b23f', ol, 2);
-        A.rrect(ctx, 9, -15, 4, 13, 2, '#f7b23f', ol, 2);
+        A.rrect(ctx, -14, -6, 14, 20, 5, '#ffc21a', ol, 2.5);
+        A.rrect(ctx, -12, -16, 4, 12, 2, '#ffc21a', ol, 2);
+        A.rrect(ctx, -7, -17, 4, 13, 2, '#ffc21a', ol, 2);
+        A.rrect(ctx, 2, -4, 14, 20, 5, '#ffd34d', ol, 2.5);
+        A.rrect(ctx, 4, -14, 4, 12, 2, '#ffd34d', ol, 2);
+        A.rrect(ctx, 9, -15, 4, 13, 2, '#ffd34d', ol, 2);
         break;
       case 'boots':
         A.poly(ctx, [-16, -16, -4, -16, -4, 4, 6, 6, 8, 14, -16, 14]); A.fillStroke(ctx, '#4a3324', ol, 2.5);
