@@ -6,29 +6,34 @@
 
 - `idle_01..04.png`: full-PPE idle frames, 543×724. They are the cells of `HSE_Idle_Sprite_Sheet.png` and are used at full size on the title screen.
 - `source/idle_no_ppe_sheet.png`: no-PPE idle.
-- `source/walk_no_ppe_sheet.png`: no-PPE walk.
-- `source/walk_ppe_sheet.png`: walk with helmet, goggles, vest and gloves.
+- `source/walk8/`: the aligned 8-frame walk in 4 PPE stages (No PPE · Helmet · Helmet + Goggles + Vest · Full PPE).
+- `source/jump_sheet.png`: the 8-frame jump in 6 PPE stages (No PPE · Helmet · + Goggles · + Ear · + Vest · Full PPE).
 
 **`rig/`:** the in-game character, built by `tools/hero-rig`.
 
-- Per frame there is the no-PPE body (`base`), the same body with the hair hidden under the helmet (`base_hat`), and one layer each for `helmet`, `goggles`, `earmuffs`, `vest` and `gloves`.
-- The layers are cut from the approved full-PPE frames and lined up on the body. Nothing is redrawn, with one exception: the walk sheets have no ear defenders, so the walk frames reuse the ear defenders from idle frame 1, placed relative to the helmet.
+- Per frame there is the no-PPE body (`base`), the body wearing the helmet (`base_hat`), and one layer each for
+  `goggles`, `earmuffs`, `vest`, `gloves` and, in the jump set, `boots`. Idle also has a separate `helmet` layer.
+- Each layer is cut from the supplied PPE stage and lined up on the body. Nothing is redrawn.
+- In the jump sheet the Helmet + Goggles row is missing the goggles in some frames, so the goggles come from the Ear row.
 
 ## Animation states and the frames they use
 
 | State | Frames used | Art still needed for a proper version |
 |---|---|---|
-| Idle | no-PPE idle 1–4 at 6 fps | — |
-| Walk | no-PPE walk 1–6, advanced by distance walked | — |
-| Run | the walk frames, cycling faster with speed | **run cycle** (no PPE + PPE), about 6 frames |
-| Jump | walk frame 3 (one leg lifted) | **jump / rising pose** (no PPE + PPE) |
-| Fall | walk frame 2 (stride) | **falling pose** (no PPE + PPE) |
+| Idle | idle 1–4 at 6 fps | — |
+| Walk | walk 1–8, advanced by distance walked | — |
+| Jump | jump 3 (push-off), 4 (rising), 5 (top of the arc), chosen by vertical speed | — |
+| Fall | jump 6 (coming down) | a separate falling loop is optional |
+| Landing | jump 7 (crouch) for 0.12 s | — |
+| Run | the walk frames, cycling faster with speed | **run cycle**, 8 frames, same 4 PPE stages as the walk |
 | Interact | idle frames | **interact** (hands working a valve or panel), about 4 frames |
 | Celebrate | idle frames | **celebrate** (arms up), about 4 frames |
 
+Jump frames 1, 2 and 8 (standing / crouch before take-off) are kept in the rig but not shown: take-off in the game is instant.
+
 ## Other art that is missing
 
-- **Ordinary work shoes for the no-PPE body.** Every no-PPE frame supplied already wears brown safety boots, so collecting the safety boots counts in the game but can't change the picture.
-- **Ear defenders in the walk sheet.** They are currently copied from the idle art.
-- **Matching frames for each new state.** Every state in the table needs a no-PPE frame plus a full-PPE frame in exactly the same pose, the same pair as the walk sheets.
-- **Mirrored "HSE" lettering.** Facing left mirrors the art, so the vest lettering reads backwards. The fix is a separate lettering layer, or left-facing frames.
+- **Ordinary work shoes for the no-PPE idle and walk bodies.** They already wear brown safety boots, so collecting the
+  boots only changes the picture while jumping (the jump sheet has black shoes without PPE).
+- **Mirrored "HSE" lettering.** Facing left mirrors the art, so the vest lettering reads backwards. The fix is a
+  separate lettering layer, or left-facing frames.

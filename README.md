@@ -13,7 +13,7 @@ No original HSE Quest source or approved art was supplied (the handoff zip held 
 
 | Asset | Where |
 |---|---|
-| Player — **approved HSE HERO art**: no-PPE body + per-frame PPE layers (helmet, goggles, ear defenders, vest, gloves) appear as each item is collected; idle/walk/run/jump/fall/interact/celebrate states | `js/art/art-hero-sprite.js` (+ `js/art/hero-rig-data.js`, `assets/hero/rig/`). Built by `tools/hero-rig`. Missing art (run, jump, fall, interact, celebrate, plain shoes) is listed in `assets/hero/README.md`. |
+| Player — **approved HSE HERO art**: no-PPE body + per-frame PPE layers (helmet, goggles, ear defenders, vest, gloves, boots) appear as each item is collected; idle ×4, walk ×8 and jump ×8 frames, plus run/fall/landing/interact/celebrate states | `js/art/art-hero-sprite.js` (+ `js/art/hero-rig-data.js`, `assets/hero/rig/`). Built by `tools/hero-rig`. Missing art (run, interact, celebrate, plain shoes) is listed in `assets/hero/README.md`. |
 | PPE icons / pickups | `js/art/art-player.js` → `drawPPEIcon`, `drawPPEPickup` |
 | Hazards (one `case` per type) | `js/art/art-objects.js` → `drawHazard` |
 | Task stations, checkpoints, gates, muster point | `js/art/art-objects.js` |

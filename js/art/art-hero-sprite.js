@@ -1,13 +1,14 @@
 // HSE Quest — the approved HSE HERO character, drawn from the supplied PNG art (assets/hero).
 //
-// Body: the no-PPE frames (idle ×4, walk ×6). PPE: separate layers per frame (helmet, goggles, ear defenders,
-// vest, gloves) cut from the matching full-PPE frames and registered onto the body by tools/hero-rig
-// (see assets/hero/README.md). Only the items in pose.ppe are drawn, so the engineer visibly puts on each
+// Body: the no-PPE frames (idle ×4, walk ×8, jump ×8). Helmet: in the walk set the supplied Helmet stage is used as the body
+// (base_hat); in the idle set it is a layer. Goggles, ear defenders, vest and gloves: separate layers per frame, cut
+// from the supplied PPE stages and registered onto the body by tools/hero-rig (see assets/hero/README.md). Only the items in pose.ppe are drawn, so the engineer visibly puts on each
 // item as it is collected, in every animation state.
 //
 // States: idle (breathing loop) · walk / run (frames advance with distance travelled, so feet keep pace with
-// speed) · jump · fall · interact · celebrate. Art for run, jump, fall, interact and celebrate has not been
-// supplied yet; those states re-use the closest supplied frames (listed in assets/hero/README.md).
+// speed) · jump / fall (frame chosen by vertical speed) · landing crouch · interact · celebrate. Art for run, fall,
+// interact and celebrate has not been supplied yet; those states re-use the closest supplied frames
+// (listed in assets/hero/README.md). Boots show only in the jump set (the walk and idle bodies already wear boots).
 // The title screen (large, all PPE) uses the full-resolution idle frames assets/hero/idle_01..04.png.
 // Until the images have loaded the previous code-drawn engineer is used.
 (function (H) {
@@ -20,10 +21,10 @@
   const RIG_H = 703 * RIG.scale;           // that height in rig pixels
   const K = DRAW_H / RIG_H;
   const IDLE_FPS = 6;
-  const WALK_CYCLE = 3.9;                  // player.walk units per 6-frame cycle (≈70 px travelled = two steps)
+  const WALK_CYCLE = 6.6;                  // player.walk units per 8-frame cycle (≈120 px travelled = two strides)
   // ppe id in the game → layer name in the rig
-  const PPE_LAYER = { vest: 'vest', gloves: 'gloves', hearing: 'earmuffs', hardhat: 'helmet', goggles: 'goggles' };
-  const ORDER = ['vest', 'gloves', 'earmuffs', 'helmet', 'goggles'];
+  const PPE_LAYER = { boots: 'boots', vest: 'vest', gloves: 'gloves', hearing: 'earmuffs', hardhat: 'helmet', goggles: 'goggles' };
+  const ORDER = ['boots', 'vest', 'gloves', 'earmuffs', 'helmet', 'goggles'];
 
   let pending = 0, failed = [];
   const cache = {};
@@ -54,10 +55,17 @@
   function pick(pose) {
     const moving = pose.speed > 20 && !pose.air;
     const t = +pose.time || 0;
-    if (pose.air) return pose.vy < 0 ? { state: 'jump', set: 'walk', i: 2 } : { state: 'fall', set: 'walk', i: 1 };
+    if (pose.air) {
+      // supplied jump frames: 3 push-off · 4 rising · 5 top of the arc · 6 coming down
+      const vy = +pose.vy || 0;
+      const i = vy < -620 ? 2 : vy < -220 ? 3 : vy < 220 ? 4 : 5;
+      return { state: i < 5 ? 'jump' : 'fall', set: 'jump', i };
+    }
+    if (pose.land > 0 && !moving) return { state: 'land', set: 'jump', i: 6 };   // landing crouch
     if (moving) {
       const ph = ((pose.walk % WALK_CYCLE) + WALK_CYCLE) % WALK_CYCLE;
-      return { state: pose.speed > 300 ? 'run' : 'walk', set: 'walk', i: Math.floor(ph / WALK_CYCLE * 6) % 6 };
+      const n = states.walk.length;
+      return { state: pose.speed > 300 ? 'run' : 'walk', set: 'walk', i: Math.floor(ph / WALK_CYCLE * n) % n };
     }
     const i = ((Math.floor(t * IDLE_FPS) % 4) + 4) % 4;
     if (pose.work) return { state: 'interact', set: 'idle', i };
@@ -96,7 +104,7 @@
       const fr = states[p.set][p.i];
       ctx.scale(K, K);
       const ox = -fr.anchor[0], oy = -fr.anchor[1];
-      ctx.drawImage(ppe.has('hardhat') ? fr.L.base_hat : fr.L.base, ox, oy);
+      ctx.drawImage(ppe.has('hardhat') ? fr.L.base_hat : fr.L.base, ox, oy);   // base_hat = body wearing the helmet (or the body with the hair tucked under a helmet layer)
       for (const layer of ORDER) {
         const id = Object.keys(PPE_LAYER).find((k) => PPE_LAYER[k] === layer);
         if (ppe.has(id) && fr.L[layer]) ctx.drawImage(fr.L[layer], ox, oy);

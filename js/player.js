@@ -96,7 +96,9 @@
         }
       }
       const landed = !wasGround && this.onGround;
+      this.landT = Math.max(0, (this.landT || 0) - dt);
       if (landed) {
+        this.landT = 0.12;
         const k = Math.min(1, fallV / 1100);
         this.sqx = 1 + 0.28 * k; this.sqy = 1 - 0.26 * k;
       }
@@ -129,7 +131,7 @@
       ctx.save();
       ctx.translate(this.cx, this.bottom); ctx.scale(this.sqx, this.sqy); ctx.translate(-this.cx, -this.bottom);
       H.art.drawPlayer(ctx, this.cx, this.bottom, {
-        facing: this.facing, walk: this.walk, air: !this.onGround, vy: this.vy,
+        facing: this.facing, walk: this.walk, air: !this.onGround, vy: this.vy, land: this.landT,
         speed: Math.abs(this.vx), ppe, time, blink: this.blinkT < 0, hurt, work: this.working,
         mood: this.stun > 0 || this.invuln > 0.6 ? 'scared' : this.happyT > 0 ? 'happy' : ''
       });

@@ -33,7 +33,10 @@ def extract(A,L):
     # helmet: (white|green|lens) component containing the top-most such pixel
     hw=(L['white']|L['green']|L['lens'])&(yy<top+260)
     hcs=[c for c in comps(hw,3000)]
-    helm=min(hcs,key=lambda c:np.where(c)[0].min())
+    t0=min(np.where(c)[0].min() for c in hcs)
+    helm=max([c for c in hcs if np.where(c)[0].min()<=t0+40],key=lambda c:c.sum())
+    for c in hcs:
+        if c is not helm and np.where(c)[0].min()<=t0+40 and np.where(c)[0].max()<np.where(helm)[0].max()+10: helm=helm|c
     hb=np.where(helm)[0].max()
     # goggles: lens pixels just below/at the brim not in helmet
     gl=(L['lens']|L['white'])&~helm&(yy>hb-60)&(yy<hb+70)&(xx>np.where(helm)[1].mean())
@@ -79,14 +82,32 @@ def place(m, A, dx,dy,s,cx,cy,shape):
     M=np.float32([[s,0,(1-s)*cx+dx],[0,s,(1-s)*cy+dy]])
     return cv2.warpAffine(rgba.astype(np.uint8),M,(shape[1],shape[0]),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0))
 
-def build(base_path, ppe_path, vest_mode='class'):
+GSR=np.arange(0.92,1.22,0.02); GR=50; HS=(0.94,0.97,1.0,1.03,1.06,1.09,1.12)
+def build(base_path, ppe_path, vest_mode='class', glove_range=50, head_scales=None):
+    global GR; GR=glove_range
+    hsc=head_scales or HS
     B,LB=load(base_path); P,LP=load(ppe_path); H,W=B.shape[:2]; yy,xx=np.mgrid[0:H,0:W]
     if P.shape[1]!=W:  # pad ppe cell to base width, centred
         pad=np.zeros((H,W,4),np.uint8); o=(W-P.shape[1])//2
         if o>=0: pad[:,o:o+P.shape[1]]=P
         else: pad=P[:,-o:-o+W]
         Image.fromarray(pad).save('/tmp/_p.png'); P,LP=load('/tmp/_p.png')
-    lay=extract(P,LP); res={}
+    res={}
+    # global scale/shift so the legs (unchanged by PPE) coincide
+    alB0=B[:,:,3]>=128; ysB=np.where(alB0)[0]; gB=ysB.max(); hB=gB-ysB.min()
+    leg=np.zeros((H,W),bool); leg[int(gB-hB*0.42):]=True
+    bm=alB0&leg; best=None
+    for s in GSR:
+        for dx in range(-40,41,3):
+            M=np.float32([[s,0,dx+(1-s)*W/2],[0,s,(1-s)*gB]])
+            pa=cv2.warpAffine((P[:,:,3]>=128).astype(np.uint8),M,(W,H))>0
+            pm=pa&leg; i=(pm&bm).sum(); u=(pm|bm).sum()
+            if best is None or i/u>best[0]: best=(i/u,s,dx)
+    _,gs,gdx=best; res['global']=(round(float(gs),2),gdx,round(best[0],3))
+    M=np.float32([[gs,0,gdx+(1-gs)*W/2],[0,gs,(1-gs)*gB]])
+    P=cv2.warpAffine(P,M,(W,H),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0))
+    Image.fromarray(P).save('/tmp/_p.png'); P,LP=classes_path('/tmp/_p.png'); P=P.astype(np.uint8)
+    lay=extract(P,LP); res={'global':res['global']}
     alB=B[:,:,3]; topB=np.where(alB>=128)[0].min()
     # --- head group: align ppe visible face skin into base face skin
     hb=np.where(lay['helmet'])[0].max()
@@ -94,7 +115,7 @@ def build(base_path, ppe_path, vest_mode='class'):
     bl=np.zeros((H,W),np.int8); bl[alB>=40]=1; bl[LB['skin']&(yy<topB+300)]=2
     pts=np.column_stack(np.where(pskin)[::-1])[::3]
     cx,cy=pts[:,0].mean(),pts[:,1].mean(); best=None
-    for s in (0.94,0.97,1.0,1.03,1.06,1.09,1.12):
+    for s in hsc:
         for dx in range(-60,61,3):
             for dy in range(-60,61,3):
                 sc=score_shift(pts,bl,dx,dy,s,cx,cy)
@@ -147,8 +168,8 @@ def build(base_path, ppe_path, vest_mode='class'):
         f=min(fists,key=lambda c:(np.where(c)[1].mean()-gc[0])**2+(np.where(c)[0].mean()-gc[1])**2)
         fy,fx=np.where(f); best=None
         gpts=np.column_stack([gx,gy])[::2]
-        for dx in range(-50,51,2):
-            for dy in range(-50,51,2):
+        for dx in range(-GR,GR+1,2):
+            for dy in range(-GR,GR+1,2):
                 x=gpts[:,0]+dx; y=gpts[:,1]+dy; ok=(x>=0)&(x<W)&(y>=0)&(y<H)
                 cover=dil(f,0)[np.clip(y,0,H-1),np.clip(x,0,W-1)]&ok
                 fcov=0
@@ -175,7 +196,7 @@ def build(base_path, ppe_path, vest_mode='class'):
 if __name__=='__main__':
     import sys
     r=build(sys.argv[1],sys.argv[2])
-    print('head',r['head_xform'][:3],'vest',r.get('vest_shift'),'gloves',r['glove_fit'])
+    print('global',r['global'],'head',r['head_xform'][:3],'vest',r.get('vest_shift'),'gloves',r['glove_fit'])
     H,W=r['base'].shape[:2]; o=Image.new('RGBA',(W*3,H),(200,230,255,255))
     o.alpha_composite(Image.fromarray(r['ppe']),(0,0))
     o.alpha_composite(Image.fromarray(r['base']),(W,0))
