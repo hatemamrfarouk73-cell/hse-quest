@@ -171,13 +171,38 @@
       case 'suspended_load': {
         const cx = x + w / 2, crX = x + w + 590; // crawler crane parked beyond the sump, long boom over the load
         // mobile crane body (behind the walkway)
-        A.shadow(ctx, crX + 60, G + 2, 90, 8);
-        A.rrect(ctx, crX, G - 40, 150, 34, 8, C.yellow, C.ol, 2.5);
-        A.circle(ctx, crX + 26, G - 8, 12, '#333', C.ol, 2); A.circle(ctx, crX + 122, G - 8, 12, '#333', C.ol, 2);
-        A.rect(ctx, crX + 20, G - 80, 70, 40, C.yellowDeep, C.ol, 2.5);
-        A.rect(ctx, crX + 60, G - 74, 24, 22, '#a9e1ff', C.ol, 2);
+        A.shadow(ctx, crX + 75, G + 2, 115, 9);
+        // outriggers with pads
+        for (const ox of [-20, 170]) { A.line(ctx, crX + 75, G - 26, crX + ox, G - 8, C.ol, 8); A.line(ctx, crX + 75, G - 26, crX + ox, G - 8, C.yellowDeep, 5); A.box3d(ctx, crX + ox - 14, G - 8, 28, 8, '#5f7889', C.ol, 1.5, 6); }
+        // carrier with 4 axles
+        A.box3d(ctx, crX, G - 44, 150, 26, C.yellow, C.ol, 2.5, 12);
+        A.stripes(ctx, crX + 2, G - 26, 146, 6, C.yellow, '#222', 8);
+        for (const wx of [18, 46, 104, 132]) { A.circle(ctx, crX + wx, G - 12, 12, '#2b2f33', C.ol, 2); A.circle(ctx, crX + wx, G - 12, 5, '#c3ccd2', C.ol, 1.2); }
+        A.box3d(ctx, crX + 116, G - 74, 34, 30, C.yellow, C.ol, 2, 10);                           // carrier cab
+        A.rect(ctx, crX + 122, G - 68, 22, 16, '#a9e1ff', C.ol, 1.5);
+        // superstructure: turntable, operator cab, counterweight
+        A.rect(ctx, crX + 30, G - 52, 60, 8, '#3b3f44', C.ol, 2);
+        A.box3d(ctx, crX + 14, G - 88, 84, 36, C.yellowDeep, C.ol, 2.5, 14);
+        A.box3d(ctx, crX - 10, G - 84, 26, 30, '#3b3f44', C.ol, 2, 10);
+        A.box3d(ctx, crX + 62, G - 112, 32, 26, C.yellow, C.ol, 2, 10);
+        A.rect(ctx, crX + 67, G - 107, 22, 16, '#a9e1ff', C.ol, 1.5);
+        const lit = Math.floor(t * 4) % 2 === 0;
+        A.rrect(ctx, crX + 70, G - 122, 9, 9, 3, lit ? '#ffb020' : '#a86a00', C.ol, 1.2);
         const tipX = done ? x + 40 : cx, tipY = 40;
-        A.poly(ctx, [crX + 30, G - 74, tipX - 6, tipY, tipX + 6, tipY + 10, crX + 50, G - 66]); A.fillStroke(ctx, C.yellow, C.ol, 2.5);
+        // lattice boom: two chords with zig-zag lacing from the foot to the tip
+        const fx = crX + 34, fy = G - 82;
+        const bl = Math.hypot(tipX - fx, tipY - fy), ux = (tipX - fx) / bl, uy = (tipY - fy) / bl, nx = -uy, ny = ux;
+        const wFoot = 13, wTip = 5;
+        const chord = (sg) => { ctx.beginPath(); ctx.moveTo(fx + nx * wFoot * sg, fy + ny * wFoot * sg); ctx.lineTo(tipX + nx * wTip * sg, tipY + ny * wTip * sg); };
+        for (const sg of [-1, 1]) { chord(sg); ctx.strokeStyle = C.ol; ctx.lineWidth = 6; ctx.stroke(); chord(sg); ctx.strokeStyle = C.yellow; ctx.lineWidth = 3.5; ctx.stroke(); }
+        ctx.beginPath();
+        for (let k = 0, n = Math.floor(bl / 26); k <= n; k++) {
+          const f = k / n, px = fx + (tipX - fx) * f, py = fy + (tipY - fy) * f, wd = (wFoot + (wTip - wFoot) * f) * (k % 2 ? 1 : -1);
+          if (k === 0) ctx.moveTo(px + nx * wd, py + ny * wd); else ctx.lineTo(px + nx * wd, py + ny * wd);
+        }
+        ctx.strokeStyle = C.yellowDeep; ctx.lineWidth = 2; ctx.stroke();
+        A.circle(ctx, tipX, tipY + 4, 7, '#5f7889', C.ol, 2);                                      // sheave
+        A.line(ctx, crX + 20, G - 88, tipX, tipY, '#3b4a57', 1.2);                                  // pendant line
         if (!done) {
           // red exclusion zone the player must not enter (no barricade yet)
           ctx.save(); ctx.globalAlpha = 0.55; A.stripes(ctx, x, G + 1, w, 10, C.red, '#fff', 10); ctx.restore();
@@ -186,17 +211,24 @@
           A.line(ctx, tipX, tipY + 6, cx + sway, ly - 40, '#333', 2.5);
           A.line(ctx, cx + sway, ly - 40, cx + sway - 50, ly, '#555', 2);
           A.line(ctx, cx + sway, ly - 40, cx + sway + 50, ly, '#555', 2);
-          A.rect(ctx, cx + sway - 6, ly - 48, 12, 10, C.red, C.ol, 1.5);
-          A.rrect(ctx, cx + sway - 70, ly, 140, 40, 16, '#c9d3da', C.ol, 2.5);
-          A.rect(ctx, cx + sway - 76, ly + 4, 16, 32, '#9fb0bc', C.ol, 2);
-          A.text(ctx, '8 t', cx + sway, ly + 20, { size: 13, color: C.ol });
+          A.rrect(ctx, cx + sway - 9, ly - 56, 18, 18, 4, C.yellow, C.ol, 1.5);                  // hook block
+          A.circle(ctx, cx + sway, ly - 47, 4, '#5f7889', C.ol, 1);
+          ctx.beginPath(); ctx.arc(cx + sway, ly - 36, 5, -0.3, Math.PI * 1.2); ctx.strokeStyle = C.ol; ctx.lineWidth = 3; ctx.stroke();
+          // load: exchanger shell with flanges
+          A.rrect(ctx, cx + sway - 70, ly, 140, 40, 18, '#c9d3da', C.ol, 2.5);
+          for (const fx2 of [-62, 50]) A.rect(ctx, cx + sway + fx2, ly - 3, 12, 46, '#9fb0bc', C.ol, 2);
+          A.box3d(ctx, cx + sway - 20, ly - 10, 40, 10, '#9fb0bc', C.ol, 1.5, 6);
+          A.text(ctx, '8 t', cx + sway, ly + 22, { size: 13, color: C.ol });
+          // tag line hanging from the load
+          A.line(ctx, cx + sway + 66, ly + 30, cx + sway + 80 + Math.sin(t * 2) * 4, ly + 150, '#e2412f', 1.5);
           post(ctx, x - 24, 74, C.red); A.warnTriangle(ctx, x - 24, G - 86, 14);
         } else {
           // load landed on cribbing; barricade chains; walkway clear
           const lx = x + 40;
           A.line(ctx, tipX, tipY + 6, lx, G - 70, '#333', 2.5);
           A.rect(ctx, lx - 60, G - 20, 26, 20, '#c98a4b', C.ol, 2); A.rect(ctx, lx + 34, G - 20, 26, 20, '#c98a4b', C.ol, 2);
-          A.rrect(ctx, lx - 70, G - 60, 140, 40, 16, '#c9d3da', C.ol, 2.5);
+          A.rrect(ctx, lx - 70, G - 60, 140, 40, 18, '#c9d3da', C.ol, 2.5);
+          for (const fx2 of [-62, 50]) A.rect(ctx, lx + fx2, G - 63, 12, 46, '#9fb0bc', C.ol, 2);
           for (let k = 0; k < 3; k++) { A.poly(ctx, [x + 110 + k * 50, G, x + 118 + k * 50, G - 24, x + 124 + k * 50, G - 24, x + 132 + k * 50, G]); A.fillStroke(ctx, '#2fbf71', C.ol, 1.5); }
         }
         break;
@@ -204,10 +236,14 @@
       case 'rotating': {
         const bx = x + 10;
         if (!done) amberPerimeter(ctx, x, w);
-        A.rect(ctx, bx - 10, G - 24, w, 24, '#9aa8b2', C.ol, 2);
-        A.rrect(ctx, bx, G - 78, 56, 54, 8, '#2a64a8', C.ol, 2.5);
-        for (let k = 0; k < 4; k++) A.line(ctx, bx + 8, G - 70 + k * 12, bx + 48, G - 70 + k * 12, '#1d4c85', 2);
-        A.circle(ctx, bx + 108, G - 52, 26, '#3f9a6b', C.ol, 2.5);
+        A.box3d(ctx, bx - 10, G - 24, w, 24, '#9aa8b2', C.ol, 2, 12);
+        A.rrect(ctx, bx - 8, G - 72, 10, 42, 4, '#1d4c85', C.ol, 2);                                   // fan cowl
+        A.rrect(ctx, bx, G - 78, 56, 54, 10, '#2a64a8', C.ol, 2.5);
+        for (let k = 0; k < 5; k++) A.line(ctx, bx + 8, G - 72 + k * 10, bx + 48, G - 72 + k * 10, '#1d4c85', 2);
+        A.box3d(ctx, bx + 16, G - 90, 22, 12, '#3f78a8', C.ol, 1.5, 6);                                 // terminal box
+        A.circle(ctx, bx + 108, G - 52, 26, '#3f9a6b', C.ol, 2.5);                                     // pump volute
+        A.circle(ctx, bx + 108, G - 52, 10, '#2f7d55', C.ol, 1.5);
+        A.rect(ctx, bx + 100, G - 102, 16, 26, '#b8c6cf', C.ol, 2); A.rect(ctx, bx + 96, G - 106, 24, 6, '#8aa0b0', C.ol, 1.5);
         // coupling
         const cxx = bx + 70, cy = G - 52;
         A.rect(ctx, cxx - 6, cy - 14, 26, 28, '#c4ccd2', C.ol, 2);

@@ -572,19 +572,28 @@
     const x = d.x;
     switch (d.type) {
       case 'cabin': {
+        // portable site office: 3D body, roof overhang, AC unit, lit sign, steps
         const y = G - 130;
-        A.shadow(ctx, x + 115, G + 2, 130, 8);
-        A.rect(ctx, x, y, 230, 130, '#2b5d86', C.ol, 2.5);
-        A.rect(ctx, x - 6, y - 10, 242, 14, '#e8eef2', C.ol, 2.5);
+        A.shadow(ctx, x + 115, G + 2, 135, 9);
+        A.box3d(ctx, x, y, 230, 130, '#2b5d86', C.ol, 2.5, 20);
+        A.box3d(ctx, x - 6, y - 10, 242, 12, '#e8eef2', C.ol, 2.5, 22);
         for (let k = x + 10; k < x + 230; k += 20) A.line(ctx, k, y + 6, k, G - 4, '#265378', 2);
         A.rect(ctx, x + 18, y + 32, 52, 40, '#a9e1ff', C.ol, 2);
+        A.poly(ctx, [x + 22, y + 34, x + 36, y + 34, x + 24, y + 70, x + 20, y + 70]); A.fillStroke(ctx, 'rgba(255,255,255,0.55)');
         A.line(ctx, x + 44, y + 32, x + 44, y + 72, C.ol, 2);
+        A.box3d(ctx, x + 22, y + 78, 44, 22, '#d7e0e6', C.ol, 1.5, 8);                  // AC unit
+        A.circle(ctx, x + 44, y + 89, 8, '#8aa0b0', C.ol, 1.5);
+        ctx.save(); ctx.translate(x + 44, y + 89); ctx.rotate(t * 9);
+        A.line(ctx, -6, 0, 6, 0, '#3b4a57', 2); A.line(ctx, 0, -6, 0, 6, '#3b4a57', 2); ctx.restore();
         A.rect(ctx, x + 150, y + 40, 44, 90, C.yellow, C.ol, 2.5);
+        A.rect(ctx, x + 156, y + 48, 32, 22, '#a9e1ff', C.ol, 1.5);
         A.circle(ctx, x + 186, y + 90, 3, C.ol);
+        A.box3d(ctx, x + 146, y + 30, 52, 6, '#e8eef2', C.ol, 1.5, 10);                 // door canopy
+        A.circle(ctx, x + 172, y + 24, 4, '#fff6c2', C.ol, 1);
         A.rrect(ctx, x + 80, y + 20, 64, 30, 4, '#fff', C.ol, 2);
         A.text(ctx, 'HSE', x + 112, y + 30, { size: 13, color: C.blue });
         A.text(ctx, 'SITE OFFICE', x + 112, y + 42, { size: 8, color: C.ol });
-        A.rect(ctx, x + 140, G - 12, 64, 12, '#9aa8b2', C.ol, 2);
+        A.box3d(ctx, x + 140, G - 12, 64, 12, '#9aa8b2', C.ol, 2, 10);                    // step
         break;
       }
       case 'windsock': {
@@ -669,37 +678,63 @@
       }
       case 'substation': {
         const y = G - 170;
-        A.shadow(ctx, x + 110, G + 2, 120, 8);
-        A.rect(ctx, x, y, 220, 170, '#c9d3da', C.ol, 2.5);
-        A.rect(ctx, x - 6, y - 10, 232, 14, '#8aa0b0', C.ol, 2.5);
+        A.shadow(ctx, x + 110, G + 2, 125, 9);
+        A.box3d(ctx, x, y, 220, 170, '#c9d3da', C.ol, 2.5, 22);
+        A.box3d(ctx, x - 6, y - 10, 232, 12, '#8aa0b0', C.ol, 2.5, 24);
+        // louvred double door
         A.rect(ctx, x + 20, y + 60, 60, 110, '#56708a', C.ol, 2);
+        A.line(ctx, x + 50, y + 60, x + 50, G, C.ol, 2);
+        for (let k = y + 70; k < y + 110; k += 7) { A.line(ctx, x + 26, k, x + 46, k, '#3f5468', 2); A.line(ctx, x + 54, k, x + 74, k, '#3f5468', 2); }
         A.rect(ctx, x + 110, y + 30, 90, 26, '#fff', C.ol, 2);
         A.text(ctx, 'SUBSTATION 3', x + 155, y + 44, { size: 12, color: C.ol });
         A.warnTriangle(ctx, x + 155, y + 90, 16, C.yellow);
+        // transformer with cooling fins + bushings on the roof
         for (let k = 0; k < 3; k++) A.rect(ctx, x + 108 + k * 32, y + 130, 22, 40, '#7d93a3', C.ol, 1.5);
+        for (let k = 0; k < 3; k++) {
+          const bx = x + 40 + k * 60;
+          A.rect(ctx, bx - 3, y - 30, 6, 20, '#8aa0b0', C.ol, 1.2);
+          for (let j = 0; j < 4; j++) A.ellipse(ctx, bx, y - 14 - j * 5, 7, 2.5, '#f4f7f9', C.ol, 1);
+          A.line(ctx, bx, y - 32, bx + 60, y - 32, '#3b4a57', 1.5);
+        }
         break;
       }
       case 'mcc': {
+        // motor control centre: three 3D panels with doors, meters and live indicator lamps
         const y = G - 150;
-        A.shadow(ctx, x - 40 + 90, G + 2, 100, 8);
+        A.shadow(ctx, x - 50, G + 2, 100, 9);
         for (let k = 0; k < 3; k++) {
-          A.rect(ctx, x - 140 + k * 56, y, 56, 150, '#9fb3c2', C.ol, 2.5);
-          A.rect(ctx, x - 130 + k * 56, y + 16, 36, 24, '#e8eef2', C.ol, 1.5);
-          A.circle(ctx, x - 122 + k * 56, y + 56, 5, k === 1 ? C.red : C.green, C.ol, 1.5);
-          A.circle(ctx, x - 104 + k * 56, y + 56, 5, C.amber, C.ol, 1.5);
-          A.rect(ctx, x - 100 + k * 56, y + 80, 8, 26, '#555', C.ol, 1);
+          const px = x - 140 + k * 56;
+          A.box3d(ctx, px, y, 56, 150, '#9fb3c2', C.ol, 2.5, k === 2 ? 14 : 0);
+          A.rect(ctx, px + 4, y + 6, 48, 138, null, '#7f93a2', 1.5);
+          A.rect(ctx, px + 10, y + 16, 36, 24, '#1e2f3d', C.ol, 1.5);                     // display
+          A.text(ctx, (k + 1) * 37 + 'A', px + 28, y + 28, { size: 9, color: '#6ee7a5', weight: '700' });
+          const lamp = (lx, col, on) => { if (on) { ctx.globalAlpha = 0.35; A.circle(ctx, lx, y + 56, 9, col); ctx.globalAlpha = 1; } A.circle(ctx, lx, y + 56, 5, col, C.ol, 1.5); };
+          lamp(px + 18, k === 1 ? C.red : C.green, true);
+          lamp(px + 36, C.amber, Math.floor(t * 2 + k) % 2 === 0);
+          A.rect(ctx, px + 40, y + 80, 8, 26, '#555', C.ol, 1);                             // handle
+          for (let j = 0; j < 4; j++) A.line(ctx, px + 10, y + 118 + j * 6, px + 30, y + 118 + j * 6, '#7f93a2', 2);
         }
         A.text(ctx, 'MCC-2 · P-204', x - 56, y - 12, { size: 12, color: C.ol, stroke: '#fff', strokeW: 3 });
         break;
       }
       case 'pump': {
-        A.shadow(ctx, x + 40, G + 2, 60, 6);
-        A.rect(ctx, x - 20, G - 20, 120, 20, '#7d93a3', C.ol, 2);
-        A.rrect(ctx, x - 10, G - 64, 52, 44, 8, '#2a64a8', C.ol, 2.5);
-        A.circle(ctx, x + 70, G - 42, 24, '#e04a3a', C.ol, 2.5);
-        A.rect(ctx, x + 40, G - 48, 12, 12, '#999', C.ol, 1.5);
-        A.rect(ctx, x + 64, G - 110, 12, 46, '#b8c6cf', C.ol, 2);
-        A.text(ctx, 'P-101', x + 16, G - 42, { size: 11, color: '#fff' });
+        // electric motor + centrifugal pump on a skid, with flanged suction/discharge piping
+        A.shadow(ctx, x + 40, G + 2, 70, 7);
+        A.box3d(ctx, x - 20, G - 20, 120, 20, '#7d93a3', C.ol, 2, 12);
+        A.rrect(ctx, x - 12, G - 66, 56, 46, 10, '#2a64a8', C.ol, 2.5);
+        for (let k = 0; k < 5; k++) A.line(ctx, x - 6, G - 60 + k * 8, x + 38, G - 60 + k * 8, '#1d4c85', 2);   // cooling fins
+        A.rrect(ctx, x - 20, G - 60, 10, 34, 4, '#1d4c85', C.ol, 2);                                         // fan cowl
+        A.box3d(ctx, x - 2, G - 76, 22, 10, '#3f78a8', C.ol, 1.5, 6);                                        // terminal box
+        A.rect(ctx, x + 44, G - 50, 14, 14, '#c3ccd2', C.ol, 1.5);                                          // coupling guard
+        A.circle(ctx, x + 72, G - 42, 24, '#e04a3a', C.ol, 2.5);                                             // volute
+        A.circle(ctx, x + 72, G - 42, 9, '#c23a2c', C.ol, 1.5);
+        A.rect(ctx, x + 92, G - 52, 26, 18, '#b8c6cf', C.ol, 2);                                             // suction
+        A.rect(ctx, x + 116, G - 58, 6, 30, '#8aa0b0', C.ol, 1.5);
+        A.rect(ctx, x + 64, G - 112, 14, 48, '#b8c6cf', C.ol, 2);                                            // discharge
+        A.rect(ctx, x + 60, G - 72, 22, 6, '#8aa0b0', C.ol, 1.5); A.rect(ctx, x + 60, G - 116, 22, 6, '#8aa0b0', C.ol, 1.5);
+        for (const by of [G - 69, G - 113]) for (let k = 0; k < 3; k++) A.circle(ctx, x + 64 + k * 7, by, 1.3, '#3b4a57');
+        A.rrect(ctx, x + 2, G - 48, 30, 12, 2, '#e8eef2', C.ol, 1);
+        A.text(ctx, 'P-101', x + 17, G - 42, { size: 9, color: C.ol });
         if (d.fire && ctxState && ctxState.fireActive) A.drawFire(ctx, x + 60, G - 60, t, ctxState.fireScale || 1);
         break;
       }
@@ -725,15 +760,30 @@
       }
       case 'compressorHouse': {
         const y = G - 230;
-        A.shadow(ctx, x + 200, G + 2, 210, 8);
-        A.rect(ctx, x, y, 400, 230, '#d6dfe5', C.ol, 2.5);
+        A.shadow(ctx, x + 200, G + 2, 215, 9);
+        A.box3d(ctx, x, y, 400, 230, '#d6dfe5', C.ol, 2.5, 26);
+        // pitched roof with its receding side
+        A.poly(ctx, [x + 400, y, x + 412, y, x + 438, y - 17, x + 226, y - 67, x + 200, y - 50]); A.fillStroke(ctx, A.tone('#2c5a80', -0.3), C.ol, 2.5);
         A.poly(ctx, [x - 12, y, x + 200, y - 50, x + 412, y]); A.fillStroke(ctx, '#2c5a80', C.ol, 2.5);
+        for (let k = 1; k < 6; k++) A.line(ctx, x - 12 + k * 70, y - (k <= 3 ? k * 70 : (6 - k) * 70) * 50 / 212, x - 12 + k * 70, y, A.tone('#2c5a80', -0.2), 1.5);
+        // open bay showing the compressors
         A.rect(ctx, x + 30, y + 50, 340, 180, '#8ea3b2', C.ol, 2);
+        A.rect(ctx, x + 30, y + 50, 340, 14, '#f2b705', C.ol, 1.5);                                             // roller-door head
+        A.stripes(ctx, x + 32, y + 52, 336, 10, C.yellow, '#222', 10);
         for (let k = 0; k < 2; k++) {
-          A.rrect(ctx, x + 50 + k * 170, G - 90, 140, 70, 14, '#2a64a8', C.ol, 2.5);
-          A.rect(ctx, x + 60 + k * 170, G - 20, 120, 20, '#7d93a3', C.ol, 2);
-          A.rect(ctx, x + 100 + k * 170, G - 130, 20, 40, '#b8c6cf', C.ol, 2);
+          const cx = x + 50 + k * 170;
+          A.box3d(ctx, cx + 10, G - 20, 120, 20, '#7d93a3', C.ol, 2, 10);
+          A.rrect(ctx, cx, G - 92, 140, 72, 16, '#2a64a8', C.ol, 2.5);
+          for (let j = 0; j < 4; j++) A.line(ctx, cx + 30, G - 80 + j * 14, cx + 110, G - 80 + j * 14, '#1d4c85', 2);
+          A.circle(ctx, cx + 18, G - 56, 12, '#c3ccd2', C.ol, 2);
+          A.rect(ctx, cx + 50, G - 134, 20, 42, '#b8c6cf', C.ol, 2);
+          A.rect(ctx, cx + 46, G - 138, 28, 6, '#8aa0b0', C.ol, 1.5);
+          A.circle(ctx, cx + 120, G - 106, 9, '#fff', C.ol, 1.5);                                                // pressure gauge
+          A.line(ctx, cx + 120, G - 106, cx + 120 + Math.cos(t * 3 + k) * 6, G - 106 + Math.sin(t * 3 + k) * 6 - 2, C.red, 1.5);
+          A.line(ctx, cx + 120, G - 97, cx + 120, G - 92, '#8aa0b0', 3);
         }
+        // wall louvres
+        for (let k = 0; k < 6; k++) A.line(ctx, x + 300, y + 14 + k * 5, x + 360, y + 14 + k * 5, '#9aa8b2', 2);
         A.rect(ctx, x + 130, y + 12, 140, 26, '#fff', C.ol, 2);
         A.text(ctx, 'COMPRESSOR HOUSE K-1', x + 200, y + 25, { size: 11, color: C.ol });
         break;
@@ -750,18 +800,36 @@
       }
       case 'drum': {
         A.ellipse(ctx, x + 34, G - 2, 46, 7, '#3a3f44');
-        A.rect(ctx, x, G - 54, 36, 54, '#2a64a8', C.ol, 2.5);
-        A.rect(ctx, x, G - 40, 36, 4, '#1d4c85'); A.rect(ctx, x, G - 20, 36, 4, '#1d4c85');
+        for (const [dx, col] of [[40, '#e2412f'], [0, '#2a64a8']]) {
+          A.rect(ctx, x + dx, G - 54, 36, 54, col, C.ol, 2.5);
+          A.rect(ctx, x + dx, G - 40, 36, 4, A.tone(col, -0.3)); A.rect(ctx, x + dx, G - 20, 36, 4, A.tone(col, -0.3));
+          A.ellipse(ctx, x + dx + 18, G - 54, 18, 5, A.tone(col, 0.3), C.ol, 2);          // lid
+          A.circle(ctx, x + dx + 26, G - 55, 2.2, '#c3ccd2', C.ol, 1);                      // bung
+        }
         A.warnTriangle(ctx, x + 18, G - 30, 6, C.orange);
         break;
       }
       case 'controlRoom': {
         const y = G - 190;
-        A.shadow(ctx, x + 150, G + 2, 160, 8);
-        A.rect(ctx, x, y, 300, 190, '#2c5a80', C.ol, 2.5);
-        A.rect(ctx, x - 8, y - 14, 316, 16, '#e8eef2', C.ol, 2.5);
-        for (let k = 0; k < 5; k++) A.rect(ctx, x + 18 + k * 56, y + 30, 40, 34, '#a9e1ff', C.ol, 1.5);
+        A.shadow(ctx, x + 150, G + 2, 165, 9);
+        A.box3d(ctx, x, y, 300, 190, '#2c5a80', C.ol, 2.5, 26);
+        A.box3d(ctx, x - 8, y - 14, 316, 16, '#e8eef2', C.ol, 2.5, 28);
+        // roof kit: AC units, antenna mast with a blinking light
+        A.box3d(ctx, x + 40, y - 34, 50, 20, '#c3ccd2', C.ol, 1.5, 12);
+        A.box3d(ctx, x + 110, y - 34, 50, 20, '#c3ccd2', C.ol, 1.5, 12);
+        A.line(ctx, x + 250, y - 14, x + 250, y - 80, '#5f7889', 3);
+        A.circle(ctx, x + 250, y - 82, 4, Math.floor(t * 2) % 2 ? '#ff5a3c' : '#7a2a20', C.ol, 1);
+        // lit windows with operators' screens
+        for (let k = 0; k < 5; k++) {
+          const wx = x + 18 + k * 56;
+          A.rect(ctx, wx, y + 30, 40, 34, '#a9e1ff', C.ol, 1.5);
+          A.rect(ctx, wx + 6, y + 46, 12, 10, '#1e2f3d'); A.rect(ctx, wx + 22, y + 46, 12, 10, '#1e2f3d');
+          A.rect(ctx, wx + 8, y + 48, 8, 5, k % 2 ? '#6ee7a5' : '#ffd43b');
+          A.poly(ctx, [wx + 4, y + 32, wx + 14, y + 32, wx + 6, y + 62, wx + 2, y + 62]); A.fillStroke(ctx, 'rgba(255,255,255,0.45)');
+        }
+        A.box3d(ctx, x + 62, G - 94, 68, 8, '#e8eef2', C.ol, 1.5, 12);                       // door canopy
         A.rect(ctx, x + 70, G - 80, 52, 80, '#e8eef2', C.ol, 2.5);
+        A.rect(ctx, x + 78, G - 72, 36, 26, '#a9e1ff', C.ol, 1.5);
         A.rect(ctx, x + 150, y + 90, 130, 30, C.yellow, C.ol, 2);
         A.text(ctx, 'CONTROL ROOM', x + 215, y + 105, { size: 13, color: C.ol });
         break;
