@@ -604,19 +604,61 @@
         break;
       }
       case 'excavator': {
+        // tracked excavator: 3D undercarriage + house + cab, animated boom / stick / bucket
         const y = G;
-        A.shadow(ctx, x + 70, G + 2, 90, 8);
-        A.rrect(ctx, x, y - 28, 150, 28, 14, '#3b3f44', C.ol, 2.5);
-        for (let k = 14; k < 150; k += 24) A.circle(ctx, x + k, y - 14, 8, '#6b7178', C.ol, 1.5);
-        A.rect(ctx, x + 20, y - 92, 110, 62, C.yellow, C.ol, 2.5);
-        A.rect(ctx, x + 72, y - 130, 54, 40, C.yellow, C.ol, 2.5);
-        A.rect(ctx, x + 80, y - 124, 38, 28, '#a9e1ff', C.ol, 2);
-        A.poly(ctx, [x + 30, y - 80, x - 40, y - 160, x - 28, y - 170, x + 44, y - 92]);
-        A.fillStroke(ctx, C.yellowDeep, C.ol, 2.5);
-        A.poly(ctx, [x - 40, y - 160, x - 70, y - 70, x - 56, y - 66, x - 26, y - 158]);
-        A.fillStroke(ctx, C.yellowDeep, C.ol, 2.5);
-        A.poly(ctx, [x - 76, y - 76, x - 40, y - 66, x - 50, y - 40, x - 82, y - 48]);
-        A.fillStroke(ctx, '#6b7178', C.ol, 2.5);
+        A.shadow(ctx, x + 70, G + 2, 100, 9);
+        ctx.save(); ctx.translate(x, G); ctx.scale(0.78, 0.78); ctx.translate(-x, -G); // sits under the walkway
+        // undercarriage
+        A.box3d(ctx, x - 4, y - 30, 158, 30, '#3b3f44', C.ol, 2.5, 14);
+        A.rrect(ctx, x - 2, y - 27, 154, 24, 12, '#2b2f33', C.ol, 2);
+        for (let k = 0; k < 154; k += 11) A.rect(ctx, x - 1 + k, y - 29, 6, 4, '#555b62');
+        for (const k of [12, 138]) { A.circle(ctx, x + k, y - 15, 11, '#6b7178', C.ol, 2); A.circle(ctx, x + k, y - 15, 4, '#2b2f33'); }
+        for (let k = 36; k < 120; k += 22) A.circle(ctx, x + k, y - 13, 6.5, '#6b7178', C.ol, 1.5);
+        // slewing ring + upper house with counterweight
+        A.rect(ctx, x + 40, y - 38, 80, 8, '#2b2f33', C.ol, 2);
+        A.box3d(ctx, x + 22, y - 94, 112, 58, C.yellow, C.ol, 2.5, 16);
+        A.box3d(ctx, x + 120, y - 82, 24, 46, '#3b3f44', C.ol, 2.5, 12);          // counterweight
+        for (let k = 0; k < 4; k++) A.line(ctx, x + 70 + k * 9, y - 80, x + 70 + k * 9, y - 52, A.tone('#f2b705', -0.3), 3); // engine grille
+        A.stripes(ctx, x + 22, y - 44, 98, 7, C.yellow, '#222', 8);
+        A.rect(ctx, x + 104, y - 118, 7, 26, '#3b3f44', C.ol, 1.5);                 // exhaust stack
+        const puff = (t * 0.9) % 1;
+        ctx.globalAlpha = 0.5 * (1 - puff); A.circle(ctx, x + 108 + puff * 20, y - 124 - puff * 40, 5 + puff * 10, '#d5dde3'); ctx.globalAlpha = 1;
+        // cab
+        A.box3d(ctx, x + 22, y - 138, 50, 46, C.yellow, C.ol, 2.5, 12);
+        A.rect(ctx, x + 27, y - 132, 40, 30, '#a9e1ff', C.ol, 2);
+        A.poly(ctx, [x + 30, y - 132, x + 42, y - 132, x + 32, y - 104, x + 28, y - 104]); A.fillStroke(ctx, 'rgba(255,255,255,0.6)');
+        A.circle(ctx, x + 50, y - 112, 6, C.skin, C.ol, 1.5);                       // operator
+        ctx.beginPath(); ctx.arc(x + 50, y - 115, 6.5, Math.PI, 0); A.fillStroke(ctx, '#ffffff', C.ol, 1.5);
+        const on = Math.floor(t * 4) % 2 === 0;                                    // beacon
+        A.rrect(ctx, x + 40, y - 150, 10, 10, 3, on ? '#ffb020' : '#a86a00', C.ol, 1.5);
+        // boom (pivot at the front of the house), stick and bucket — slow dig cycle
+        const dig = Math.sin(t * 0.7) * 0.5 + 0.5;
+        const bx = x + 26, by = y - 70;
+        const a1 = -2.45 + dig * 0.25, L1 = 120;
+        const ex = bx + Math.cos(a1) * L1, ey = by + Math.sin(a1) * L1;
+        const a2 = a1 + 2.05 - dig * 0.5, L2 = 92;
+        const sx = ex + Math.cos(a2) * L2, sy = ey + Math.sin(a2) * L2;
+        const beam = (x0, y0, x1, y1, wdt, col) => {
+          const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy), nx = -dy / l * wdt / 2, ny = dx / l * wdt / 2;
+          A.poly(ctx, [x0 + nx, y0 + ny, x1 + nx * 0.7, y1 + ny * 0.7, x1 - nx * 0.7, y1 - ny * 0.7, x0 - nx, y0 - ny]); A.fillStroke(ctx, col, C.ol, 2.5);
+        };
+        // hydraulic cylinders (chrome rods)
+        A.line(ctx, x + 40, y - 46, bx + Math.cos(a1) * 60, by + Math.sin(a1) * 60, C.ol, 7);
+        A.line(ctx, x + 40, y - 46, bx + Math.cos(a1) * 60, by + Math.sin(a1) * 60, '#cfd9e0', 4);
+        beam(bx, by, ex, ey, 22, C.yellowDeep);
+        beam(ex, ey, sx, sy, 15, C.yellowDeep);
+        A.line(ctx, bx + Math.cos(a1) * 80, by + Math.sin(a1) * 80 - 10, ex + Math.cos(a2) * 30, ey + Math.sin(a2) * 30, C.ol, 6);
+        A.line(ctx, bx + Math.cos(a1) * 80, by + Math.sin(a1) * 80 - 10, ex + Math.cos(a2) * 30, ey + Math.sin(a2) * 30, '#cfd9e0', 3);
+        A.circle(ctx, ex, ey, 6, '#6b7178', C.ol, 2);
+        // bucket with teeth
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(a2 + 1.2 - dig * 0.6);
+        A.poly(ctx, [-6, -10, 30, -12, 34, 12, 4, 18, -8, 6]); A.fillStroke(ctx, '#6b7178', C.ol, 2.5);
+        for (let k = 0; k < 4; k++) A.poly(ctx, [34, -9 + k * 6, 41, -7 + k * 6, 34, -4 + k * 6]), A.fillStroke(ctx, '#cfd9e0', C.ol, 1);
+        if (dig > 0.5) A.ellipse(ctx, 18, -12, 14, 6, '#9a6a3e', C.ol, 1.5);    // soil load
+        ctx.restore();
+        A.circle(ctx, sx, sy, 5, '#6b7178', C.ol, 2);
+        A.text(ctx, 'EX-02', x + 92, y - 66, { size: 11, color: '#3b3f44', weight: '900' });
+        ctx.restore();
         break;
       }
       case 'spoil': {

@@ -158,6 +158,7 @@
         if (item.taken) continue;
         if (U.overlap(pr, { x: item.x - 24, y: item.y - 24, w: 48, h: 48 })) {
           item.taken = true; st.ppe.add(item.id);
+          p.happyT = 1.2;
           const bonus = item.bonus || !lv.requiredPPE.includes(item.id);
           M.add(st, bonus ? H.PTS.ppeBonus : H.PTS.ppe, w, item.x, item.y - 30);
           w.burst(item.x, item.y, '#ffd43b', 14);
@@ -356,6 +357,7 @@
       const st = this.state;
       const rec = st.hazards[hz.id];
       rec.controlled = true; rec.pending = false;
+      this.player.happyT = 1.6;
       hz.controlled = true; hz.pending = false;
       H.audio.play('correct');
       this.world.burst(hz.x + hz.w / 2, G - 60, '#6ee7a5', 18);
@@ -382,6 +384,7 @@
         },
         onDone: () => {
           rec.done = true; tk.done = true;
+          this.player.happyT = 1.6;
           const mult = M.streakMult(st.streak);
           M.add(st, rec.mistakes ? [Math.round(H.PTS.task[0] * 0.6), H.PTS.task[1]] : [Math.round(H.PTS.task[0] * mult), H.PTS.task[1]], this.world, tk.x, G - 180, 'TASK' + (mult > 1 && !rec.mistakes ? ' ×' + mult : ''));
           this.fx.confetti(tk.x - 60, tk.x + 60, G - 160, 30);
@@ -460,6 +463,7 @@
       M.recordIncident(st, cause, lesson, this.level.zones[this.world.zoneAt(this.player.cx)].name);
       st.lives -= 1;
       this.mode = 'incident'; this.incidentT = 2.2;
+      this.player.stun = 2.2;
       this.fx.shake(11, 0.55); this.fx.puff(this.player.cx, this.player.y + 30, 12, '#ffffff');
       UI.prompt(null);
       H.audio.play('incident');

@@ -467,12 +467,18 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         if (a) down[a] = false;
       });
       window.addEventListener('blur', () => I.clear());
+      // Ghost-click guard: a tap on E can open a dialog under the finger, and the phone then sends a
+      // click to that spot (e.g. "Step back"). Ignore clicks that arrive right after a touch-button press.
+      I.lastTouch = -1e9;
+      document.addEventListener('click', (e) => {
+        if (performance.now() - I.lastTouch < 450 && !(e.target.closest && e.target.closest('[data-act]'))) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
 
       // On-screen touch buttons: <button data-act="left"> etc.
       document.querySelectorAll('[data-act]').forEach((btn) => {
         const a = btn.dataset.act;
-        const on = (e) => { e.preventDefault(); if (!touchDown[a]) pressed[a] = true; touchDown[a] = true; btn.classList.add('on'); };
-        const off = (e) => { e.preventDefault(); touchDown[a] = false; btn.classList.remove('on'); };
+        const on = (e) => { e.preventDefault(); I.lastTouch = performance.now(); if (!touchDown[a]) pressed[a] = true; touchDown[a] = true; btn.classList.add('on'); };
+        const off = (e) => { e.preventDefault(); I.lastTouch = performance.now(); touchDown[a] = false; btn.classList.remove('on'); };
         btn.addEventListener('pointerdown', on);
         btn.addEventListener('pointerup', off);
         btn.addEventListener('pointercancel', off);
@@ -882,7 +888,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     decor: [
       { type: 'cabin', x: 10 }, { type: 'windsock', x: 640 },
       { type: 'pipeSupport', x: 1700 }, { type: 'pipeSupport', x: 2000 },
-      { type: 'excavator', x: 3900 }, { type: 'spoil', x: 3800 },
+      { type: 'excavator', x: 3920 }, { type: 'spoil', x: 3800 },
       { type: 'substation', x: 4250 }, { type: 'mcc', x: 4800 },
       { type: 'pump', x: 5990, fire: true }, { type: 'fence', x: 5960, w: 120 },
       { type: 'alarmPost', x: 6230 }
@@ -1833,19 +1839,61 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         break;
       }
       case 'excavator': {
+        // tracked excavator: 3D undercarriage + house + cab, animated boom / stick / bucket
         const y = G;
-        A.shadow(ctx, x + 70, G + 2, 90, 8);
-        A.rrect(ctx, x, y - 28, 150, 28, 14, '#3b3f44', C.ol, 2.5);
-        for (let k = 14; k < 150; k += 24) A.circle(ctx, x + k, y - 14, 8, '#6b7178', C.ol, 1.5);
-        A.rect(ctx, x + 20, y - 92, 110, 62, C.yellow, C.ol, 2.5);
-        A.rect(ctx, x + 72, y - 130, 54, 40, C.yellow, C.ol, 2.5);
-        A.rect(ctx, x + 80, y - 124, 38, 28, '#a9e1ff', C.ol, 2);
-        A.poly(ctx, [x + 30, y - 80, x - 40, y - 160, x - 28, y - 170, x + 44, y - 92]);
-        A.fillStroke(ctx, C.yellowDeep, C.ol, 2.5);
-        A.poly(ctx, [x - 40, y - 160, x - 70, y - 70, x - 56, y - 66, x - 26, y - 158]);
-        A.fillStroke(ctx, C.yellowDeep, C.ol, 2.5);
-        A.poly(ctx, [x - 76, y - 76, x - 40, y - 66, x - 50, y - 40, x - 82, y - 48]);
-        A.fillStroke(ctx, '#6b7178', C.ol, 2.5);
+        A.shadow(ctx, x + 70, G + 2, 100, 9);
+        ctx.save(); ctx.translate(x, G); ctx.scale(0.78, 0.78); ctx.translate(-x, -G); // sits under the walkway
+        // undercarriage
+        A.box3d(ctx, x - 4, y - 30, 158, 30, '#3b3f44', C.ol, 2.5, 14);
+        A.rrect(ctx, x - 2, y - 27, 154, 24, 12, '#2b2f33', C.ol, 2);
+        for (let k = 0; k < 154; k += 11) A.rect(ctx, x - 1 + k, y - 29, 6, 4, '#555b62');
+        for (const k of [12, 138]) { A.circle(ctx, x + k, y - 15, 11, '#6b7178', C.ol, 2); A.circle(ctx, x + k, y - 15, 4, '#2b2f33'); }
+        for (let k = 36; k < 120; k += 22) A.circle(ctx, x + k, y - 13, 6.5, '#6b7178', C.ol, 1.5);
+        // slewing ring + upper house with counterweight
+        A.rect(ctx, x + 40, y - 38, 80, 8, '#2b2f33', C.ol, 2);
+        A.box3d(ctx, x + 22, y - 94, 112, 58, C.yellow, C.ol, 2.5, 16);
+        A.box3d(ctx, x + 120, y - 82, 24, 46, '#3b3f44', C.ol, 2.5, 12);          // counterweight
+        for (let k = 0; k < 4; k++) A.line(ctx, x + 70 + k * 9, y - 80, x + 70 + k * 9, y - 52, A.tone('#f2b705', -0.3), 3); // engine grille
+        A.stripes(ctx, x + 22, y - 44, 98, 7, C.yellow, '#222', 8);
+        A.rect(ctx, x + 104, y - 118, 7, 26, '#3b3f44', C.ol, 1.5);                 // exhaust stack
+        const puff = (t * 0.9) % 1;
+        ctx.globalAlpha = 0.5 * (1 - puff); A.circle(ctx, x + 108 + puff * 20, y - 124 - puff * 40, 5 + puff * 10, '#d5dde3'); ctx.globalAlpha = 1;
+        // cab
+        A.box3d(ctx, x + 22, y - 138, 50, 46, C.yellow, C.ol, 2.5, 12);
+        A.rect(ctx, x + 27, y - 132, 40, 30, '#a9e1ff', C.ol, 2);
+        A.poly(ctx, [x + 30, y - 132, x + 42, y - 132, x + 32, y - 104, x + 28, y - 104]); A.fillStroke(ctx, 'rgba(255,255,255,0.6)');
+        A.circle(ctx, x + 50, y - 112, 6, C.skin, C.ol, 1.5);                       // operator
+        ctx.beginPath(); ctx.arc(x + 50, y - 115, 6.5, Math.PI, 0); A.fillStroke(ctx, '#ffffff', C.ol, 1.5);
+        const on = Math.floor(t * 4) % 2 === 0;                                    // beacon
+        A.rrect(ctx, x + 40, y - 150, 10, 10, 3, on ? '#ffb020' : '#a86a00', C.ol, 1.5);
+        // boom (pivot at the front of the house), stick and bucket — slow dig cycle
+        const dig = Math.sin(t * 0.7) * 0.5 + 0.5;
+        const bx = x + 26, by = y - 70;
+        const a1 = -2.45 + dig * 0.25, L1 = 120;
+        const ex = bx + Math.cos(a1) * L1, ey = by + Math.sin(a1) * L1;
+        const a2 = a1 + 2.05 - dig * 0.5, L2 = 92;
+        const sx = ex + Math.cos(a2) * L2, sy = ey + Math.sin(a2) * L2;
+        const beam = (x0, y0, x1, y1, wdt, col) => {
+          const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy), nx = -dy / l * wdt / 2, ny = dx / l * wdt / 2;
+          A.poly(ctx, [x0 + nx, y0 + ny, x1 + nx * 0.7, y1 + ny * 0.7, x1 - nx * 0.7, y1 - ny * 0.7, x0 - nx, y0 - ny]); A.fillStroke(ctx, col, C.ol, 2.5);
+        };
+        // hydraulic cylinders (chrome rods)
+        A.line(ctx, x + 40, y - 46, bx + Math.cos(a1) * 60, by + Math.sin(a1) * 60, C.ol, 7);
+        A.line(ctx, x + 40, y - 46, bx + Math.cos(a1) * 60, by + Math.sin(a1) * 60, '#cfd9e0', 4);
+        beam(bx, by, ex, ey, 22, C.yellowDeep);
+        beam(ex, ey, sx, sy, 15, C.yellowDeep);
+        A.line(ctx, bx + Math.cos(a1) * 80, by + Math.sin(a1) * 80 - 10, ex + Math.cos(a2) * 30, ey + Math.sin(a2) * 30, C.ol, 6);
+        A.line(ctx, bx + Math.cos(a1) * 80, by + Math.sin(a1) * 80 - 10, ex + Math.cos(a2) * 30, ey + Math.sin(a2) * 30, '#cfd9e0', 3);
+        A.circle(ctx, ex, ey, 6, '#6b7178', C.ol, 2);
+        // bucket with teeth
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(a2 + 1.2 - dig * 0.6);
+        A.poly(ctx, [-6, -10, 30, -12, 34, 12, 4, 18, -8, 6]); A.fillStroke(ctx, '#6b7178', C.ol, 2.5);
+        for (let k = 0; k < 4; k++) A.poly(ctx, [34, -9 + k * 6, 41, -7 + k * 6, 34, -4 + k * 6]), A.fillStroke(ctx, '#cfd9e0', C.ol, 1);
+        if (dig > 0.5) A.ellipse(ctx, 18, -12, 14, 6, '#9a6a3e', C.ol, 1.5);    // soil load
+        ctx.restore();
+        A.circle(ctx, sx, sy, 5, '#6b7178', C.ol, 2);
+        A.text(ctx, 'EX-02', x + 92, y - 66, { size: 11, color: '#3b3f44', weight: '900' });
+        ctx.restore();
         break;
       }
       case 'spoil': {
@@ -1989,7 +2037,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
   'use strict';
   const A = H.art, C = A.C;
 
-  // (x, y) = feet centre. pose: {facing, walk (phase), air, vy, ppe:Set, blink, hurt}
+  // (x, y) = feet centre. pose: {facing, walk (phase), air, vy, speed, ppe:Set, blink, hurt, mood: 'happy'|'scared'|''}
   A.drawPlayer = function (ctx, x, y, pose) {
     const ppe = pose.ppe, ol = C.ol;
     ctx.save();
@@ -1998,96 +2046,131 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     if (pose.hurt) ctx.globalAlpha = 0.55;
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 
-    const ph = pose.walk;
-    const moving = pose.speed > 20 && !pose.air;
-    const swing = moving ? Math.sin(ph) * 0.55 : 0;
-    const bob = moving ? Math.abs(Math.cos(ph)) * 2 : Math.sin(pose.time * 2.2) * 0.8;
-    const air = pose.air;
-
-    if (!pose.air) A.shadow(ctx, 0, 1, 20, 4);
+    const ph = pose.walk, air = pose.air;
+    const run = Math.min(1, pose.speed / 390);
+    const moving = pose.speed > 20 && !air;
+    const swing = moving ? Math.sin(ph) * (0.42 + 0.22 * run) : 0;
+    const bob = moving ? Math.abs(Math.cos(ph)) * (2 + run) : Math.sin(pose.time * 2.2) * 0.8;
+    if (!air) A.shadow(ctx, 0, 1, 20, 4);
+    // lean into a run, lean back a little in the air
+    ctx.rotate(moving ? run * 0.11 : air ? (pose.vy < 0 ? -0.05 : 0.04) : 0);
 
     const hipY = -30 - bob;
+    const coverall = C.blue, coverallDark = C.blueDark, refl = '#dfe7ee';
     function leg(angle, back) {
       ctx.save();
       ctx.translate(back ? -3 : 3, hipY);
       ctx.rotate(angle);
-      const legCol = back ? C.blueDark : C.blue;
-      A.rrect(ctx, -6, 0, 12, 24, 5, legCol, ol, 2.2);
-      // boots
+      A.rrect(ctx, -6, 0, 12, 24, 5, back ? coverallDark : coverall, ol, 2.2);
+      A.rect(ctx, -6, 12, 12, 3, back ? '#b9c6d0' : refl); // reflective band
       if (ppe.has('boots')) {
-        A.rrect(ctx, -7, 20, 19, 11, 4, '#3b2a1e', ol, 2.2);
-        A.rect(ctx, 6, 22, 5, 7, '#c9b27a');
-        A.rect(ctx, -7, 28, 19, 3, '#1b1410');
+        A.rrect(ctx, -7, 19, 20, 12, 4, '#4a3324', ol, 2.2);   // leather boot
+        A.rrect(ctx, 7, 22, 7, 8, 3, '#7a5a40');                 // steel toe cap
+        A.rect(ctx, -7, 28, 21, 3.5, '#1b1410');                  // sole
+        for (let k = -5; k < 12; k += 4) A.line(ctx, k, 31, k + 2, 31, '#3a2a1e', 1.2);
+        A.line(ctx, -4, 21, 3, 21, '#c9b27a', 1.5);               // laces
       } else {
         A.rrect(ctx, -6, 21, 17, 9, 4, '#e7ecef', ol, 2.2);
         A.rect(ctx, -6, 27, 17, 3, '#9aa8b2');
+        A.line(ctx, -2, 23, 6, 23, '#4fb6ec', 2);
       }
+      ctx.restore();
+    }
+    function arm(angle, back) {
+      ctx.save();
+      ctx.translate(back ? -4 : 2, -55 - bob);
+      ctx.rotate(angle);
+      A.rrect(ctx, -5, 0, 10, 22, 5, back ? coverallDark : coverall, ol, 2.2);
+      A.rect(ctx, -5, 9, 10, 2.5, back ? '#b9c6d0' : refl);
+      if (ppe.has('gloves')) {
+        A.rrect(ctx, -6, 17, 12, 12, 4, '#f39c1f', ol, 2.2);
+        A.rect(ctx, -6, 17, 12, 3, '#d67d0e');
+      } else A.circle(ctx, 0, 23, 5.5, C.skin, ol, 2);
       ctx.restore();
     }
     let la = swing, lb = -swing;
     if (air) { la = pose.vy < 0 ? -0.6 : -0.25; lb = pose.vy < 0 ? 0.5 : 0.3; }
-    leg(lb, true);
-
-    // back arm
-    function arm(angle, back) {
-      ctx.save();
-      ctx.translate(back ? -4 : 2, -54 - bob);
-      ctx.rotate(angle);
-      A.rrect(ctx, -5, 0, 10, 22, 5, back ? C.blueDark : C.blue, ol, 2.2);
-      if (ppe.has('gloves')) A.rrect(ctx, -6, 18, 12, 11, 4, '#f39c1f', ol, 2.2);
-      else A.circle(ctx, 0, 23, 5.5, C.skin, ol, 2);
-      ctx.restore();
-    }
-    let aa = -swing * 0.9, ab = swing * 0.9;
+    let aa = -swing * 1.1, ab = swing * 1.1;
     if (air) { aa = -2.3; ab = -0.6; }
+    if (pose.mood === 'happy' && !moving && !air) { aa = -2.6 + Math.sin(pose.time * 10) * 0.25; } // celebratory wave
+    leg(lb, true);
     arm(ab, true);
 
-    // torso (coverall)
-    A.rrect(ctx, -12, -60 - bob, 24, 34, 7, C.blue, ol, 2.4);
-    A.rect(ctx, -12, -34 - bob, 24, 5, '#173f6c');
+    // ---- torso: coverall with collar, chest pocket, belt + radio ----
+    const ty = -61 - bob;
+    A.rrect(ctx, -12, ty, 24, 35, 7, coverall, ol, 2.4);
+    A.poly(ctx, [-6, ty + 1, 0, ty + 7, 6, ty + 1, 4, ty - 1, -4, ty - 1]); A.fillStroke(ctx, coverallDark, ol, 1.6);
+    A.rect(ctx, -12, ty + 27, 24, 5, '#2b2f33');                       // belt
+    A.rect(ctx, -2, ty + 27, 5, 5, '#c9b27a');                          // buckle
+    A.rrect(ctx, -15, ty + 22, 6, 10, 2, '#2b2f33', ol, 1.5);            // radio
+    A.line(ctx, -13, ty + 22, -13, ty + 15, '#2b2f33', 1.8);
+    A.circle(ctx, -13, ty + 15, 1.2, '#e2412f');
     if (ppe.has('vest')) {
-      A.rrect(ctx, -13, -59 - bob, 26, 27, 5, '#e9f53b', ol, 2.4);
-      A.rect(ctx, -13, -50 - bob, 26, 4, '#d8e1e8');
-      A.rect(ctx, -13, -41 - bob, 26, 4, '#d8e1e8');
-      A.text(ctx, 'HSE', 0, -45 - bob + 0.5, { size: 7.5, color: C.navy, weight: '900' });
-      A.line(ctx, 0, -59 - bob, 0, -52 - bob, '#b9c400', 1.5);
+      A.rrect(ctx, -13, ty + 2, 26, 25, 5, '#e9f53b', ol, 2.4);
+      A.rect(ctx, -13, ty + 10, 26, 4, '#d8e1e8'); A.rect(ctx, -13, ty + 19, 26, 4, '#d8e1e8');
+      A.line(ctx, 0, ty + 2, 0, ty + 27, '#b9c400', 1.5);                 // zip
+      A.rrect(ctx, 3, ty + 3, 7, 6, 1.5, '#ffffff', ol, 1);               // ID badge
+      A.rect(ctx, 3, ty + 3, 7, 2, C.blue);
+      A.text(ctx, 'HSE', -6, ty + 6.5, { size: 5.5, color: C.navy, weight: '900' });
     } else {
-      A.line(ctx, 0, -58 - bob, 0, -36 - bob, '#173f6c', 1.6);
-      A.rect(ctx, 3, -54 - bob, 6, 5, '#173f6c');
+      A.line(ctx, 0, ty + 3, 0, ty + 25, '#173f6c', 1.6);
+      A.rrect(ctx, 3, ty + 6, 7, 6, 1.5, '#173f6c');
+      A.line(ctx, 8, ty + 4, 8, ty + 8, '#e2412f', 1.5);                  // pen
     }
     leg(la, false);
 
-    // head
-    const hy = -70 - bob;
+    // ---- head ----
+    const hy = -71 - bob;
     A.rect(ctx, -4, hy + 6, 8, 6, C.skinShade);
     A.circle(ctx, 1, hy, 11, C.skin, ol, 2.2);
-    // ear
     A.circle(ctx, -6, hy + 1, 3.2, C.skinShade, ol, 1.5);
-    // eye + brow + mouth
-    if (pose.blink) A.line(ctx, 5, hy - 1, 9, hy - 1, ol, 1.8);
-    else A.circle(ctx, 7, hy - 1, 1.9, ol);
-    A.line(ctx, 4, hy - 5.5, 10, hy - 6, '#5a3b26', 2);
-    ctx.beginPath(); ctx.arc(7, hy + 5, 3, 0.1, Math.PI * 0.8); ctx.strokeStyle = ol; ctx.lineWidth = 1.6; ctx.stroke();
-    // nose
-    A.circle(ctx, 12, hy + 1.5, 2, C.skinShade);
+    // hair at the back of the head / sideburn
+    ctx.beginPath(); ctx.arc(1, hy, 11, Math.PI * 0.62, Math.PI * 1.12); ctx.lineTo(-4, hy - 2); ctx.closePath();
+    A.fillStroke(ctx, '#4a3020');
+    // face
+    const mood = pose.mood;
+    A.circle(ctx, 8, hy + 3.5, 2.6, 'rgba(240,120,110,0.35)');           // cheek
+    if (mood === 'scared') {
+      A.circle(ctx, 7.5, hy - 1.5, 2.8, '#fff', ol, 1.2); A.circle(ctx, 8.2, hy - 1.5, 1.3, ol);
+      A.circle(ctx, 2.6, hy - 1.5, 2.2, '#fff', ol, 1.1); A.circle(ctx, 3.1, hy - 1.5, 1, ol);
+      A.ellipse(ctx, 7, hy + 5.5, 2, 2.6, '#6b2b22', ol, 1.2);
+      A.line(ctx, 4.5, hy - 7, 10, hy - 5.5, '#5a3b26', 2);
+      ctx.beginPath(); ctx.moveTo(-3, hy - 4); ctx.quadraticCurveTo(-5, hy, -3, hy + 1); ctx.quadraticCurveTo(-1, hy, -3, hy - 4);
+      A.fillStroke(ctx, '#9fdcff', '#2a64a8', 1);                        // sweat drop
+    } else {
+      if (pose.blink) { A.line(ctx, 5.5, hy - 1, 9.5, hy - 1, ol, 1.8); A.line(ctx, 1.2, hy - 1, 3.6, hy - 1, ol, 1.5); }
+      else if (mood === 'happy') {
+        for (const [ex, r] of [[7.5, 2.4], [2.6, 1.8]]) { ctx.beginPath(); ctx.arc(ex, hy, r, Math.PI * 1.1, Math.PI * 1.9); ctx.strokeStyle = ol; ctx.lineWidth = 1.8; ctx.stroke(); }
+      } else {
+        A.circle(ctx, 7.5, hy - 1, 2, ol); A.circle(ctx, 8.1, hy - 1.7, 0.7, '#fff');
+        A.circle(ctx, 2.6, hy - 1, 1.5, ol);
+      }
+      A.line(ctx, 4.5, hy - 5.5, 10, hy - 6, '#5a3b26', 2);
+      ctx.beginPath();
+      if (mood === 'happy') { ctx.arc(6.5, hy + 3.5, 3.6, 0.15, Math.PI * 0.85); ctx.closePath(); A.fillStroke(ctx, '#8a2f26', ol, 1.4); }
+      else { ctx.arc(7, hy + 4.5, 3, 0.15, Math.PI * 0.8); ctx.strokeStyle = ol; ctx.lineWidth = 1.6; ctx.stroke(); }
+    }
+    A.circle(ctx, 12, hy + 1.5, 2, C.skinShade);                       // nose
     if (ppe.has('goggles')) {
-      A.line(ctx, -9, hy - 2, 3, hy - 2, '#26333d', 2.5);
-      A.rrect(ctx, 3, hy - 5, 10, 7, 3, 'rgba(150,215,255,0.85)', '#26333d', 2);
-      A.line(ctx, 6, hy - 4, 9, hy - 4, '#fff', 1.4);
+      A.line(ctx, -9, hy - 2, 2, hy - 2, '#26333d', 2.5);
+      A.rrect(ctx, 1, hy - 5.5, 12.5, 7.5, 3, 'rgba(150,215,255,0.85)', '#26333d', 2);
+      A.line(ctx, 4, hy - 4, 8, hy - 4, '#fff', 1.4);
     }
     if (ppe.has('hardhat')) {
-      ctx.beginPath(); ctx.ellipse(1, hy - 7, 13, 11, 0, Math.PI, 0); ctx.closePath();
-      A.fillStroke(ctx, '#ffffff', ol, 2.4);
-      A.rrect(ctx, -13, hy - 9, 30, 4.5, 2, '#eef3f6', ol, 2);
-      A.line(ctx, 1, hy - 17, 1, hy - 10, '#d3dde4', 2);
-      A.rect(ctx, -9, hy - 13, 8, 3, C.green);
+      ctx.beginPath(); ctx.ellipse(1, hy - 7, 13.5, 11.5, 0, Math.PI, 0); ctx.closePath();
+      A.fillStroke(ctx, '#ffffff', ol, 2.4, { x: -12.5, y: hy - 18.5, w: 27, h: 23, m: 'r' });
+      A.rrect(ctx, -13, hy - 9, 31, 4.5, 2, '#eef3f6', ol, 2);
+      A.line(ctx, 1, hy - 18, 1, hy - 10, '#cfd9e0', 2.2);
+      A.rect(ctx, -9, hy - 14, 7, 3, C.green);
+      A.rect(ctx, -6.9, hy - 15.5, 2.8, 6, C.green);
     } else {
       ctx.beginPath(); ctx.ellipse(0, hy - 5, 11.5, 8, -0.2, Math.PI * 0.95, Math.PI * 2.1); ctx.closePath();
       A.fillStroke(ctx, '#4a3020', ol, 2);
+      A.line(ctx, 4, hy - 11, 9, hy - 7, '#6b4a33', 1.5);
     }
     if (ppe.has('hearing')) {
-      ctx.beginPath(); ctx.arc(-4, hy - 4, 12, Math.PI * 1.15, Math.PI * 1.85); ctx.strokeStyle = '#333'; ctx.lineWidth = 3; ctx.stroke();
-      A.rrect(ctx, -10, hy - 5, 8, 12, 3, '#e8453c', ol, 2);
+      ctx.beginPath(); ctx.arc(-4, hy - 4, 12.5, Math.PI * 1.15, Math.PI * 1.85); ctx.strokeStyle = '#333'; ctx.lineWidth = 3; ctx.stroke();
+      A.rrect(ctx, -10.5, hy - 5, 9, 12, 3.5, '#e8453c', ol, 2);
     }
     arm(aa, false);
     ctx.restore();
@@ -2723,16 +2806,18 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     if (f.dir < 0) ctx.scale(-1, 1);
     ctx.translate(-w / 2, 0);
     // mast + forks at the front (+x)
-    A.rect(ctx, w - 16, base - 100, 8, 92, '#5f7889', C.ol, 2);
+    A.box3d(ctx, w - 16, base - 100, 8, 92, '#5f7889', C.ol, 2, 6);
+    A.line(ctx, w - 12, base - 96, w - 12, base - 14, '#2b2f33', 1.5);           // lift chain
     A.rect(ctx, w - 8, base - 12, 30, 5, '#5f7889', C.ol, 1.5);
     // pallet with boxes
     A.rect(ctx, w - 6, base - 20, 30, 8, '#c98a4b', C.ol, 1.5);
     A.rect(ctx, w - 4, base - 48, 26, 28, '#d7a463', C.ol, 1.5);
     // body
-    A.rrect(ctx, 6, base - 52, w - 22, 38, 6, '#f2b705', C.ol, 2.5);
+    A.box3d(ctx, 6, base - 52, w - 22, 38, '#f2b705', C.ol, 2.5, 10);
     A.stripes(ctx, 8, base - 24, w - 26, 8, '#ffd43b', '#222', 8);
     // counterweight
-    A.rrect(ctx, 0, base - 58, 22, 46, 5, '#e2a400', C.ol, 2);
+    A.box3d(ctx, 0, base - 58, 22, 46, '#3b3f44', C.ol, 2, 8);
+    A.stripes(ctx, 2, base - 30, 18, 6, '#ffd43b', '#222', 6);
     // cab cage
     A.line(ctx, 30, base - 52, 34, base - 100, C.ol, 4); A.line(ctx, w - 30, base - 52, w - 34, base - 100, C.ol, 4);
     A.rect(ctx, 28, base - 104, w - 54, 6, '#3b4a57', C.ol, 2);
@@ -2747,9 +2832,11 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     if (on) { ctx.globalAlpha = 0.35; A.circle(ctx, 40, base - 117, 16, '#ffd43b'); ctx.globalAlpha = 1; }
     // wheels
     for (const wx of [24, w - 34]) {
-      A.circle(ctx, wx, base - 10, 11, '#2b2f33', C.ol, 2);
-      ctx.save(); ctx.translate(wx, base - 10); ctx.rotate(f.fx / 11);
-      A.line(ctx, -6, 0, 6, 0, '#8aa0b0', 2.5); ctx.restore();
+      A.circle(ctx, wx, base - 11, 12, '#2b2f33', C.ol, 2);
+      A.circle(ctx, wx, base - 11, 6.5, '#c3ccd2', C.ol, 1.5);
+      ctx.save(); ctx.translate(wx, base - 11); ctx.rotate(f.fx / 12);
+      for (let k = 0; k < 3; k++) { ctx.rotate(Math.PI * 2 / 3); A.circle(ctx, 4, 0, 1.3, '#5f7889'); }
+      ctx.restore();
     }
     ctx.restore();
     // blue spot light on the floor in the direction of travel
@@ -3329,6 +3416,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       // animation
       if (this.onGround) this.walk += Math.abs(this.vx) * dt * 0.055;
       this.invuln = Math.max(0, this.invuln - dt);
+      this.happyT = Math.max(0, (this.happyT || 0) - dt);
       this.blinkT -= dt; if (this.blinkT < -0.12) this.blinkT = 2 + Math.random() * 2.5;
       return { jumped, landed, impact: landed ? fallV : 0 };
     }
@@ -3343,7 +3431,8 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       ctx.translate(this.cx, this.bottom); ctx.scale(this.sqx, this.sqy); ctx.translate(-this.cx, -this.bottom);
       H.art.drawPlayer(ctx, this.cx, this.bottom, {
         facing: this.facing, walk: this.walk, air: !this.onGround, vy: this.vy,
-        speed: Math.abs(this.vx), ppe, time, blink: this.blinkT < 0, hurt
+        speed: Math.abs(this.vx), ppe, time, blink: this.blinkT < 0, hurt,
+        mood: this.stun > 0 || this.invuln > 0.6 ? 'scared' : this.happyT > 0 ? 'happy' : ''
       });
       ctx.restore();
     }
@@ -4032,6 +4121,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         if (item.taken) continue;
         if (U.overlap(pr, { x: item.x - 24, y: item.y - 24, w: 48, h: 48 })) {
           item.taken = true; st.ppe.add(item.id);
+          p.happyT = 1.2;
           const bonus = item.bonus || !lv.requiredPPE.includes(item.id);
           M.add(st, bonus ? H.PTS.ppeBonus : H.PTS.ppe, w, item.x, item.y - 30);
           w.burst(item.x, item.y, '#ffd43b', 14);
@@ -4230,6 +4320,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       const st = this.state;
       const rec = st.hazards[hz.id];
       rec.controlled = true; rec.pending = false;
+      this.player.happyT = 1.6;
       hz.controlled = true; hz.pending = false;
       H.audio.play('correct');
       this.world.burst(hz.x + hz.w / 2, G - 60, '#6ee7a5', 18);
@@ -4256,6 +4347,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         },
         onDone: () => {
           rec.done = true; tk.done = true;
+          this.player.happyT = 1.6;
           const mult = M.streakMult(st.streak);
           M.add(st, rec.mistakes ? [Math.round(H.PTS.task[0] * 0.6), H.PTS.task[1]] : [Math.round(H.PTS.task[0] * mult), H.PTS.task[1]], this.world, tk.x, G - 180, 'TASK' + (mult > 1 && !rec.mistakes ? ' ×' + mult : ''));
           this.fx.confetti(tk.x - 60, tk.x + 60, G - 160, 30);
@@ -4334,6 +4426,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       M.recordIncident(st, cause, lesson, this.level.zones[this.world.zoneAt(this.player.cx)].name);
       st.lives -= 1;
       this.mode = 'incident'; this.incidentT = 2.2;
+      this.player.stun = 2.2;
       this.fx.shake(11, 0.55); this.fx.puff(this.player.cx, this.player.y + 30, 12, '#ffffff');
       UI.prompt(null);
       H.audio.play('incident');

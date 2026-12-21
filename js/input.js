@@ -82,12 +82,18 @@
         if (a) down[a] = false;
       });
       window.addEventListener('blur', () => I.clear());
+      // Ghost-click guard: a tap on E can open a dialog under the finger, and the phone then sends a
+      // click to that spot (e.g. "Step back"). Ignore clicks that arrive right after a touch-button press.
+      I.lastTouch = -1e9;
+      document.addEventListener('click', (e) => {
+        if (performance.now() - I.lastTouch < 450 && !(e.target.closest && e.target.closest('[data-act]'))) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
 
       // On-screen touch buttons: <button data-act="left"> etc.
       document.querySelectorAll('[data-act]').forEach((btn) => {
         const a = btn.dataset.act;
-        const on = (e) => { e.preventDefault(); if (!touchDown[a]) pressed[a] = true; touchDown[a] = true; btn.classList.add('on'); };
-        const off = (e) => { e.preventDefault(); touchDown[a] = false; btn.classList.remove('on'); };
+        const on = (e) => { e.preventDefault(); I.lastTouch = performance.now(); if (!touchDown[a]) pressed[a] = true; touchDown[a] = true; btn.classList.add('on'); };
+        const off = (e) => { e.preventDefault(); I.lastTouch = performance.now(); touchDown[a] = false; btn.classList.remove('on'); };
         btn.addEventListener('pointerdown', on);
         btn.addEventListener('pointerup', off);
         btn.addEventListener('pointercancel', off);

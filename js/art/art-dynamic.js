@@ -115,16 +115,18 @@
     if (f.dir < 0) ctx.scale(-1, 1);
     ctx.translate(-w / 2, 0);
     // mast + forks at the front (+x)
-    A.rect(ctx, w - 16, base - 100, 8, 92, '#5f7889', C.ol, 2);
+    A.box3d(ctx, w - 16, base - 100, 8, 92, '#5f7889', C.ol, 2, 6);
+    A.line(ctx, w - 12, base - 96, w - 12, base - 14, '#2b2f33', 1.5);           // lift chain
     A.rect(ctx, w - 8, base - 12, 30, 5, '#5f7889', C.ol, 1.5);
     // pallet with boxes
     A.rect(ctx, w - 6, base - 20, 30, 8, '#c98a4b', C.ol, 1.5);
     A.rect(ctx, w - 4, base - 48, 26, 28, '#d7a463', C.ol, 1.5);
     // body
-    A.rrect(ctx, 6, base - 52, w - 22, 38, 6, '#f2b705', C.ol, 2.5);
+    A.box3d(ctx, 6, base - 52, w - 22, 38, '#f2b705', C.ol, 2.5, 10);
     A.stripes(ctx, 8, base - 24, w - 26, 8, '#ffd43b', '#222', 8);
     // counterweight
-    A.rrect(ctx, 0, base - 58, 22, 46, 5, '#e2a400', C.ol, 2);
+    A.box3d(ctx, 0, base - 58, 22, 46, '#3b3f44', C.ol, 2, 8);
+    A.stripes(ctx, 2, base - 30, 18, 6, '#ffd43b', '#222', 6);
     // cab cage
     A.line(ctx, 30, base - 52, 34, base - 100, C.ol, 4); A.line(ctx, w - 30, base - 52, w - 34, base - 100, C.ol, 4);
     A.rect(ctx, 28, base - 104, w - 54, 6, '#3b4a57', C.ol, 2);
@@ -139,9 +141,11 @@
     if (on) { ctx.globalAlpha = 0.35; A.circle(ctx, 40, base - 117, 16, '#ffd43b'); ctx.globalAlpha = 1; }
     // wheels
     for (const wx of [24, w - 34]) {
-      A.circle(ctx, wx, base - 10, 11, '#2b2f33', C.ol, 2);
-      ctx.save(); ctx.translate(wx, base - 10); ctx.rotate(f.fx / 11);
-      A.line(ctx, -6, 0, 6, 0, '#8aa0b0', 2.5); ctx.restore();
+      A.circle(ctx, wx, base - 11, 12, '#2b2f33', C.ol, 2);
+      A.circle(ctx, wx, base - 11, 6.5, '#c3ccd2', C.ol, 1.5);
+      ctx.save(); ctx.translate(wx, base - 11); ctx.rotate(f.fx / 12);
+      for (let k = 0; k < 3; k++) { ctx.rotate(Math.PI * 2 / 3); A.circle(ctx, 4, 0, 1.3, '#5f7889'); }
+      ctx.restore();
     }
     ctx.restore();
     // blue spot light on the floor in the direction of travel

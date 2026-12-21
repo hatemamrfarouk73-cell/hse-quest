@@ -94,7 +94,7 @@
     decor: [
       { type: 'cabin', x: 10 }, { type: 'windsock', x: 640 },
       { type: 'pipeSupport', x: 1700 }, { type: 'pipeSupport', x: 2000 },
-      { type: 'excavator', x: 3900 }, { type: 'spoil', x: 3800 },
+      { type: 'excavator', x: 3920 }, { type: 'spoil', x: 3800 },
       { type: 'substation', x: 4250 }, { type: 'mcc', x: 4800 },
       { type: 'pump', x: 5990, fire: true }, { type: 'fence', x: 5960, w: 120 },
       { type: 'alarmPost', x: 6230 }

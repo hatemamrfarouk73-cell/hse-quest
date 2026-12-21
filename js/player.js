@@ -115,6 +115,7 @@
       // animation
       if (this.onGround) this.walk += Math.abs(this.vx) * dt * 0.055;
       this.invuln = Math.max(0, this.invuln - dt);
+      this.happyT = Math.max(0, (this.happyT || 0) - dt);
       this.blinkT -= dt; if (this.blinkT < -0.12) this.blinkT = 2 + Math.random() * 2.5;
       return { jumped, landed, impact: landed ? fallV : 0 };
     }
@@ -129,7 +130,8 @@
       ctx.translate(this.cx, this.bottom); ctx.scale(this.sqx, this.sqy); ctx.translate(-this.cx, -this.bottom);
       H.art.drawPlayer(ctx, this.cx, this.bottom, {
         facing: this.facing, walk: this.walk, air: !this.onGround, vy: this.vy,
-        speed: Math.abs(this.vx), ppe, time, blink: this.blinkT < 0, hurt
+        speed: Math.abs(this.vx), ppe, time, blink: this.blinkT < 0, hurt,
+        mood: this.stun > 0 || this.invuln > 0.6 ? 'scared' : this.happyT > 0 ? 'happy' : ''
       });
       ctx.restore();
     }
