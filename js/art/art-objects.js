@@ -406,12 +406,13 @@
     ctx.font = '800 13px system-ui, "Segoe UI", sans-serif';
     const label = (H.isTouch && s.touchText) || s.text;
     const w = Math.max(90, ctx.measureText(label).width + 22);
-    A.rect(ctx, x - 3, G - 96, 6, 96, '#d9e3ea', C.ol, 1.5);
+    const top = s.low ? G - 84 : G - 134; // low signs sit under catwalks
+    A.rect(ctx, x - 3, top + 38, 6, G - top - 38, '#d9e3ea', C.ol, 1.5);
     const bg = s.kind === 'warn' ? C.yellow : s.kind === 'info' ? C.green : '#1f5f99';
     const fg = s.kind === 'warn' ? C.ol : '#fff';
-    A.rrect(ctx, x - w / 2, G - 134, w, 36, 6, bg, C.ol, 2.5);
-    if (s.kind === 'warn') A.stripes(ctx, x - w / 2 + 3, G - 104, w - 6, 4, C.yellow, '#222', 6);
-    A.text(ctx, label, x, G - 117, { size: 13, color: fg });
+    A.box3d(ctx, x - w / 2, top, w, 36, bg, C.ol, 2.5, 6);
+    if (s.kind === 'warn') A.stripes(ctx, x - w / 2 + 3, top + 30, w - 6, 4, C.yellow, '#222', 6);
+    A.text(ctx, label, x, top + 17, { size: 13, color: fg });
   };
   A.drawVent = function (ctx, v, t) {
     const x = v.x, cx = x + v.w / 2, py = G - 270;

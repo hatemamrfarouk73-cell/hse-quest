@@ -96,7 +96,7 @@
       el.className = 'toast ' + (kind || '');
       el.textContent = text;
       box.appendChild(el);
-      while (box.children.length > 3) box.removeChild(box.firstChild);
+      while (box.children.length > 2) box.removeChild(box.firstChild);
       setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, dur || 3200);
     },
     timer(sec, label) {

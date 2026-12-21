@@ -83,7 +83,7 @@
       { x: 240, kind: 'tutorial', text: 'A / D  or  ← →  to move', touchText: '◀ ▶ buttons to move' },
       { x: 480, kind: 'tutorial', text: 'SPACE / W / ↑  to jump', touchText: '▲ button to jump' },
       { x: 1003, kind: 'tutorial', text: 'AMBER ⚠ = HAZARD · E' },
-      { x: 1980, kind: 'tutorial', text: 'Lift ↑ bonus route · SHIFT to sprint', touchText: 'Lift ↑ bonus route · RUN to sprint' },
+      { x: 1980, low: true, kind: 'tutorial', text: 'Lift ↑ bonus route · SHIFT to sprint', touchText: 'Lift ↑ bonus route · RUN to sprint' },
       { x: 3330, kind: 'warn', text: 'DANGER · EXCAVATION' },
       { x: 4440, kind: 'warn', text: 'DANGER · HIGH VOLTAGE' },
       { x: 6380, kind: 'info', text: 'ESCAPE ROUTE →' }

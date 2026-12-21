@@ -46,6 +46,7 @@
     }
     for (let i = 0; i < 14; i++) sc.clouds.push({ x: r() * 3000, y: 30 + r() * 120, s: 0.6 + r() * 0.8 });
     sc.pal = PALETTES[level.sky] || PALETTES.morning;
+    sc.sky = level.sky || 'morning';
     return sc;
   };
 
@@ -99,7 +100,7 @@
       ctx.arc(x + 70 * s, c.y - 12 * s, 24 * s, Math.PI * 1.2, Math.PI * 1.95);
       ctx.arc(x + 92 * s, c.y, 20 * s, Math.PI * 1.5, Math.PI * 0.5);
       ctx.closePath();
-      A.fillStroke(ctx, pal.cloud[0], pal.cloud[1], 2);
+      A.fillStroke(ctx, pal.cloud[0], pal.cloud[1], 2, { x: x - 26 * s, y: c.y - 46 * s, w: 140 * s, h: 72 * s, m: 'v' });
     }
   };
   A.drawHills = function (ctx, cam, pal) {
@@ -310,8 +311,8 @@
       }
       case 'building': {
         const w = 220, h = 140;
-        A.rect(ctx, x, base - h, w, h, '#2c5a80', ol, 2);
-        A.rect(ctx, x - 6, base - h - 10, w + 12, 12, '#d9e3ea', ol, 2);
+        A.box3d(ctx, x, base - h, w, h, '#2c5a80', ol, 2, 26);
+        A.box3d(ctx, x - 6, base - h - 10, w + 12, 12, '#d9e3ea', ol, 2, 30);
         for (let k = 0; k < 4; k++) A.rect(ctx, x + 16 + k * 50, base - h + 22, 34, 26, '#9fdcff', ol, 1.5);
         A.rect(ctx, x + 90, base - 60, 36, 60, C.yellow, ol, 2);
         A.rect(ctx, x + 140, base - 90, 30, 18, '#2fbf71', ol, 1.5);
@@ -354,12 +355,15 @@
   }
   A.drawBackground = function (ctx, sc, cam, t) {
     const pal = sc.pal || PALETTES.morning;
+    A.setLight(sc.sky);
     A.drawSky(ctx, cam, t, pal);
     A.drawClouds(ctx, sc, cam, t);
     A.drawBirds(ctx, cam, t, VW);
     A.drawHills(ctx, cam, pal);
     smokePal = pal.smoke;
+    A.lit = false; // distant layer: flat colour (too small for shading to show)
     drawLayer(ctx, sc.far, LAYERS.far, cam, t, drawFar, 60);
+    A.lit = true;
     // plant ground band behind the mid layer
     A.rect(ctx, 0, 404, VW, 60, pal.band1[0]);
     A.line(ctx, 0, 404, VW, 404, pal.band1[1], 2);
@@ -372,32 +376,56 @@
   };
 
   // ---------- ground ----------
+  // Perspective floor: the walkway area below the walking line is a plane receding toward a vanishing
+  // point at the screen centre, so slab joints and gap edges fan out toward the viewer.
+  const PERSP = 0.55;
+  A.floorX = function (x, y, cam) { return x + (x - (cam.x + VW / 2)) * PERSP * (y - G) / (VH - G); };
   A.drawGround = function (ctx, x0, x1, cam) {
     const sx = Math.max(x0, cam.x - 10), ex = Math.min(x1, cam.x + VW + 10);
     if (ex <= sx) return;
+    const P = (x, y) => A.floorX(x, y, cam);
+    const L = Math.max(x0, cam.x - 900), R = Math.min(x1, cam.x + VW + 900);
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(L, G); ctx.lineTo(R, G); ctx.lineTo(P(R, VH), VH); ctx.lineTo(P(L, VH), VH); ctx.closePath();
     const g = ctx.createLinearGradient(0, G, 0, VH);
-    g.addColorStop(0, '#b3bec6'); g.addColorStop(1, '#93a2ad');
-    ctx.fillStyle = g; ctx.fillRect(sx, G, ex - sx, VH - G);
-    A.rect(ctx, sx, G, ex - sx, 7, '#dce3e8');
-    A.line(ctx, sx, G, ex, G, C.ol, 3);
+    g.addColorStop(0, A.tone('#b3bec6', -0.05)); g.addColorStop(1, A.tone('#a7b4bd', 0.18));
+    ctx.fillStyle = g; ctx.fill();
+    ctx.clip();
+    // receding bands (closer = further apart)
+    for (const f of [0.1, 0.24, 0.43, 0.68, 0.98]) {
+      const yy = G + (VH - G) * f;
+      A.line(ctx, P(L, yy), yy, P(R, yy), yy, 'rgba(120,138,150,0.45)', 1.5);
+    }
     // painted walkway edge
-    A.rect(ctx, sx, G + 13, ex - sx, 5, C.yellowDeep);
-    // slab joints, speckles and drains
-    const first = Math.floor(sx / 160) * 160;
-    for (let x = first; x < ex; x += 160) {
-      if (x > x0 && x < x1) A.line(ctx, x, G + 7, x - 18, VH, '#8796a1', 2);
+    ctx.beginPath(); ctx.moveTo(P(L, G + 13), G + 13); ctx.lineTo(P(R, G + 13), G + 13); ctx.lineTo(P(R, G + 18), G + 18); ctx.lineTo(P(L, G + 18), G + 18); ctx.closePath();
+    ctx.fillStyle = C.yellowDeep; ctx.fill();
+    // slab joints, speckles and drains, all projected onto the floor plane
+    const first = Math.floor(sx / 160) * 160 - 320;
+    for (let x = first; x < ex + 320; x += 160) {
+      if (x > x0 && x < x1) A.line(ctx, x, G + 7, P(x, VH), VH, '#8796a1', 2);
       for (let k = 0; k < 9; k++) {
         const hx = x + U.hash(x * 0.37 + k) * 160, hy = G + 24 + U.hash(x * 0.11 + k * 3) * 70;
-        if (hx > sx && hx < ex) A.rect(ctx, hx, hy, 3, 2, '#7f8d97');
+        if (hx > x0 && hx < x1) A.rect(ctx, P(hx, hy), hy, 3 + (hy - G) / 40, 2, '#7f8d97');
       }
-      if ((x / 160) % 5 === 2 && x + 80 < x1 && x > x0) {
-        A.rect(ctx, x + 40, G + 24, 70, 12, '#56656f', C.ol, 1.5);
-        for (let k = 46; k < 108; k += 8) A.line(ctx, x + k, G + 26, x + k, G + 34, '#8796a1', 2);
+      if ((x / 160) % 5 === 2 && x + 120 < x1 && x > x0) {
+        const a = x + 40, b = x + 110, y0 = G + 24, y1 = G + 38;
+        A.poly(ctx, [P(a, y0), y0, P(b, y0), y0, P(b, y1), y1, P(a, y1), y1]); A.fillStroke(ctx, '#56656f', C.ol, 1.5);
+        for (let k = a + 6; k < b - 2; k += 8) A.line(ctx, P(k, y0 + 2), y0 + 2, P(k, y1 - 2), y1 - 2, '#8796a1', 2);
       }
     }
-    // end faces at gaps
-    if (x0 > 0) A.rect(ctx, x0, G, 6, VH - G, '#7e8d98', C.ol, 2);
-    if (x1 < 1e6) A.rect(ctx, x1 - 6, G, 6, VH - G, '#7e8d98', C.ol, 2);
+    ctx.restore();
+    // receding walkway surface (2.5D top face) behind the walking line
+    const tg = ctx.createLinearGradient(0, G - 14, 0, G);
+    tg.addColorStop(0, A.tone('#c9d3da', -0.12)); tg.addColorStop(1, A.tone('#dfe6eb', 0.25));
+    ctx.fillStyle = tg; ctx.fillRect(sx, G - 14, ex - sx, 14);
+    A.line(ctx, sx, G - 14, ex, G - 14, '#8da0ad', 2);
+    A.rect(ctx, sx, G - 9, ex - sx, 3, A.tone('#f2b705', 0.15));
+    for (let x = Math.floor(sx / 160) * 160; x < ex; x += 160) if (x > x0 + 10 && x < x1 - 10) A.line(ctx, x, G, x + 10, G - 14, '#a7b5bf', 1.5);
+    A.rect(ctx, sx, G, ex - sx, 7, '#dce3e8');
+    A.line(ctx, sx, G, ex, G, C.ol, 3);
+    // edges at gaps follow the perspective
+    if (x0 > 0) { A.line(ctx, x0, G, P(x0, VH), VH, C.ol, 2.5); A.poly(ctx, [x0, G, x0 + 10, G - 14, x0 + 10, G - 2, x0, G + 12]); A.fillStroke(ctx, '#8a99a4'); }
+    if (x1 < 1e6) { A.line(ctx, x1, G, P(x1, VH), VH, C.ol, 2.5); }
   };
 
   // ---------- solids ----------
@@ -406,7 +434,7 @@
     A.shadow(ctx, x + w / 2, G + 2, w * 0.6, 6);
     switch (s.kind) {
       case 'crate': {
-        A.rect(ctx, x, y, w, h, '#d39450', C.ol, 2.5);
+        A.box3d(ctx, x, y, w, h, '#d39450', C.ol, 2.5);
         for (let k = y + 14; k < y + h - 4; k += 14) A.line(ctx, x + 6, k, x + w - 6, k, '#b0743a', 2);
         A.rect(ctx, x, y, w, 7, '#a86c33'); A.rect(ctx, x, y + h - 7, w, 7, '#a86c33');
         A.rect(ctx, x, y, 7, h, '#a86c33'); A.rect(ctx, x + w - 7, y, 7, h, '#a86c33');
@@ -415,14 +443,14 @@
         break;
       }
       case 'block': {
-        A.rect(ctx, x, y, w, h, '#c3ccd2', C.ol, 2.5);
+        A.box3d(ctx, x, y, w, h, '#c3ccd2', C.ol, 2.5);
         A.stripes(ctx, x + 2, y + 2, w - 4, 9, C.yellow, '#222', 9);
         A.rect(ctx, x + w * 0.7, y + 11, w * 0.3 - 2, h - 13, 'rgba(110,130,145,0.25)');
         A.line(ctx, x, y, x + w, y, C.ol, 2.5);
         break;
       }
       case 'cabletray': {
-        A.rect(ctx, x, y, w, h, '#7d93a3', C.ol, 2.5);
+        A.box3d(ctx, x, y, w, h, '#7d93a3', C.ol, 2.5);
         A.rect(ctx, x + 4, y + 6, w - 8, 10, '#f2c230', C.ol, 1.5);
         A.rect(ctx, x + 4, y + 20, w - 8, 8, '#2fbf71', C.ol, 1.5);
         A.rect(ctx, x + 4, y + 32, w - 8, 8, '#2a64a8', C.ol, 1.5);
@@ -441,19 +469,19 @@
         break;
       }
       case 'steps': {
-        A.rect(ctx, x, y, w, h, '#c3ccd2', C.ol, 2.5);
+        A.box3d(ctx, x, y, w, h, '#c3ccd2', C.ol, 2.5);
         A.rect(ctx, x, y, w, 7, C.yellow, C.ol, 1.5);
         break;
       }
       case 'bund': {
-        A.rect(ctx, x, y, w, h, '#b9c3ca', C.ol, 2.5);
+        A.box3d(ctx, x, y, w, h, '#b9c3ca', C.ol, 2.5);
         for (let k = x + 40; k < x + w; k += 40) A.line(ctx, k, y + 6, k, y + h, '#98a5ae', 2);
         A.stripes(ctx, x + 2, y + 2, w - 4, 8, C.yellow, '#222', 9);
         A.text(ctx, 'BUND WALL', x + w / 2, y + h / 2 + 6, { size: 12, color: '#4d5d68' });
         break;
       }
       case 'bridge': {
-        A.rect(ctx, x, y, w, 14, '#6f8597', C.ol, 2.5);
+        A.box3d(ctx, x, y, w, 14, '#6f8597', C.ol, 2.5);
         for (let k = x + 6; k < x + w; k += 12) A.line(ctx, k, y + 2, k + 6, y + 12, '#9fb3c2', 1.5);
         for (let k = x; k <= x + w; k += 40) A.line(ctx, k, y, k, y - 40, C.yellowDeep, 3);
         A.line(ctx, x, y - 40, x + w, y - 40, C.yellowDeep, 4);
@@ -475,7 +503,7 @@
     for (let k = x; k <= x + w; k += 50) A.line(ctx, k + 2, y, k + 2, y - 36, C.yellowDeep, 3);
     A.line(ctx, x, y - 36, x + w, y - 36, C.yellowDeep, 4);
     A.line(ctx, x, y - 18, x + w, y - 18, C.yellowDeep, 3);
-    A.rect(ctx, x, y, w, 12, '#6f8597', C.ol, 2.5);
+    A.box3d(ctx, x, y, w, 12, '#6f8597', C.ol, 2.5);
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, 12); ctx.clip();
     for (let k = x - 12; k < x + w; k += 10) A.line(ctx, k, y + 12, k + 12, y, '#93a8b7', 1.5);
     ctx.restore();
@@ -493,7 +521,7 @@
       // mast and guide rails
       A.rect(ctx, m.x + m.w / 2 - 8, m.topY - 50, 16, G - m.topY + 50, '#7d93a3', C.ol, 2);
       for (let k = m.topY - 40; k < G; k += 24) A.line(ctx, m.x + m.w / 2 - 8, k, m.x + m.w / 2 + 8, k + 24, '#5f7889', 1.5);
-      A.rect(ctx, m.x, m.y, m.w, 12, '#56708a', C.ol, 2.5);
+      A.box3d(ctx, m.x, m.y, m.w, 12, '#56708a', C.ol, 2.5);
       A.stripes(ctx, m.x + 2, m.y + 12, m.w - 4, 6, C.yellow, '#222', 7);
       A.line(ctx, m.x + 3, m.y, m.x + 3, m.y - 34, C.orange, 3);
       A.line(ctx, m.x + m.w - 3, m.y, m.x + m.w - 3, m.y - 34, C.orange, 3);
@@ -503,7 +531,7 @@
     } else {
       // trolley bridge on rails
       A.rect(ctx, m.x0 - 8, G + 18, m.dist + m.w + 16, 6, '#56656f');
-      A.rect(ctx, m.x, m.y, m.w, 12, '#56708a', C.ol, 2.5);
+      A.box3d(ctx, m.x, m.y, m.w, 12, '#56708a', C.ol, 2.5);
       A.stripes(ctx, m.x + 2, m.y + 12, m.w - 4, 6, C.yellow, '#222', 7);
       A.circle(ctx, m.x + 16, m.y + 22, 7, '#333', C.ol, 2);
       A.circle(ctx, m.x + m.w - 16, m.y + 22, 7, '#333', C.ol, 2);
@@ -514,24 +542,30 @@
   };
 
   // ---------- pits ----------
-  A.drawGap = function (ctx, gap) {
+  A.drawGap = function (ctx, gap, cam) {
     const x = gap.x0, w = gap.x1 - gap.x0;
+    const P = (xx, y) => (cam ? A.floorX(xx, y, cam) : xx);
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(x, G); ctx.lineTo(x + w, G); ctx.lineTo(P(x + w, VH), VH); ctx.lineTo(P(x, VH), VH); ctx.closePath();
+    ctx.fillStyle = gap.kind === 'trench' ? '#7a4b2a' : '#8d9aa4'; ctx.fill(); ctx.clip();
+    drawGapInside(ctx, gap, x, w, P);
+    ctx.restore();
+  };
+  function drawGapInside(ctx, gap, x, w, P) {
     if (gap.kind === 'trench') {
-      A.rect(ctx, x, G, w, VH - G, '#7a4b2a');
-      for (let k = 0; k < 4; k++) A.rect(ctx, x, G + 14 + k * 22, w, 8, k % 2 ? '#8e5a33' : '#6c4022');
-      A.rect(ctx, x + 18, G + 6, w - 36, VH - G, '#5c3820');
-      A.poly(ctx, [x, G, x + 18, G + 6, x + 18, VH, x, VH]); A.fillStroke(ctx, '#956039');
-      A.poly(ctx, [x + w, G, x + w - 18, G + 6, x + w - 18, VH, x + w, VH]); A.fillStroke(ctx, '#956039');
+      for (let k = 0; k < 4; k++) A.rect(ctx, x - 200, G + 14 + k * 22, w + 400, 8, k % 2 ? '#8e5a33' : '#6c4022');
+      A.poly(ctx, [x + 18, G + 6, x + w - 18, G + 6, P(x + w - 18, VH), VH, P(x + 18, VH), VH]); A.fillStroke(ctx, '#5c3820');
+      A.poly(ctx, [x, G, x + 18, G + 6, P(x + 18, VH), VH, P(x, VH) - 60, VH]); A.fillStroke(ctx, '#956039');
+      A.poly(ctx, [x + w, G, x + w - 18, G + 6, P(x + w - 18, VH), VH, P(x + w, VH) + 60, VH]); A.fillStroke(ctx, '#956039');
       A.line(ctx, x, G, x + w, G, '#6c4022', 2);
     } else {
-      A.rect(ctx, x, G, w, VH - G, '#8d9aa4');
-      A.rect(ctx, x + 12, G, w - 24, VH - G, '#6d7b86');
+      A.poly(ctx, [x + 12, G, x + w - 12, G, P(x + w - 12, VH), VH, P(x + 12, VH), VH]); A.fillStroke(ctx, '#6d7b86');
       const wy = 528 + Math.sin(performance.now() / 600) * 2;
-      A.rect(ctx, x + 12, wy, w - 24, VH - wy, '#3f8fb0');
-      A.line(ctx, x + 12, wy, x + w - 12, wy, '#8fd3ea', 2);
-      A.text(ctx, 'SUMP', x + w / 2, 506, { size: 14, color: '#e6edf2' });
+      A.poly(ctx, [P(x + 12, wy), wy, P(x + w - 12, wy), wy, P(x + w - 12, VH), VH, P(x + 12, VH), VH]); A.fillStroke(ctx, '#3f8fb0');
+      A.line(ctx, P(x + 12, wy), wy, P(x + w - 12, wy), wy, '#8fd3ea', 2);
+      A.text(ctx, 'SUMP', P(x + w / 2, 506), 506, { size: 14, color: '#e6edf2' });
     }
-  };
+  }
 
   // ---------- gameplay-plane props (behind the player) ----------
   A.drawDecor = function (ctx, d, t, ctxState) {

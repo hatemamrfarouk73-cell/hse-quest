@@ -513,7 +513,7 @@
       const fireState = { fireActive: st.fireStarted && !st.finished, alarm: st.timed.active };
 
       for (const d of this.level.decor) if (vis(d.x, 420)) A.drawDecor(ctx, d, t, fireState);
-      for (const g of w.gaps) if (vis(g.x0, g.x1 - g.x0)) A.drawGap(ctx, g);
+      for (const g of w.gaps) if (vis(g.x0, g.x1 - g.x0)) A.drawGap(ctx, g, cam);
       for (const [a, b] of w.groundSegs) A.drawGround(ctx, a, b, cam);
       for (const s of this.level.signs) if (vis(s.x - 120, 240)) A.drawSign(ctx, s);
       for (const c of w.catwalks) if (vis(c.x, c.w)) A.drawCatwalk(ctx, c);
