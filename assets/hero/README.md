@@ -4,7 +4,7 @@
 
 **Approved art as supplied:**
 
-- `idle_01..04.png`: full-PPE idle frames, 543×724. They are the cells of `HSE_Idle_Sprite_Sheet.png` and are used at full size on the title screen.
+- `idle_01..04.png`: full-PPE idle frames, 543×724. They are the cells of `HSE_Idle_Sprite_Sheet.png`. They are drawn as supplied on the title screen and whenever the hero stands still wearing the full outfit.
 - `source/idle_no_ppe_sheet.png`: no-PPE idle.
 - `source/walk8/`: the aligned 8-frame walk in 4 PPE stages (No PPE · Helmet · Helmet + Goggles + Vest · Full PPE).
 - `source/jump_sheet.png`: the 8-frame jump in 6 PPE stages (No PPE · Helmet · + Goggles · + Ear · + Vest · Full PPE).
@@ -20,7 +20,7 @@
 
 | State | Frames used | Art still needed for a proper version |
 |---|---|---|
-| Idle | idle 1–4 at 6 fps | — |
+| Idle | full outfit: the approved idle frames `idle_01..04.png` exactly as supplied, at 6 fps. Otherwise jump frames 1 and 8 (standing), swapped slowly, with each collected item as a layer | — |
 | Walk | walk 1–8, advanced by distance walked | — |
 | Jump | jump 3 (push-off), 4 (rising), 5 (top of the arc), chosen by vertical speed | — |
 | Fall | jump 6 (coming down) | a separate falling loop is optional |
@@ -33,7 +33,9 @@ Jump frames 1, 2 and 8 (standing / crouch before take-off) are kept in the rig b
 
 ## Other art that is missing
 
-- **Ordinary work shoes for the no-PPE idle and walk bodies.** They already wear brown safety boots, so collecting the
-  boots only changes the picture while jumping (the jump sheet has black shoes without PPE).
+- **Ordinary work shoes for the no-PPE walk body.** It already wears brown safety boots, so collecting the boots
+  changes the picture only when standing or jumping (the jump sheet has black shoes without PPE).
+- **The approved idle in the other PPE stages.** With the full outfit the standing pose is the approved idle art (with the
+  radio and tool pouch). Before that, the jump sheet's standing frames are used, which have no radio or pouch.
 - **Mirrored "HSE" lettering.** Facing left mirrors the art, so the vest lettering reads backwards. The fix is a
   separate lettering layer, or left-facing frames.
