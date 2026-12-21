@@ -1,0 +1,16 @@
+{
+  "name": "HSE Quest — Site Safety Walk",
+  "short_name": "HSE Quest",
+  "description": "2D safety platformer: collect PPE, report hazards, complete safety tasks.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#10283d",
+  "theme_color": "#10283d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

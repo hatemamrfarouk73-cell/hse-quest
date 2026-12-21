@@ -6,9 +6,12 @@
   const PTS = {
     ppe: [50, 10], ppeBonus: [100, 25], bonusNote: [150, 0],
     identifyFirst: [100, 20], controlFirst: [150, 30], stageRetry: [25, 5],
-    task: [250, 60], checkpoint: [50, 10], timed: [200, 50], complete: [500, 100]
+    task: [250, 60], checkpoint: [50, 10], timed: [200, 50], complete: [500, 100],
+    token: [10, 1], allTokens: [300, 50]
   };
-  const PENALTY = { wrong: 5, incident: 15, missedHazard: 8 };
+  const PENALTY = { wrong: 5, incident: 15, missedHazard: 8, nearMiss: 3 };
+  // Safe-decision streak: consecutive first-try answers multiply decision points.
+  const streakMult = (n) => (n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1.5 : 1);
   H.PTS = PTS;
 
   const M = H.Mission = {
@@ -19,7 +22,8 @@
         levelId: level.id, score: 0, xp: 0, lives: H.CFG.LIVES, time: 0,
         ppe, carried: Array.from(ppe), hazards: {}, tasks: {}, bonuses: [], cpsReached: [0], cpIndex: 0,
         decisions: { total: 0, firstTry: 0 }, wrongLog: [], incidents: [], penalty: 0,
-        fireStarted: false, timed: { active: false, left: 0, done: false, success: false }
+        fireStarted: false, timed: { active: false, left: 0, done: false, success: false },
+        tokens: [], nearMisses: [], streak: 0, bestStreak: 0
       };
     },
     add(state, pair, world, x, y, label) {
@@ -40,10 +44,24 @@
       if (stage.kind === 'sequence') return stage.steps.join(' → ');
       return stage.options.filter((o) => o.ok).map((o) => o.t).join('; ');
     },
+    streakMult,
+    // Update the streak after a decision stage; returns the multiplier earned by this stage.
+    bumpStreak(state, firstTry) {
+      if (!firstTry) { state.streak = 0; return 1; }
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      return streakMult(state.streak);
+    },
+    recordNearMiss(state, type, zone) {
+      state.penalty += PENALTY.nearMiss;
+      state.nearMisses.push({ type, zone });
+      state.score = Math.max(0, state.score - 50);
+    },
     recordIncident(state, cause, lesson, zone) {
       state.penalty += PENALTY.incident;
       state.incidents.push({ cause, lesson, zone });
       state.score = Math.max(0, state.score - 100);
+      state.streak = 0;
     },
     accuracy(state) {
       return state.decisions.total ? Math.round(100 * state.decisions.firstTry / state.decisions.total) : 100;
@@ -82,7 +100,9 @@
         wrong: state.wrongLog, incidents: state.incidents,
         checkpoints: state.cpsReached.length - 1, checkpointsTotal: level.checkpoints.length - 1,
         time: state.time, score: state.score, xp: state.xp, timed: state.timed,
-        notes: state.bonuses.length, notesTotal: level.bonuses.length
+        notes: state.bonuses.length, notesTotal: level.bonuses.length,
+        tokens: state.tokens.length, tokensTotal: (level.tokens || []).length,
+        nearMisses: state.nearMisses, bestStreak: state.bestStreak
       };
     },
     snapshot(state, cpIndex) {
@@ -94,6 +114,8 @@
     restore(snap) {
       const s = JSON.parse(JSON.stringify(snap));
       s.ppe = new Set(s.ppe);
+      s.tokens = s.tokens || []; s.nearMisses = s.nearMisses || [];
+      s.streak = s.streak || 0; s.bestStreak = s.bestStreak || 0;
       return s;
     }
   };

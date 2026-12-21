@@ -8,19 +8,28 @@
       this.w = CFG.PLAYER_W; this.h = CFG.PLAYER_H;
       this.reset(x);
       this.walk = 0; this.facing = 1; this.blinkT = 2;
+      this.sqx = 1; this.sqy = 1; this.shadowY = CFG.GROUND;
     }
     reset(x, y) {
       this.x = x - this.w / 2;
       this.y = (y === undefined ? CFG.GROUND : y) - this.h;
       this.vx = 0; this.vy = 0;
       this.onGround = true; this.standing = null;
-      this.coyote = 0; this.jumpBuf = 0; this.invuln = 0;
+      this.coyote = 0; this.jumpBuf = 0; this.invuln = 0; this.stun = 0;
+    }
+    // Knock-back after a near miss: pushed away from the source, short loss of control.
+    knock(dir) {
+      this.vx = (dir || -this.facing) * 320; this.vy = -420;
+      this.onGround = false; this.standing = null;
+      this.stun = 0.35; this.invuln = 1.4;
     }
     get cx() { return this.x + this.w / 2; }
     get bottom() { return this.y + this.h; }
     rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
 
     update(dt, world, input, frozen) {
+      this.stun = Math.max(0, this.stun - dt);
+      if (this.stun > 0) frozen = true;
       const left = !frozen && input.isDown('left'), right = !frozen && input.isDown('right');
       const sprint = input.isDown('sprint');
       const dir = (right ? 1 : 0) - (left ? 1 : 0);
@@ -39,6 +48,7 @@
       if (this.jumpBuf > 0 && this.coyote > 0) {
         this.vy = -CFG.JUMP_V; this.jumpBuf = 0; this.coyote = 0;
         this.onGround = false; this.standing = null; jumped = true;
+        this.sqx = 0.82; this.sqy = 1.2;
       }
       // variable jump height
       if (this.vy < 0 && !input.isDown('jump')) this.vy += CFG.GRAVITY * 1.4 * dt;
@@ -61,7 +71,7 @@
         }
       }
       // ---- Y axis ----
-      const prevBottom = this.bottom, prevTop = this.y;
+      const prevBottom = this.bottom, prevTop = this.y, fallV = this.vy;
       this.y += this.vy * dt;
       const wasGround = this.onGround;
       this.onGround = false; this.standing = null;
@@ -85,19 +95,43 @@
           }
         }
       }
+      const landed = !wasGround && this.onGround;
+      if (landed) {
+        const k = Math.min(1, fallV / 1100);
+        this.sqx = 1 + 0.28 * k; this.sqy = 1 - 0.26 * k;
+      }
+      // squash & stretch eases back to 1
+      const ease = Math.min(1, dt * 12);
+      this.sqx += (1 - this.sqx) * ease; this.sqy += (1 - this.sqy) * ease;
+      // ground below (for the drop shadow while airborne)
+      if (this.onGround) this.shadowY = this.bottom;
+      else {
+        let gy = 2000;
+        for (const s of solids.concat(world.oneways())) {
+          if (this.x + this.w > s.x && this.x < s.x + s.w && s.y >= this.bottom - 2 && s.y < gy) gy = s.y;
+        }
+        this.shadowY = gy;
+      }
       // animation
       if (this.onGround) this.walk += Math.abs(this.vx) * dt * 0.055;
       this.invuln = Math.max(0, this.invuln - dt);
       this.blinkT -= dt; if (this.blinkT < -0.12) this.blinkT = 2 + Math.random() * 2.5;
-      return { jumped, landed: !wasGround && this.onGround };
+      return { jumped, landed, impact: landed ? fallV : 0 };
     }
 
     draw(ctx, ppe, time) {
       const hurt = this.invuln > 0 && Math.floor(time * 12) % 2 === 0;
+      if (!this.onGround && this.shadowY < 1500) {
+        const hgt = this.shadowY - this.bottom, k = Math.max(0.25, 1 - hgt / 320);
+        H.art.shadow(ctx, this.cx, this.shadowY + 1, 20 * k, 4 * k);
+      }
+      ctx.save();
+      ctx.translate(this.cx, this.bottom); ctx.scale(this.sqx, this.sqy); ctx.translate(-this.cx, -this.bottom);
       H.art.drawPlayer(ctx, this.cx, this.bottom, {
         facing: this.facing, walk: this.walk, air: !this.onGround, vy: this.vy,
         speed: Math.abs(this.vx), ppe, time, blink: this.blinkT < 0, hurt
       });
+      ctx.restore();
     }
   };
 

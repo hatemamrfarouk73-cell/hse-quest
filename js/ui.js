@@ -26,10 +26,29 @@
         wrap.appendChild(c);
       }
     },
+    // Score counts up smoothly towards its real value.
+    tick(dt) {
+      if (UI._shown === undefined || UI._target === undefined) return;
+      if (UI._shown !== UI._target) {
+        const d = UI._target - UI._shown, step = Math.max(1, Math.ceil(Math.abs(d) * Math.min(1, dt * 8)));
+        UI._shown = Math.abs(d) <= step ? UI._target : UI._shown + Math.sign(d) * step;
+        $('#score').textContent = UI._shown;
+      }
+    },
     hud(state, world, level) {
       const req = level.requiredPPE;
       const have = req.filter((p) => state.ppe.has(p)).length;
-      $('#score').textContent = state.score;
+      if (UI._level !== level.id || UI._shown === undefined || state.score < UI._target - 600 && state.time < 0.2) UI._shown = state.score;
+      UI._level = level.id;
+      if (state.score > (UI._target || 0) && UI._target !== undefined) {
+        const el = $('#score'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+      }
+      UI._target = state.score;
+      $('#score').textContent = UI._shown;
+      $('#tokens').textContent = (state.tokens ? state.tokens.length : 0) + '/' + world.tokensTotal;
+      const mult = H.Mission.streakMult(state.streak || 0);
+      $('#streakStat').classList.toggle('hidden', mult <= 1);
+      $('#streak').textContent = '×' + mult;
       $('#xp').textContent = state.xp;
       $('#ppe').textContent = have + '/' + req.length + (state.ppe.has('hearing') && !req.includes('hearing') ? ' +1' : '');
       const hz = world.hazards.filter((h) => h.controlled).length;
@@ -127,6 +146,10 @@
       const lv = H.LEVELS.slice(1).filter((l) => l.id !== level.id && l.id <= p.unlocked);
       for (const l of lv) btns += '<button class="btn" data-go="level' + l.id + '">' + l.code + ': ' + esc(l.name) + '</button>';
       const medals = Object.keys(p.medals).map((k) => 'Level ' + k + ': ' + p.medals[k].toUpperCase()).join(' · ');
+      const rec = (p.records || {})[level.id];
+      const best = p.best[level.id] ? '<div class="records"><span>🏆 Best score <b>' + p.best[level.id] + '</b></span>' +
+        (p.medals[level.id] ? '<span>Medal <b>' + esc(p.medals[level.id].toUpperCase()) + '</b></span>' : '') +
+        (rec ? '<span>Tokens <b>' + rec.tokens + '/' + (level.tokens || []).length + '</b></span><span>Fastest <b>' + H.util.fmtTime(rec.time) + '</b></span>' : '') + '</div>' : '';
       const o = UI.overlay(
         '<div class="card brief">' +
         '<div class="kicker">' + level.code + ' — MISSION BRIEFING</div>' +
@@ -134,6 +157,9 @@
         '<p>' + esc(level.briefing.text) + '</p>' +
         '<ul class="objs">' + level.briefing.objectives.map((o) => '<li>' + esc(o) + '</li>').join('') + '</ul>' +
         '<p class="tip">💡 ' + esc(level.briefing.tip) + '</p>' +
+        '<p class="tip new">✨ Collect gold <b>safety tokens</b>, dodge <b>moving hazards</b> (drums, dropped tools, forklifts — reporting the linked hazard stops them) and chain right answers for a <b>streak multiplier</b>.</p>' +
+        best +
+        (H.isIOS && !H.isStandalone() ? '<p class="ios-tip">📱 <b>Full screen on iPhone:</b> tap <b>Share</b> <span class="share-ico">⬆</span> → <b>Add to Home Screen</b>, then open HSE Quest from your home screen.</p>' : '') +
         '<div class="legend"><span class="chip amber">AMBER ⚠ = HAZARD · E — REPORT</span><span class="chip green">GREEN ✚ = TASK · E — INTERACT</span></div>' +
         '<div class="btns">' + btns + '</div>' +
         (medals ? '<div class="muted small">Best medals — ' + esc(medals) + '</div>' : '') +
@@ -307,8 +333,13 @@
       let lists = '';
       if (r.missed.length) lists += '<h3>Missed hazards</h3><ul class="dlist">' + r.missed.map((m) => '<li><b>' + esc(m.name) + '</b> (' + esc(m.zone) + ') — ' + esc(m.lesson) + '</li>').join('') + '</ul>';
       if (r.wrong.length) lists += '<h3>Incorrect decisions</h3><ul class="dlist">' + r.wrong.map((w) => '<li><b>' + esc(w.context) + ':</b> your answer — ' + esc(w.chosen) + '.<br><span class="good-ans">Correct: ' + esc(w.correct) + '</span>' + (w.why ? '<br><span class="muted">' + esc(w.why) + '</span>' : '') + '</li>').join('') + '</ul>';
+      if (r.nearMisses.length) {
+        const by = {};
+        for (const n of r.nearMisses) by[n.type] = (by[n.type] || 0) + 1;
+        lists += '<h3>Near misses</h3><ul class="dlist">' + Object.keys(by).map((k) => '<li><b>' + esc(H.DYN_INFO[k].cause) + '</b>' + (by[k] > 1 ? ' ×' + by[k] : '') + ' — ' + esc(H.DYN_INFO[k].lesson) + '</li>').join('') + '</ul>';
+      }
       if (r.incidents.length) lists += '<h3>Incidents</h3><ul class="dlist">' + r.incidents.map((i) => '<li><b>' + esc(i.cause) + '</b> (' + esc(i.zone) + ') — ' + esc(i.lesson) + '</li>').join('') + '</ul>';
-      if (!lists) lists = '<p class="good-ans">✔ Perfect walk: every hazard controlled, every decision right first time, no incidents.</p>';
+      if (!lists) lists = '<p class="good-ans">✔ Perfect walk: every hazard controlled, every decision right first time, no incidents or near misses.</p>';
       const timedTxt = r.timed.done ? (r.timed.success ? 'Completed in time (+bonus)' : 'Missed the time limit (no bonus)') : '—';
       const o = UI.overlay(
         '<div class="card debrief">' +
@@ -325,6 +356,9 @@
         row('Checkpoints', r.checkpoints + ' / ' + r.checkpointsTotal) +
         row('Incidents', r.incidents.length) +
         row('Inspection notes found', r.notes + ' / ' + r.notesTotal) +
+        row('Safety tokens', r.tokens + ' / ' + r.tokensTotal) +
+        row('Near misses (moving hazards)', r.nearMisses.length) +
+        row('Best safe-decision streak', r.bestStreak) +
         row('Timed challenge', timedTxt) +
         row('Time', H.util.fmtTime(r.time) + ' (time bonus +' + r.timeBonus + ', capped)') +
         '</table></div>' +

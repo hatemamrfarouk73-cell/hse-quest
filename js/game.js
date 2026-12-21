@@ -8,6 +8,7 @@
     mode: 'menu', // menu | play | dialog | paused | incident | stopwork | complete
     level: null, world: null, state: null, player: null, cam: new H.Camera(),
     scenery: null, t: 0, zoneIdx: -1, near: null, toastCooldown: {}, incidentT: 0,
+    fx: new H.FX(), runDust: 0, beepT: 0,
 
     init() {
       this.canvas = document.getElementById('game');
@@ -29,6 +30,7 @@
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
+      window.addEventListener('gamepadconnected', () => UI.toast('🎮 Gamepad connected — A jump · X interact · RB sprint · Start pause', 'info', 4000));
     },
     resize() {
       const r = this.canvas.getBoundingClientRect();
@@ -52,6 +54,8 @@
         else { if (v === 'restart') H.save.clearCheckpoint(); this.loadLevel(id, null); }
         this.mode = 'play';
         H.input.clear();
+        if (v === 'resume') this.fx.title('CHECKPOINT ' + this.state.cpIndex, this.level.name, { dur: 2 });
+        else this.fx.title(this.level.code, this.level.name);
       });
     },
     loadLevel(id, snapshot, preview) {
@@ -59,6 +63,9 @@
       this.level = level;
       this.state = snapshot ? M.restore(snapshot) : M.newState(level, H.save.profile);
       this.world = new H.World(level, this.state);
+      this.fx = new H.FX();
+      this.world.fx = this.fx;
+      this.world.onClang = (x) => { if (Math.abs(x - this.player.cx) < 700) H.audio.play('clang'); this.fx.shake(2, 0.15); };
       this.scenery = A.buildScenery(level);
       const cp = level.checkpoints[this.state.cpIndex || 0];
       this.player = new H.Player(cp.x + 40);
@@ -82,6 +89,7 @@
     tick(dt) {
       this.t += dt;
       const inp = H.input;
+      inp.poll();
       const upright = H.isPortraitPhone();
       document.body.classList.toggle('portrait-block', upright);
       if (upright) { this.render(); inp.endFrame(); return; }
@@ -100,6 +108,8 @@
       } else if (this.mode === 'menu' || this.mode === 'complete') {
         this.world.update(dt);
       }
+      if (this.mode !== 'paused' && this.mode !== 'dialog' && this.mode !== 'stopwork') { this.fx.update(dt); this.ambient(dt); }
+      UI.tick(dt);
       if (this.mode !== 'menu' && this.mode !== 'complete' && this.mode !== 'paused') this.cam.follow(this.player, this.world.width, dt);
       this.render();
       inp.endFrame();
@@ -110,8 +120,34 @@
       st.time += dt;
       w.update(dt);
       const res = p.update(dt, w, inp, false);
-      if (res.jumped) H.audio.play('jump');
+      if (res.jumped) { H.audio.play('jump'); this.fx.dust(p.cx, p.bottom, 4, 0, 0.6); }
+      if (res.landed) {
+        const k = Math.min(1.6, res.impact / 700);
+        this.fx.dust(p.cx, p.bottom, 3 + Math.round(k * 5), 0, k);
+        if (res.impact > 950) { this.fx.shake(3, 0.18); H.audio.play('land'); }
+      }
+      if (p.onGround && Math.abs(p.vx) > CFG.MOVE + 40) {
+        this.runDust -= dt;
+        if (this.runDust <= 0) { this.runDust = 0.07; this.fx.dust(p.cx - p.facing * 12, p.bottom, 1, -p.facing, 0.7); }
+      }
       const pr = p.rect();
+
+      // safety tokens
+      for (const tk of w.tokens) {
+        if (tk.taken) continue;
+        if (Math.abs(p.cx - tk.x) < 30 && tk.y > p.y - 16 && tk.y < p.bottom + 14) {
+          tk.taken = true; st.tokens.push(tk.i);
+          M.add(st, H.PTS.token, w, 0, 0, false);
+          this.fx.ring(tk.x, tk.y, '#ffd43b', 26); this.fx.stars(tk.x, tk.y, 3);
+          H.audio.play('coin');
+          if (st.tokens.length === w.tokensTotal) {
+            M.add(st, H.PTS.allTokens, w, tk.x, tk.y - 40, 'ALL TOKENS!');
+            this.fx.confetti(tk.x - 200, tk.x + 200, tk.y, 60);
+            UI.toast('★ Every safety token collected — sharp eyes! +' + H.PTS.allTokens[0], 'good', 3500);
+          }
+        }
+      }
+      w.tokens = w.tokens.filter((tk) => !tk.taken);
 
       // zone banner
       const zi = w.zoneAt(p.cx);
@@ -125,6 +161,7 @@
           const bonus = item.bonus || !lv.requiredPPE.includes(item.id);
           M.add(st, bonus ? H.PTS.ppeBonus : H.PTS.ppe, w, item.x, item.y - 30);
           w.burst(item.x, item.y, '#ffd43b', 14);
+          this.fx.ring(item.x, item.y, '#ffd43b', 60); this.fx.stars(item.x, item.y, 8);
           H.audio.play('pickup');
           UI.toast((bonus ? 'BONUS PPE: ' : 'PPE collected: ') + H.PPE[item.id].name + ' — ' + H.PPE[item.id].desc, 'good', 3000);
         }
@@ -152,6 +189,7 @@
           M.add(st, H.PTS.checkpoint, w, cp.x, G - 170, 'CHECKPOINT');
           H.audio.play('checkpoint');
           w.burst(cp.x + 30, G - 130, '#2fbf71', 16);
+          this.fx.confetti(cp.x - 40, cp.x + 100, G - 160, 26); this.fx.ring(cp.x + 30, G - 130, '#2fbf71', 70);
           H.save.saveCheckpoint(lv.id, cp.i, M.snapshot(st, cp.i));
           UI.toast('Checkpoint ' + cp.i + ' reached — progress saved.', 'good', 2400);
         }
@@ -177,6 +215,10 @@
       }
 
       // incidents: blocking hazards, vents, falls
+      if (p.invuln <= 0) {
+        const hit = w.dyn.hit(pr);
+        if (hit) this.nearMiss(hit);
+      }
       if (p.invuln <= 0) {
         for (const hz of w.hazards) {
           if (hz.controlled || !hz.core) continue;
@@ -232,6 +274,41 @@
 
       UI.hud(st, w, lv);
     },
+    // Moving hazard touched: knock-back + small penalty (not a full incident).
+    nearMiss(hit) {
+      const st = this.state, p = this.player, d = hit.dyn, info = H.DYN_INFO[d.type];
+      M.recordNearMiss(st, d.type, this.level.zones[this.world.zoneAt(p.cx)].name);
+      const dir = p.cx < hit.box.x + hit.box.w / 2 ? -1 : 1;
+      p.knock(dir);
+      this.fx.shake(7, 0.35); this.fx.stars(p.cx, p.y + 20, 8, '#ff6b5b');
+      this.world.popup(p.cx, p.y - 20, 'NEAR MISS −50', '#ff8a7a');
+      H.audio.play('nearmiss');
+      this.once('nm' + d.type, () => UI.toast('⚠ ' + info.cause + ' ' + info.lesson, 'bad', 4500), 8);
+      UI.hud(st, this.world, this.level);
+    },
+    // Ambient effects: sparking live cable, fire embers and smoke, forklift reversing beeper.
+    ambient(dt) {
+      const w = this.world, st = this.state, cam = this.cam, VW = CFG.VIEW_W;
+      const vis = (x) => x > cam.x - 100 && x < cam.x + VW + 100;
+      for (const hz of w.hazards) {
+        if (hz.type === 'electrical' && !hz.controlled && vis(hz.x) && Math.random() < dt * 2.2) {
+          this.fx.sparks(hz.x + hz.w * (0.3 + Math.random() * 0.4), G - 8, 7, Math.random() < 0.5 ? '#ffe066' : '#9fe8ff');
+        }
+      }
+      if (st.fireStarted && !st.finished && !(st.tasks.t_fire && st.tasks.t_fire.done)) {
+        const f = this.level.decor.find((d) => d.fire);
+        if (f && vis(f.x + 60)) {
+          if (Math.random() < dt * 14) this.fx.embers(f.x + 60, G - 80, 1);
+          if (Math.random() < dt * 3) this.fx.smoke(f.x + 60, G - 120, 1, true);
+        }
+      }
+      if (this.mode === 'play') {
+        this.beepT -= dt;
+        for (const d of w.dyn.list) {
+          if (d.type === 'forklift' && d.wait <= 0 && Math.abs(d.fx + d.w / 2 - this.player.cx) < 520 && this.beepT <= 0) { this.beepT = 0.6; H.audio.play('beep'); }
+        }
+      }
+    },
     once(key, fn, cooldown) {
       const now = this.state.time;
       if (this.toastCooldown[key] && now - this.toastCooldown[key] < cooldown) return;
@@ -260,7 +337,8 @@
           rec.mistakes += wrong.length;
           M.recordStage(st, 'Hazard — ' + def.name + (i === 0 ? ' (identification)' : ' (control)'), stages[i], wrong);
           const base = i === 0 ? H.PTS.identifyFirst : H.PTS.controlFirst;
-          M.add(st, wrong.length ? H.PTS.stageRetry : base, this.world, hz.x + hz.w / 2, G - 160);
+          const mult = this.streak(!wrong.length);
+          M.add(st, wrong.length ? H.PTS.stageRetry : [Math.round(base[0] * mult), base[1]], this.world, hz.x + hz.w / 2, G - 160, mult > 1 ? '×' + mult : '');
           rec.stage = i + 1;
         },
         onDone: () => {
@@ -299,11 +377,14 @@
         onStage: (i, wrong) => {
           rec.mistakes += wrong.length;
           M.recordStage(st, def.title, def.stages[i], wrong);
+          this.streak(!wrong.length);
           rec.stage = i + 1;
         },
         onDone: () => {
           rec.done = true; tk.done = true;
-          M.add(st, rec.mistakes ? [Math.round(H.PTS.task[0] * 0.6), H.PTS.task[1]] : H.PTS.task, this.world, tk.x, G - 180, 'TASK');
+          const mult = M.streakMult(st.streak);
+          M.add(st, rec.mistakes ? [Math.round(H.PTS.task[0] * 0.6), H.PTS.task[1]] : [Math.round(H.PTS.task[0] * mult), H.PTS.task[1]], this.world, tk.x, G - 180, 'TASK' + (mult > 1 && !rec.mistakes ? ' ×' + mult : ''));
+          this.fx.confetti(tk.x - 60, tk.x + 60, G - 160, 30);
           H.audio.play('complete');
           this.world.burst(tk.x, G - 120, '#2fbf71', 22);
           UI.toast('✔ Task complete: ' + def.name, 'good', 2600);
@@ -321,6 +402,14 @@
         },
         onCancel: () => this.resume()
       });
+    },
+    // Safe-decision streak (consecutive first-try answers). Returns the points multiplier.
+    streak(firstTry) {
+      const st = this.state, before = M.streakMult(st.streak);
+      const mult = M.bumpStreak(st, firstTry);
+      if (mult > before) { UI.toast('🔥 Safe-decision streak ×' + mult + ' — decision points multiplied!', 'good', 2600); H.audio.play('streak'); }
+      else if (!firstTry && before > 1) UI.toast('Streak lost — take your time and think it through.', 'warn', 2400);
+      return mult;
     },
     resume() { this.mode = 'play'; H.input.clear(); UI.hud(this.state, this.world, this.level); },
 
@@ -349,14 +438,16 @@
       UI.prompt(null);
       H.audio.play('complete');
       const result = M.finalize(st, this.world, lv);
-      H.save.completeLevel(lv.id, result.medal, result.score, Array.from(st.ppe));
+      H.save.completeLevel(lv.id, result.medal, result.score, Array.from(st.ppe), { tokens: result.tokens, time: result.time });
       UI.hud(st, this.world, lv);
       const hasNext = !!H.LEVELS[lv.id + 1];
+      this.fx.title('MISSION COMPLETE', lv.name + ' — safety rating ' + result.rating + '%', { dur: 2.2, color: '#6ee7a5' });
+      this.fx.confetti(this.cam.x, this.cam.x + CFG.VIEW_W, 120, 160);
       setTimeout(() => UI.debrief(result, hasNext, (a) => {
         if (a === 'next') this.startFresh(lv.id + 1);
         else if (a === 'replay') this.startFresh(lv.id);
         else if (a === 'first') this.startFresh(1);
-      }), 600);
+      }), 2000);
     },
     startFresh(id) {
       H.save.clearCheckpoint();
@@ -369,6 +460,7 @@
       M.recordIncident(st, cause, lesson, this.level.zones[this.world.zoneAt(this.player.cx)].name);
       st.lives -= 1;
       this.mode = 'incident'; this.incidentT = 2.2;
+      this.fx.shake(11, 0.55); this.fx.puff(this.player.cx, this.player.y + 30, 12, '#ffffff');
       UI.prompt(null);
       H.audio.play('incident');
       UI.banner('INCIDENT — ' + cause, lesson);
@@ -414,8 +506,9 @@
       const cam = this.cam;
       A.drawBackground(ctx, this.scenery, cam, t);
 
+      const sh = this.fx.offset(t);
       ctx.save();
-      ctx.translate(-Math.round(cam.x * this.scale) / this.scale, 0);
+      ctx.translate(-Math.round(cam.x * this.scale) / this.scale + sh.x, sh.y);
       const vis = (x, wd) => x + (wd || 0) > cam.x - 300 && x < cam.x + CFG.VIEW_W + 300;
       const fireState = { fireActive: st.fireStarted && !st.finished, alarm: st.timed.active };
 
@@ -434,6 +527,8 @@
       for (const g of w.gates) if (vis(g.x - 40, 100)) A.drawGate(ctx, g, t);
       for (const item of w.ppe) if (vis(item.x - 40, 80)) A.drawPPEPickup(ctx, item, t);
       for (const b of w.bonuses) if (vis(b.x - 40, 80)) A.drawBonusNote(ctx, b, t);
+      for (const tk of w.tokens) if (vis(tk.x - 20, 40)) A.drawToken(ctx, tk, t);
+      w.dyn.draw(ctx, t, vis);
 
       this.player.draw(ctx, st.ppe, t);
 
@@ -444,14 +539,19 @@
       for (const tk of w.tasks) if (vis(tk.x - 150, 300)) A.drawTaskLabel(ctx, tk, t, near === tk);
       for (const g of w.gates) if (vis(g.x - 200, 400)) A.drawGateLabel(ctx, g);
       for (const s of w.sparkles) A.circle(ctx, s.x, s.y, 4 * (1 - s.t / 0.7) + 1, s.c, '#fff', 1);
+      this.fx.draw(ctx, cam, CFG.VIEW_W);
       for (const p of w.popups) {
         ctx.globalAlpha = Math.max(0, 1 - p.t / 1.4);
-        A.text(ctx, p.text, p.x, p.y - p.t * 50, { size: 18, color: p.color, stroke: '#16304a', strokeW: 5 });
+        const pop = p.t < 0.15 ? 0.6 + p.t / 0.15 * 0.6 : Math.max(1, 1.2 - (p.t - 0.15) * 1.5);
+        ctx.save(); ctx.translate(p.x, p.y - p.t * 50); ctx.scale(pop, pop);
+        A.text(ctx, p.text, 0, 0, { size: 18, color: p.color, stroke: '#16304a', strokeW: 5 });
+        ctx.restore();
         ctx.globalAlpha = 1;
       }
       ctx.restore();
       A.drawForeground(ctx, this.scenery, cam);
       // placeholder-art watermark (small, unobtrusive)
+      this.fx.drawCard(ctx, CFG.VIEW_W, CFG.VIEW_H);
       A.text(ctx, 'Placeholder vector art — replace with approved HSE Quest assets', CFG.VIEW_W - 8, CFG.VIEW_H - 10, { size: 10, color: 'rgba(255,255,255,0.85)', align: 'right', weight: '600' });
     },
     finishReady() {

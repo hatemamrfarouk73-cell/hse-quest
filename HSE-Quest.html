@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HSE Quest">
+<meta name="theme-color" content="#10283d">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
 <title>HSE Quest — Site Safety Walk</title>
 <meta name="claude:search" content="A playable 2D side-scrolling platformer for oil-and-gas safety training, in the style of classic jump-and-run games. You run and jump through a colourful cartoon refinery as an HSE engineer, collecting PPE, reporting amber hazards, completing green safety task stations and reaching checkpoints across two levels. Ends with a scored debrief, safety rating and medal. Also called a safety walk game or HSE training game.">
 <style>
@@ -93,6 +100,17 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16/7; }
 .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; border: 2px solid var(--ink); }
 .chip.amber { background: var(--amber); color: var(--ink); }
 .chip.green { background: var(--green); color: #fff; }
+.chip.gold { background: #ffd43b; color: #6b4a00; }
+.chip.red { background: #e2412f; color: #fff; }
+.tip.new { background: #e6f6ee; }
+.records { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; font-size: 13px; color: #35506a; }
+.records b { color: #10283d; }
+.stat.streak { background: #6b2b12; color: #ffd0b0; animation: pulse 0.6s ease-in-out infinite alternate; }
+.stat.streak b { color: #ffb020; }
+.stat.hidden { display: none; }
+#score.bump { animation: bump 0.35s ease-out; display: inline-block; }
+@keyframes bump { 0% { transform: scale(1.35); color: #fff; } 100% { transform: scale(1); } }
+.overlay button.pad-focus:focus { outline: 3px solid #ffd43b; outline-offset: 2px; }
 .muted { color: #b9c9d4; font-size: 13px; line-height: 1.5; }
 .card .muted { color: #5b7387; }
 .small { font-size: 12px; }
@@ -186,7 +204,7 @@ body.portrait-block { overflow: hidden; }
   .stat { padding: 2px 6px; font-size: 9px; }
   .stat b { font-size: 11px; }
   .ppe-slots { display: none; }
-  .stat:has(#xp), .stat:has(#time), .stat:has(#level) { display: none; }
+  .stat:has(#xp), .stat:has(#time), .stat:has(#level), .stat:has(#tasks) { display: none; }
   main { padding: 3px; }
   .stage { max-width: calc((100vh - 34px) * 16 / 7); max-width: calc((100dvh - 34px) * 16 / 7); border-width: 1px; }
   .footer { display: none; }
@@ -218,6 +236,18 @@ body.portrait-block { overflow: hidden; }
 .js-on .nojs { display: none; }
 html:not(.js-on) header, html:not(.js-on) main { display: none; }
 
+/* iPhone tip + notch / home-indicator safe areas (home-screen app is edge to edge) */
+.ios-tip { background: #e3efff; border: 2px solid #2a64a8; border-radius: 8px; padding: 6px 10px; }
+.share-ico { display: inline-block; border: 1.5px solid currentColor; border-radius: 4px; padding: 0 4px; font-size: 11px; }
+@media (pointer: coarse) {
+  body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .rotate { padding-top: calc(24px + env(safe-area-inset-top)); }
+}
+@media (pointer: coarse) and (max-height: 540px) {
+  .stage { max-width: calc((100dvh - 34px - env(safe-area-inset-bottom)) * 16 / 7); }
+  .overlay { padding: 6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left)); }
+}
+
 </style>
 </head>
 <body>
@@ -231,6 +261,8 @@ html:not(.js-on) header, html:not(.js-on) main { display: none; }
     <div class="stat">HAZARDS <b id="hazards">0/0</b></div>
     <div class="stat">TASKS <b id="tasks">0/0</b></div>
     <div class="stat">SAFETY <b id="safety" class="good">100%</b></div>
+    <div class="stat">TOKENS <b id="tokens">0/0</b></div>
+    <div class="stat streak hidden" id="streakStat">STREAK <b id="streak">×1</b></div>
     <div class="stat">XP <b id="xp">0</b></div>
     <div class="stat">LIVES <b id="lives" class="lives">♥♥♥</b></div>
     <div class="stat">TIME <b id="time">0:00</b></div>
@@ -263,11 +295,13 @@ html:not(.js-on) header, html:not(.js-on) main { display: none; }
         <span><kbd>P</kbd> / <kbd>Esc</kbd> pause</span>
         <span><kbd>M</kbd> sound</span>
         <span>In dialogs: <kbd>1</kbd>–<kbd>6</kbd> choose · <kbd>Enter</kbd> confirm</span>
+        <span>🎮 Gamepad: stick/D-pad move · <kbd>A</kbd> jump/select · <kbd>X</kbd> interact · <kbd>RB</kbd> sprint · <kbd>Start</kbd> pause</span>
       </div>
     </div>
     <div class="panel"><h3>Legend</h3>
       <div class="muted"><span class="chip amber">AMBER ⚠ HAZARD</span> report it and choose a control. Hazards in your path must be controlled before you pass.<br>
       <span class="chip green">GREEN ✚ TASK</span> complete the station.<br>
+      <span class="chip gold">● TOKEN</span> collect for points · <span class="chip red">MOVING HAZARD</span> drums, dropped tools, forklifts: avoid them, a touch is a near miss.<br>
       <b>Art:</b> all visuals are code-drawn placeholders (no original assets were supplied) and can be replaced per asset in <code>js/art/</code>.</div>
     </div>
   </section>
@@ -301,6 +335,9 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
   H.isTouch = mq('(pointer: coarse)') || 'ontouchstart' in window;
   // Phone held upright: the game asks the player to rotate and pauses meanwhile.
   H.isPortraitPhone = () => H.isTouch && mq('(orientation: portrait)') && Math.min(screen.width, screen.height) < 820;
+  // iPhone/iPad Safari cannot go fullscreen from a web page; added to the Home Screen it opens without browser bars.
+  H.isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  H.isStandalone = () => !!navigator.standalone || mq('(display-mode: fullscreen)') || mq('(display-mode: standalone)');
   const U = H.util = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;
@@ -361,15 +398,58 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
   };
   const down = {}, pressed = {};
   const touchDown = {};
+  const padDown = {}, padPrev = {};
+  const visibleButtons = (root) => Array.from(root.querySelectorAll('button')).filter((b) => !b.disabled && b.offsetParent !== null);
+  const key = (code) => document.dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true }));
 
   const I = H.input = {
     enabled: true,
-    isDown(a) { return !!down[a] || !!touchDown[a]; },
+    isDown(a) { return !!down[a] || !!touchDown[a] || !!padDown[a]; },
+    // Gamepad (standard mapping): stick/D-pad move, A jump, X/B interact, RB/RT/LB sprint, Start pause, Select sound.
+    // When a menu or dialog is open: D-pad/stick move focus, A selects, B goes back, Start resumes.
+    poll() {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      let gp = null;
+      for (const p of pads) if (p && p.connected) { gp = p; break; }
+      for (const k in padDown) padDown[k] = false;
+      if (!gp) return;
+      const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
+      const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+      const cur = {
+        left: ax < -0.4 || b(14), right: ax > 0.4 || b(15), up: ay < -0.5 || b(12), down: ay > 0.5 || b(13),
+        jump: b(0), back: b(1), interact: b(2) || b(3) || b(1), sprint: b(4) || b(5) || b(6) || b(7), pause: b(9), mute: b(8)
+      };
+      const edge = (k) => cur[k] && !padPrev[k];
+      const ov = document.getElementById('overlay');
+      if (ov && !ov.classList.contains('hidden')) {
+        const list = visibleButtons(ov);
+        const move = (d) => {
+          if (!list.length) return;
+          let i = list.indexOf(document.activeElement);
+          i = i < 0 ? 0 : (i + d + list.length) % list.length;
+          list.forEach((x) => x.classList.remove('pad-focus'));
+          list[i].focus({ preventScroll: false }); list[i].classList.add('pad-focus');
+        };
+        if (edge('up') || edge('left')) move(-1);
+        if (edge('down') || edge('right')) move(1);
+        if (edge('jump')) {
+          const a = document.activeElement;
+          if (a && a.tagName === 'BUTTON' && ov.contains(a) && !a.disabled) a.click(); else key('Enter');
+        }
+        if (edge('back')) key('Escape');
+        if (edge('pause')) key('Escape');
+      } else {
+        for (const k of ['left', 'right', 'jump', 'sprint', 'interact']) padDown[k] = cur[k];
+        for (const k of ['jump', 'interact', 'pause', 'mute']) if (edge(k)) pressed[k] = true;
+      }
+      Object.assign(padPrev, cur);
+    },
     wasPressed(a) { return !!pressed[a]; },
     endFrame() { for (const k in pressed) delete pressed[k]; },
     clear() {
       for (const k in down) delete down[k];
       for (const k in touchDown) delete touchDown[k];
+      for (const k in padDown) delete padDown[k];
       I.endFrame();
     },
     press(a) { pressed[a] = true; },
@@ -441,6 +521,12 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         case 'complete': [523, 659, 784, 1046].forEach((f, i) => A.tone(f, 0.2, 'triangle', 0.08, 0, i * 0.13)); break;
         case 'click': A.tone(520, 0.04, 'square', 0.03); break;
         case 'gate': A.tone(160, 0.4, 'triangle', 0.07, 120); break;
+        case 'coin': A.tone(1180, 0.05, 'square', 0.035); A.tone(1760, 0.09, 'square', 0.035, 0, 0.05); break;
+        case 'nearmiss': A.tone(140, 0.18, 'square', 0.07, -60); A.tone(520, 0.12, 'sawtooth', 0.04, -200, 0.05); break;
+        case 'land': A.tone(90, 0.08, 'triangle', 0.08, -30); break;
+        case 'beep': A.tone(1250, 0.08, 'square', 0.02); break;
+        case 'clang': A.tone(1900, 0.07, 'square', 0.03, -600); A.tone(950, 0.16, 'triangle', 0.04, -300, 0.03); break;
+        case 'streak': [784, 988, 1175, 1568].forEach((f, i) => A.tone(f, 0.08, 'square', 0.04, 0, i * 0.05)); break;
       }
     },
     toggle() { A.muted = !A.muted; return A.muted; }
@@ -705,9 +791,13 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
 (function (H) {
   'use strict';
   const G = H.CFG.GROUND;
+  // Safety-token layout helpers: a straight row, or an arc (jump-shaped) of n tokens.
+  const row = (x, y, n, dx) => Array.from({ length: n }, (_, i) => ({ x: x + i * (dx || 45), y }));
+  const arc = (x, y, n, dx, h) => Array.from({ length: n }, (_, i) => ({ x: x + i * dx, y: y - Math.sin(Math.PI * i / (n - 1)) * h }));
+  const tokens = (...groups) => [].concat(...groups);
 
   H.LEVELS = [null, {
-    id: 1, code: 'MISSION 01', name: 'Site Safety Walk', width: 7000, seed: 11,
+    id: 1, code: 'MISSION 01', name: 'Site Safety Walk', width: 7000, seed: 11, sky: 'morning',
     briefing: {
       text: 'You are the HSE engineer on today’s site safety walk at the refinery. Collect and check your PPE, report every hazard you find, complete the safety task stations and reach the muster point.',
       objectives: [
@@ -740,7 +830,8 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     ],
     catwalks: [
       { x: 1660, y: G - 130, w: 400 },
-      { x: 2190, y: G - 260, w: 530 }
+      { x: 2190, y: G - 260, w: 530 },
+      { x: 3790, y: G - 140, w: 360, walkway: true }
     ],
     movers: [
       { id: 'lift1', kind: 'lift', x: 2080, y: G - 130, w: 90, axis: 'y', dist: -130, move: 1.6, wait: 1.2 }
@@ -796,11 +887,25 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       { type: 'pump', x: 5990, fire: true }, { type: 'fence', x: 5960, w: 120 },
       { type: 'alarmPost', x: 6230 }
     ],
+    // Moving hazards: touching one is a near miss. Linked ones stop once that hazard is controlled.
+    dynamics: [
+      { type: 'drums', x: 2180, dir: -1, travel: 470, speed: 150, every: 2.8, offset: 1.6, linked: 'h_house' },
+      { type: 'drop', x: 2825, topY: G - 232, every: 2.6, warn: 0.9, linked: 'h_scaf' },
+      { type: 'forklift', x0: 3830, x1: 4000, speed: 115, pause: 1.4 }
+    ],
+    tokens: tokens(
+      row(170, 430, 4), arc(520, 380, 5, 40, 40), row(760, 360, 2),
+      arc(1530, 370, 4, 40, 30), row(1770, 300, 6),
+      row(2250, 170, 3), row(2500, 170, 3), row(2420, 430, 4),
+      row(3010, 430, 3), row(3500, 410, 5, 50), row(3830, 290, 6, 50),
+      row(4320, 430, 4), row(4700, 430, 3), arc(4950, 370, 4, 40, 25),
+      row(5200, 430, 3), row(5420, 430, 4), row(6250, 430, 3), arc(6540, 380, 4, 40, 25)
+    ),
     fireTriggerX: 6060,
     timed: { task: 't_fire', seconds: 40, label: 'EVACUATE TO THE MUSTER POINT' },
     finish: { x: 6800, kind: 'muster', requires: ['t_ppe', 't_exc', 't_loto', 't_fire'] }
   }, {
-    id: 2, code: 'MISSION 02', name: 'Turnaround Maintenance', width: 6300, seed: 29,
+    id: 2, code: 'MISSION 02', name: 'Turnaround Maintenance', width: 6300, seed: 29, sky: 'sunset',
     briefing: {
       text: 'Level 2 unlocked. The unit is in turnaround: compressors running, heavy lifts and tank-farm work. Enter the noise area correctly, check the lift plan, respond to a leak and hand the permit back safely.',
       objectives: [
@@ -832,7 +937,8 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     ],
     catwalks: [
       { x: 2430, y: G - 150, w: 440 },
-      { x: 5720, y: G - 260, w: 300 }
+      { x: 5720, y: G - 260, w: 300 },
+      { x: 4700, y: G - 140, w: 320, walkway: true }
     ],
     movers: [
       { id: 'trolley', kind: 'trolley', x: 2488, y: G, w: 110, axis: 'x', dist: 204, move: 1.8, wait: 1.3 },
@@ -881,6 +987,19 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       { type: 'pipeSupport', x: 2470 },
       { type: 'controlRoom', x: 6020 }
     ],
+    dynamics: [
+      { type: 'drums', x: 3466, dir: -1, travel: 300, speed: 170, every: 2.5, offset: 1.2, linked: 'h_house2' },
+      { type: 'drop', x: 4025, topY: G - 232, every: 2.3, warn: 0.85, linked: 'h_scaf2' },
+      { type: 'forklift', x0: 4720, x1: 4860, speed: 125, pause: 1.3 }
+    ],
+    tokens: tokens(
+      row(120, 430, 3), row(780, 360, 2), row(1000, 430, 2),
+      row(1640, 430, 3), arc(2300, 360, 4, 40, 25),
+      row(2470, 280, 4), row(2720, 280, 3), row(2900, 430, 4),
+      row(3575, 380, 2, 40), row(3660, 330, 4, 40), row(3815, 380, 2, 40),
+      row(4150, 430, 3), row(4420, 430, 4), row(4740, 290, 5, 50), row(5100, 430, 3),
+      arc(5420, 380, 4, 40, 25), row(5740, 170, 2), row(5930, 170, 2)
+    ),
     finish: { x: 6100, kind: 'control', requires: ['t_noise', 't_lift', 't_spill', 't_hand'] }
   }];
 })(window.HSE);
@@ -891,7 +1010,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
 (function (H) {
   'use strict';
   const KEY = 'hseQuest.profile.v1';
-  const DEFAULT = () => ({ unlocked: 1, medals: {}, best: {}, ppeOwned: [], checkpoint: null, muted: false });
+  const DEFAULT = () => ({ unlocked: 1, medals: {}, best: {}, records: {}, ppeOwned: [], checkpoint: null, muted: false });
 
   const S = H.save = {
     profile: DEFAULT(),
@@ -910,11 +1029,18 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       S.store();
     },
     clearCheckpoint() { S.profile.checkpoint = null; S.store(); },
-    completeLevel(level, medal, score, ppeOwned) {
+    completeLevel(level, medal, score, ppeOwned, extra) {
       const p = S.profile;
       const rank = { none: 0, bronze: 1, silver: 2, gold: 3 };
       if (!p.medals[level] || rank[medal] > rank[p.medals[level]]) p.medals[level] = medal;
       p.best[level] = Math.max(p.best[level] || 0, score);
+      if (extra) {
+        p.records = p.records || {};
+        const r = p.records[level] || {};
+        r.tokens = Math.max(r.tokens || 0, extra.tokens || 0);
+        r.time = r.time ? Math.min(r.time, extra.time) : extra.time;
+        p.records[level] = r;
+      }
       p.unlocked = Math.max(p.unlocked, Math.min(level + 1, H.LEVELS.length - 1));
       p.ppeOwned = Array.from(new Set([...(p.ppeOwned || []), ...ppeOwned]));
       p.checkpoint = null;
@@ -1028,6 +1154,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
   const G = H.CFG.GROUND, VW = H.CFG.VIEW_W, VH = H.CFG.VIEW_H;
 
   const LAYERS = { hills: 0.1, far: 0.22, mid: 0.45, near: 0.72, fg: 1.25 };
+  let smokePal = '#eef3f6';
   A.LAYERS = LAYERS;
 
   // ---------- scenery generation (seeded, per level) ----------
@@ -1066,21 +1193,50 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       x += w + 700 + r() * 700;
     }
     for (let i = 0; i < 14; i++) sc.clouds.push({ x: r() * 3000, y: 30 + r() * 120, s: 0.6 + r() * 0.8 });
+    sc.pal = PALETTES[level.sky] || PALETTES.morning;
     return sc;
   };
 
+  // ---------- sky palettes (per level: morning shift, golden-hour turnaround) ----------
+  const PALETTES = {
+    morning: {
+      sky: [[0, '#4fb6ec'], [0.55, '#9fdaf7'], [1, '#d8f1fc']],
+      sun: { x: 1060, y: 90, r: 40, fill: '#fff3b0', edge: '#ffe27a', halo: ['rgba(255,244,190,0.35)', 'rgba(255,240,170,0.55)'] },
+      cloud: ['#ffffff', '#c9e6f5'], hills: ['#9ad6bb', '#7cbfa3'], trees: ['#64bb84', '#4ea66f'],
+      band1: ['#b4cbd6', '#8fb0c2'], band2: '#a2b8c4', smoke: '#eef3f6', rays: false
+    },
+    sunset: {
+      sky: [[0, '#3f5fa8'], [0.32, '#8a6fb5'], [0.62, '#f08a7a'], [0.85, '#ffbf72'], [1, '#ffe2a6']],
+      sun: { x: 900, y: 300, r: 62, fill: '#ffd36b', edge: '#ffb347', halo: ['rgba(255,190,110,0.28)', 'rgba(255,200,120,0.45)'] },
+      cloud: ['#ffe1d2', '#e9a49a'], hills: ['#b7a6c8', '#9b8bb0'], trees: ['#6fae8a', '#58977a'],
+      band1: ['#cdbfd0', '#ad9fb6'], band2: '#bfb2c6', smoke: '#f6e6e0', rays: true
+    }
+  };
+  A.PALETTES = PALETTES;
+
   // ---------- sky ----------
-  A.drawSky = function (ctx, cam, t) {
+  A.drawSky = function (ctx, cam, t, pal) {
+    pal = pal || PALETTES.morning;
     const g = ctx.createLinearGradient(0, 0, 0, VH);
-    g.addColorStop(0, '#4fb6ec'); g.addColorStop(0.55, '#9fdaf7'); g.addColorStop(1, '#d8f1fc');
+    for (const [k, c] of pal.sky) g.addColorStop(k, c);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-    // Sun with crisp rings (no blur filter).
-    const sx = 1060 - cam.x * 0.02, sy = 90;
-    A.circle(ctx, sx, sy, 78, 'rgba(255,244,190,0.35)');
-    A.circle(ctx, sx, sy, 58, 'rgba(255,240,170,0.55)');
-    A.circle(ctx, sx, sy, 40, '#fff3b0', '#ffe27a', 3);
+    const S = pal.sun, sx = S.x - cam.x * 0.02, sy = S.y;
+    // Soft-edged sun rays as crisp translucent wedges (no blur filter).
+    if (pal.rays) {
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(t * 0.03);
+      ctx.fillStyle = 'rgba(255,236,170,0.16)';
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(520, -34); ctx.lineTo(520, 34); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    A.circle(ctx, sx, sy, S.r * 1.95, S.halo[0]);
+    A.circle(ctx, sx, sy, S.r * 1.45, S.halo[1]);
+    A.circle(ctx, sx, sy, S.r, S.fill, S.edge, 3);
   };
   A.drawClouds = function (ctx, sc, cam, t) {
+    const pal = sc.pal || PALETTES.morning;
     for (const c of sc.clouds) {
       let x = ((c.x - cam.x * 0.06 + t * 6 * c.s) % 3000 + 3000) % 3000 - 300;
       if (x > VW + 200) continue;
@@ -1091,10 +1247,11 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       ctx.arc(x + 70 * s, c.y - 12 * s, 24 * s, Math.PI * 1.2, Math.PI * 1.95);
       ctx.arc(x + 92 * s, c.y, 20 * s, Math.PI * 1.5, Math.PI * 0.5);
       ctx.closePath();
-      A.fillStroke(ctx, '#ffffff', '#c9e6f5', 2);
+      A.fillStroke(ctx, pal.cloud[0], pal.cloud[1], 2);
     }
   };
-  A.drawHills = function (ctx, cam) {
+  A.drawHills = function (ctx, cam, pal) {
+    pal = pal || PALETTES.morning;
     const off = cam.x * LAYERS.hills;
     ctx.beginPath(); ctx.moveTo(0, VH);
     for (let x = 0; x <= VW; x += 16) {
@@ -1102,7 +1259,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       ctx.lineTo(x, 360 + Math.sin(wx * 0.006) * 18 + Math.sin(wx * 0.017) * 8);
     }
     ctx.lineTo(VW, VH); ctx.closePath();
-    A.fillStroke(ctx, '#9ad6bb', '#7cbfa3', 2);
+    A.fillStroke(ctx, pal.hills[0], pal.hills[1], 2);
     // Treeline band in front of hills.
     ctx.beginPath(); ctx.moveTo(0, VH);
     for (let x = 0; x <= VW; x += 10) {
@@ -1110,7 +1267,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       ctx.lineTo(x, 392 + Math.abs(Math.sin(wx * 0.05)) * -10 + Math.sin(wx * 0.011) * 4);
     }
     ctx.lineTo(VW, VH); ctx.closePath();
-    A.fillStroke(ctx, '#64bb84', '#4ea66f', 2);
+    A.fillStroke(ctx, pal.trees[0], pal.trees[1], 2);
   };
 
   // ---------- far layer (small, light, still colourful) ----------
@@ -1151,6 +1308,13 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         A.poly(ctx, [x, base, x + 18, base, x + 14, base - h, x + 4, base - h]);
         A.fillStroke(ctx, '#f4f7f9', ol, 1.5);
         for (let k = 0; k < 3; k++) A.rect(ctx, x + 4 + k * 0.4, base - h + k * 26, 10, 12, '#e2533f');
+        // drifting exhaust plume (crisp translucent puffs)
+        for (let k = 0; k < 5; k++) {
+          const p = (t * 0.25 + k / 5 + e.v) % 1;
+          ctx.globalAlpha = 0.55 * (1 - p);
+          A.circle(ctx, x + 9 + p * 70, base - h - 8 - p * 60, 5 + p * 14, smokePal, 'rgba(150,170,185,0.5)', 1);
+        }
+        ctx.globalAlpha = 1;
         break;
       }
       case 'tank': {
@@ -1337,15 +1501,18 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     }
   }
   A.drawBackground = function (ctx, sc, cam, t) {
-    A.drawSky(ctx, cam, t);
+    const pal = sc.pal || PALETTES.morning;
+    A.drawSky(ctx, cam, t, pal);
     A.drawClouds(ctx, sc, cam, t);
-    A.drawHills(ctx, cam);
+    A.drawBirds(ctx, cam, t, VW);
+    A.drawHills(ctx, cam, pal);
+    smokePal = pal.smoke;
     drawLayer(ctx, sc.far, LAYERS.far, cam, t, drawFar, 60);
     // plant ground band behind the mid layer
-    A.rect(ctx, 0, 404, VW, 60, '#b4cbd6');
-    A.line(ctx, 0, 404, VW, 404, '#8fb0c2', 2);
+    A.rect(ctx, 0, 404, VW, 60, pal.band1[0]);
+    A.line(ctx, 0, 404, VW, 404, pal.band1[1], 2);
     drawLayer(ctx, sc.mid, LAYERS.mid, cam, t, drawMid, 80);
-    A.rect(ctx, 0, 452, VW, 30, '#a2b8c4');
+    A.rect(ctx, 0, 452, VW, 30, pal.band2);
     drawLayer(ctx, sc.near, LAYERS.near, cam, t, drawNear, 60, 0.8, 466);
   };
   A.drawForeground = function (ctx, sc, cam) {
@@ -1451,7 +1618,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       for (const lx of [x + 10, x + w - 20]) {
         A.rect(ctx, lx, y + 12, 10, G - y - 12, '#3f78a8', C.ol, 2);
       }
-      A.line(ctx, x + 20, y + 14, x + w - 20, G - 4, '#3f78a8', 3);
+      if (!c.walkway) A.line(ctx, x + 20, y + 14, x + w - 20, G - 4, '#3f78a8', 3);
     }
     for (let k = x; k <= x + w; k += 50) A.line(ctx, k + 2, y, k + 2, y - 36, C.yellowDeep, 3);
     A.line(ctx, x, y - 36, x + w, y - 36, C.yellowDeep, 4);
@@ -1460,7 +1627,12 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, 12); ctx.clip();
     for (let k = x - 12; k < x + w; k += 10) A.line(ctx, k, y + 12, k + 12, y, '#93a8b7', 1.5);
     ctx.restore();
-    A.rect(ctx, x, y - 4, w, 4, C.yellow);
+    A.rect(ctx, x, y - 4, w, 4, c.walkway ? C.green : C.yellow);
+    if (c.walkway) {
+      // pedestrian walkway over a vehicle lane: green deck edge + label
+      A.rect(ctx, x, y + 12, w, 5, C.green, C.ol, 1.5);
+      A.pill(ctx, '🚶 PEDESTRIAN WALKWAY', x + w / 2, y - 56, C.green, '#fff');
+    }
   };
 
   A.drawMover = function (ctx, m, t) {
@@ -1717,7 +1889,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     const bob = moving ? Math.abs(Math.cos(ph)) * 2 : Math.sin(pose.time * 2.2) * 0.8;
     const air = pose.air;
 
-    A.shadow(ctx, 0, 1, 20, 4);
+    if (!pose.air) A.shadow(ctx, 0, 1, 20, 4);
 
     const hipY = -30 - bob;
     function leg(angle, back) {
@@ -2318,6 +2490,472 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
 
 </script>
 <script>
+// HSE Quest — art for moving hazards, safety tokens and sky birds.
+// PLACEHOLDER ART — each function draws one named asset and can be swapped for approved artwork.
+(function (H) {
+  'use strict';
+  const A = H.art, C = A.C;
+  const G = H.CFG.GROUND;
+
+  // ---------- safety token (gold coin with a hard hat, spins) ----------
+  A.drawToken = function (ctx, tk, t) {
+    const bob = Math.sin(t * 3 + tk.x * 0.05) * 3;
+    const spin = Math.cos(t * 3.2 + tk.x * 0.013);
+    const sx = Math.max(0.12, Math.abs(spin));
+    ctx.save();
+    ctx.translate(tk.x, tk.y + bob);
+    ctx.scale(sx, 1);
+    A.circle(ctx, 0, 0, 13, spin > 0 ? '#ffd43b' : '#f2b705', '#9a6a00', 2.5);
+    A.circle(ctx, 0, 0, 9, null, 'rgba(255,255,255,0.65)', 1.5);
+    if (spin > 0) {
+      // tiny hard hat
+      ctx.beginPath(); ctx.arc(0, 3, 7, Math.PI, 0); A.fillStroke(ctx, '#fff8d6', '#9a6a00', 1.5);
+      A.rect(ctx, -9, 2.5, 18, 2.5, '#fff8d6', '#9a6a00', 1);
+    } else A.text(ctx, '✓', 0, 1, { size: 13, color: '#9a6a00' });
+    ctx.restore();
+    // glint
+    if (sx > 0.85) { ctx.globalAlpha = 0.9; A.circle(ctx, tk.x - 5, tk.y + bob - 6, 2.2, '#fff'); ctx.globalAlpha = 1; }
+  };
+
+  // ---------- rolling drums ----------
+  A.drawDrum = function (ctx, x, y, r, rot) {
+    A.shadow(ctx, x, G + 1, r * 0.9, 4);
+    A.circle(ctx, x, y, r, '#2a64a8', C.ol, 2.5);
+    A.circle(ctx, x, y, r * 0.72, null, '#7fb2e0', 2);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    A.circle(ctx, r * 0.45, 0, 3.2, '#ffd43b', C.ol, 1.5);
+    A.line(ctx, -r * 0.55, 0, r * 0.15, 0, '#1d4c85', 3);
+    ctx.restore();
+  };
+  A.drawDrumStack = function (ctx, d, t) {
+    const x = d.x - d.dir * 6, base = G;
+    // rack
+    const rx = d.dir < 0 ? x : x - 86;
+    A.rect(ctx, rx, base - 92, 86, 6, '#8aa0b0', C.ol, 2);
+    A.rect(ctx, rx, base - 46, 86, 6, '#8aa0b0', C.ol, 2);
+    A.rect(ctx, rx, base - 92, 6, 92, '#5f7889', C.ol, 2);
+    A.rect(ctx, rx + 80, base - 92, 6, 92, '#5f7889', C.ol, 2);
+    for (let k = 0; k < 2; k++) {
+      for (let j = 0; j < 2; j++) {
+        const dx = rx + 22 + j * 42, dy = base - 20 - k * 46;
+        A.circle(ctx, dx, dy, 18, k ? '#e2412f' : '#2a64a8', C.ol, 2);
+        A.circle(ctx, dx, dy, 12, null, 'rgba(255,255,255,0.45)', 1.5);
+      }
+    }
+    if (d.active) {
+      // missing chock + wobble warning
+      const wob = Math.sin(t * 14) * 2;
+      A.warnTriangle && A.warnTriangle(ctx, rx + 43, base - 116 + wob, 11);
+      A.text(ctx, 'NO CHOCKS', rx + 43, base - 140, { size: 10, color: '#fff', stroke: C.ol, strokeW: 4 });
+    } else {
+      A.rect(ctx, rx - 2, base - 70, 90, 5, '#2fbf71', C.ol, 1.5);
+      A.rect(ctx, rx - 2, base - 24, 90, 5, '#2fbf71', C.ol, 1.5);
+      A.pill(ctx, '✔ SECURED', rx + 43, base - 116, '#2fbf71', '#fff');
+    }
+  };
+
+  // ---------- dropped objects ----------
+  A.drawDropSource = function (ctx, d, t) {
+    const x = d.x, y = d.topY;
+    // tool bucket on the edge of the platform
+    A.poly(ctx, [x - 16, y - 24, x + 16, y - 24, x + 12, y, x - 12, y]);
+    A.fillStroke(ctx, d.active ? '#f28a1e' : '#2fbf71', C.ol, 2);
+    A.line(ctx, x - 13, y - 24, x - 4, y - 38, '#5f7889', 2); A.line(ctx, x + 2, y - 24, x + 10, y - 36, '#5f7889', 2);
+    if (!d.active) {
+      // toe board + lanyard fitted
+      A.rect(ctx, x - 60, y - 2, 120, 10, '#ffd43b', C.ol, 1.5);
+      A.pill(ctx, '✔ TOE BOARDS', x, y - 56, '#2fbf71', '#fff');
+    }
+  };
+  A.drawDropped = function (ctx, o, t) {
+    if (o.state === 'warn') {
+      const p = o.t / o.warn;
+      ctx.globalAlpha = 0.25 + 0.5 * p;
+      A.ellipse(ctx, o.x, G + 2, 10 + 18 * p, 4 + 3 * p, 'rgba(226,65,47,0.6)', C.red, 2);
+      ctx.globalAlpha = 1;
+      if (Math.floor(t * 8) % 2) A.text(ctx, '!', o.x, o.y - 50, { size: 26, color: C.red, stroke: '#fff', strokeW: 5, weight: '900' });
+      return;
+    }
+    if (o.state === 'fall') {
+      const d = Math.max(0, (G - o.y) / 260);
+      A.ellipse(ctx, o.x, G + 2, 10 + 16 * (1 - d), 5, 'rgba(20,40,60,0.3)');
+    }
+    ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.state === 'land' ? 1.4 : o.rot);
+    if (o.state === 'land') ctx.globalAlpha = Math.max(0, 1 - (o.t - 0.8) / 0.4);
+    if (o.kind === 'wrench') {
+      A.rrect(ctx, -3, -14, 6, 24, 2, '#b8c6cf', C.ol, 1.5);
+      ctx.beginPath(); ctx.arc(0, -16, 7, 0.6, Math.PI * 2 - 0.6 + Math.PI); A.fillStroke(ctx, '#b8c6cf', C.ol, 1.5);
+      A.circle(ctx, 0, -18, 3, '#e8eef2');
+    } else {
+      A.rect(ctx, -3, -10, 6, 18, '#8aa0b0', C.ol, 1.5);
+      A.rect(ctx, -7, -14, 14, 6, '#5f7889', C.ol, 1.5);
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  };
+
+  // ---------- forklift (patrols, reversing beacon) ----------
+  A.drawForklift = function (ctx, f, t) {
+    const x = f.fx, w = f.w, base = G;
+    // travel lane markings
+    ctx.save();
+    ctx.setLineDash([16, 12]);
+    A.line(ctx, f.x0, base + 16, f.x1 + w, base + 16, '#ffd43b', 3);
+    ctx.restore();
+    A.shadow(ctx, x + w / 2, base + 1, w * 0.55, 6);
+    ctx.save();
+    ctx.translate(x + w / 2, 0);
+    if (f.dir < 0) ctx.scale(-1, 1);
+    ctx.translate(-w / 2, 0);
+    // mast + forks at the front (+x)
+    A.rect(ctx, w - 16, base - 100, 8, 92, '#5f7889', C.ol, 2);
+    A.rect(ctx, w - 8, base - 12, 30, 5, '#5f7889', C.ol, 1.5);
+    // pallet with boxes
+    A.rect(ctx, w - 6, base - 20, 30, 8, '#c98a4b', C.ol, 1.5);
+    A.rect(ctx, w - 4, base - 48, 26, 28, '#d7a463', C.ol, 1.5);
+    // body
+    A.rrect(ctx, 6, base - 52, w - 22, 38, 6, '#f2b705', C.ol, 2.5);
+    A.stripes(ctx, 8, base - 24, w - 26, 8, '#ffd43b', '#222', 8);
+    // counterweight
+    A.rrect(ctx, 0, base - 58, 22, 46, 5, '#e2a400', C.ol, 2);
+    // cab cage
+    A.line(ctx, 30, base - 52, 34, base - 100, C.ol, 4); A.line(ctx, w - 30, base - 52, w - 34, base - 100, C.ol, 4);
+    A.rect(ctx, 28, base - 104, w - 54, 6, '#3b4a57', C.ol, 2);
+    // driver (hi-vis)
+    A.circle(ctx, w / 2 - 6, base - 74, 9, C.skin, C.ol, 2);
+    ctx.beginPath(); ctx.arc(w / 2 - 6, base - 78, 9.5, Math.PI, 0); A.fillStroke(ctx, '#fff', C.ol, 2);
+    A.rrect(ctx, w / 2 - 16, base - 66, 20, 16, 4, '#f28a1e', C.ol, 2);
+    // beacon
+    const on = Math.floor(t * 6) % 2 === 0;
+    A.rect(ctx, 36, base - 112, 8, 8, '#5f7889', C.ol, 1.5);
+    A.rrect(ctx, 34, base - 122, 12, 11, 4, on ? '#ffb020' : '#a86a00', C.ol, 1.5);
+    if (on) { ctx.globalAlpha = 0.35; A.circle(ctx, 40, base - 117, 16, '#ffd43b'); ctx.globalAlpha = 1; }
+    // wheels
+    for (const wx of [24, w - 34]) {
+      A.circle(ctx, wx, base - 10, 11, '#2b2f33', C.ol, 2);
+      ctx.save(); ctx.translate(wx, base - 10); ctx.rotate(f.fx / 11);
+      A.line(ctx, -6, 0, 6, 0, '#8aa0b0', 2.5); ctx.restore();
+    }
+    ctx.restore();
+    // blue spot light on the floor in the direction of travel
+    const sx = f.dir > 0 ? x + w + 50 : x - 50;
+    ctx.globalAlpha = 0.55;
+    A.circle(ctx, sx, base + 4, 9, '#4fb6ec', '#2a64a8', 2);
+    ctx.globalAlpha = 1;
+  };
+
+  // ---------- birds (background life) ----------
+  A.drawBirds = function (ctx, cam, t, VW) {
+    for (let i = 0; i < 5; i++) {
+      const sp = 22 + i * 7;
+      const x = ((i * 520 + t * sp - cam.x * 0.12) % (VW + 400) + VW + 400) % (VW + 400) - 200;
+      const y = 70 + (i * 37) % 110 + Math.sin(t * 0.7 + i) * 10;
+      for (let j = 0; j < 3; j++) {
+        const bx = x - j * 22 - (j % 2) * 6, by = y + j * 9;
+        const flap = Math.sin(t * 9 + i * 2 + j) * 4;
+        ctx.beginPath();
+        ctx.moveTo(bx - 8, by - flap); ctx.quadraticCurveTo(bx - 3, by - 3, bx, by);
+        ctx.quadraticCurveTo(bx + 3, by - 3, bx + 8, by - flap);
+        ctx.strokeStyle = '#33506a'; ctx.lineWidth = 2; ctx.stroke();
+      }
+    }
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — visual effects: particles (dust, sparks, embers, smoke, steam, confetti, rings, stars),
+// camera shake and canvas title cards. All shapes are crisp (no blur filters, no screen darkening).
+(function (H) {
+  'use strict';
+  const A = H.art, C = A.C;
+  const CONFETTI = ['#ffd43b', '#2fbf71', '#2a64a8', '#e2412f', '#f28a1e', '#6ee7a5', '#ffffff'];
+  const MAX = 700;
+
+  H.FX = class FX {
+    constructor() {
+      this.parts = [];
+      this.shakeT = 0; this.shakeAmp = 0; this.shakeDur = 1;
+      this.card = null;
+    }
+    // ---------- emitters ----------
+    add(p) {
+      if (this.parts.length >= MAX) this.parts.shift();
+      p.t = 0; p.rot = p.rot || 0; p.vr = p.vr || 0;
+      this.parts.push(p);
+      return p;
+    }
+    dust(x, y, n, dir, strength) {
+      strength = strength || 1;
+      for (let i = 0; i < n; i++) {
+        this.add({ k: 'dust', x: x + (Math.random() - 0.5) * 20, y: y - 2,
+          vx: (dir || (Math.random() - 0.5) * 2) * (30 + Math.random() * 70) * strength, vy: -20 - Math.random() * 50 * strength,
+          r: 4 + Math.random() * 5 * strength, life: 0.45 + Math.random() * 0.35, g: 40 });
+      }
+    }
+    sparks(x, y, n, color) {
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, s = 160 + Math.random() * 260;
+        this.add({ k: 'spark', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.3 + Math.random() * 0.35, g: 900, c: color || '#ffe066' });
+      }
+    }
+    embers(x, y, n) {
+      for (let i = 0; i < n; i++) {
+        this.add({ k: 'ember', x: x + (Math.random() - 0.5) * 60, y, vx: (Math.random() - 0.5) * 40, vy: -60 - Math.random() * 90,
+          life: 0.8 + Math.random() * 0.9, g: -10, r: 2 + Math.random() * 2.5, ph: Math.random() * 6 });
+      }
+    }
+    smoke(x, y, n, dark) {
+      for (let i = 0; i < n; i++) {
+        this.add({ k: 'smoke', x: x + (Math.random() - 0.5) * 30, y, vx: 14 + Math.random() * 18, vy: -40 - Math.random() * 30,
+          r: 10 + Math.random() * 8, grow: 22, life: 1.6 + Math.random() * 1.0, g: 0, dark: !!dark });
+      }
+    }
+    puff(x, y, n, color) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, s = 40 + Math.random() * 90;
+        this.add({ k: 'dust', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, r: 5 + Math.random() * 6, life: 0.5 + Math.random() * 0.3, g: 0, c: color });
+      }
+    }
+    confetti(x0, x1, y, n) {
+      for (let i = 0; i < n; i++) {
+        this.add({ k: 'confetti', x: x0 + Math.random() * (x1 - x0), y: y - Math.random() * 120, vx: (Math.random() - 0.5) * 160, vy: -120 - Math.random() * 380,
+          life: 2.6 + Math.random() * 1.4, g: 520, drag: 1.6, c: CONFETTI[i % CONFETTI.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14,
+          w: 6 + Math.random() * 6, h: 4 + Math.random() * 4 });
+      }
+    }
+    ring(x, y, color, maxR) { this.add({ k: 'ring', x, y, vx: 0, vy: 0, life: 0.45, g: 0, c: color || '#ffd43b', R: maxR || 46 }); }
+    stars(x, y, n, color) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 150;
+        this.add({ k: 'star', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, life: 0.55 + Math.random() * 0.3, g: 260, c: color || '#ffd43b',
+          r: 4 + Math.random() * 4, rot: Math.random() * 3, vr: (Math.random() - 0.5) * 10 });
+      }
+    }
+    shake(amp, dur) {
+      if (amp >= this.shakeAmp * (this.shakeT / this.shakeDur)) { this.shakeAmp = amp; this.shakeDur = dur || 0.35; this.shakeT = this.shakeDur; }
+    }
+    title(title, sub, opts) { this.card = Object.assign({ title, sub, t: 0, dur: 2.6, color: C.yellow }, opts || {}); }
+
+    // ---------- simulation ----------
+    update(dt) {
+      for (const p of this.parts) {
+        p.t += dt;
+        if (p.drag) { const k = Math.max(0, 1 - p.drag * dt); p.vx *= k; if (p.vy > 0) p.vy *= Math.max(0, 1 - p.drag * 0.6 * dt); }
+        p.vy += (p.g || 0) * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        if (p.k === 'dust') { p.vx *= Math.max(0, 1 - 3 * dt); }
+      }
+      this.parts = this.parts.filter((p) => p.t < p.life);
+      if (this.shakeT > 0) this.shakeT = Math.max(0, this.shakeT - dt);
+      if (this.card) { this.card.t += dt; if (this.card.t > this.card.dur) this.card = null; }
+    }
+    offset(t) {
+      if (this.shakeT <= 0) return { x: 0, y: 0 };
+      const a = this.shakeAmp * (this.shakeT / this.shakeDur);
+      return { x: Math.sin(t * 91) * a, y: Math.cos(t * 77) * a * 0.6 };
+    }
+
+    // ---------- drawing (world space) ----------
+    draw(ctx, cam, VW) {
+      const x0 = cam.x - 80, x1 = cam.x + VW + 80;
+      for (const p of this.parts) {
+        if (p.x < x0 || p.x > x1) continue;
+        const f = p.t / p.life, a = 1 - f;
+        switch (p.k) {
+          case 'dust':
+            ctx.globalAlpha = 0.55 * a;
+            A.circle(ctx, p.x, p.y, p.r * (1 + f * 0.9), p.c || '#d8cbb4', 'rgba(140,120,95,0.55)', 1.2);
+            break;
+          case 'smoke':
+            ctx.globalAlpha = 0.6 * a;
+            A.circle(ctx, p.x, p.y, p.r + p.grow * f, p.dark ? '#6f7b86' : '#e9eef2', p.dark ? '#56626c' : '#c3cfd8', 1.5);
+            break;
+          case 'spark':
+            ctx.globalAlpha = a;
+            A.line(ctx, p.x, p.y, p.x - p.vx * 0.03, p.y - p.vy * 0.03, p.c, 2.5);
+            break;
+          case 'ember': {
+            ctx.globalAlpha = a;
+            const fl = 0.6 + 0.4 * Math.sin(p.t * 20 + p.ph);
+            A.circle(ctx, p.x + Math.sin(p.t * 5 + p.ph) * 6, p.y, p.r * fl + 0.6, f < 0.4 ? '#ffe37a' : '#ff8a1e');
+            break;
+          }
+          case 'confetti':
+            ctx.globalAlpha = Math.min(1, a * 2.5);
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.abs(Math.cos(p.rot * 1.7)) + 0.15);
+            ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+            break;
+          case 'ring':
+            ctx.globalAlpha = a;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 8 + p.R * Math.sqrt(f), 0, Math.PI * 2);
+            ctx.strokeStyle = p.c; ctx.lineWidth = 4 * a + 1; ctx.stroke();
+            break;
+          case 'star': {
+            ctx.globalAlpha = a;
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            const r = p.r * (1 - f * 0.4);
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.38 : r; const an = i * Math.PI / 4; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+            ctx.closePath(); A.fillStroke(ctx, p.c, '#fff', 1);
+            ctx.restore();
+            break;
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // ---------- title card (screen space) ----------
+    drawCard(ctx, VW, VH) {
+      const c = this.card;
+      if (!c) return;
+      const t = c.t, d = c.dur;
+      const ease = (v) => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
+      const inP = ease(t / 0.45), outP = ease((t - (d - 0.45)) / 0.45);
+      const slide = (1 - inP) * -VW + outP * VW;
+      const y = VH * 0.36, h = c.sub ? 112 : 84;
+      ctx.save();
+      ctx.translate(slide, 0);
+      A.stripes(ctx, 0, y - 10, VW, 10, C.yellow, '#1b2a38', 14);
+      A.stripes(ctx, 0, y + h, VW, 10, C.yellow, '#1b2a38', 14);
+      ctx.fillStyle = 'rgba(16,40,61,0.92)'; ctx.fillRect(0, y, VW, h);
+      A.text(ctx, c.title, VW / 2, y + (c.sub ? 46 : 52), { size: 44, color: c.color, stroke: '#0b1c2b', strokeW: 6, weight: '900' });
+      if (c.sub) A.text(ctx, c.sub, VW / 2, y + 88, { size: 22, color: '#ffffff', weight: '700' });
+      ctx.restore();
+    }
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — moving hazards ("dynamics"): rolling drums, dropped objects and a patrolling forklift.
+// Touching one is a NEAR MISS (knock-back, small rating penalty), not a full incident.
+// A dynamic linked to a hazard (linked: 'h_id') stops once that hazard is reported and controlled —
+// e.g. reporting the scaffold hazard (toe boards, exclusion zone) stops tools falling from it.
+(function (H) {
+  'use strict';
+  const G = H.CFG.GROUND;
+
+  const INFO = {
+    drums: {
+      cause: 'Near miss — a loose drum rolled into you.',
+      lesson: 'Drums must be stored upright, chocked or racked. Report poor housekeeping so it is secured.'
+    },
+    drop: {
+      cause: 'Near miss — a dropped tool fell from above.',
+      lesson: 'Watch for falling-object warnings. Toe boards, tool lanyards and exclusion zones stop dropped objects.'
+    },
+    forklift: {
+      cause: 'Near miss — you stepped into the forklift’s path.',
+      lesson: 'Keep pedestrians and vehicles apart. Wait for the forklift to pass and make eye contact with the driver.'
+    }
+  };
+  H.DYN_INFO = INFO;
+
+  class Dyn {
+    constructor(d, i) {
+      Object.assign(this, d);
+      this.idx = i;
+      this.items = [];        // drums / dropped tools in flight
+      this.clock = d.offset || 0;
+      this.active = true;
+      if (d.type === 'forklift') {
+        this.fx = d.x0; this.dir = 1; this.wait = 0; this.w = 132; this.h = 104; this.beep = 0;
+      }
+    }
+    update(dt, world, fx) {
+      const linked = this.linked && world.hazards.find((h) => h.id === this.linked);
+      this.active = !(linked && linked.controlled);
+      if (this.type === 'drums') this.updDrums(dt, world, fx);
+      else if (this.type === 'drop') this.updDrop(dt, world, fx);
+      else this.updFork(dt);
+    }
+    updDrums(dt, world, fx) {
+      if (this.active) {
+        this.clock += dt;
+        if (this.clock >= this.every) {
+          this.clock -= this.every;
+          this.items.push({ x: this.x, y: G - 20, r: 20, rot: 0, vx: this.speed * this.dir, vy: 0, life: 0 });
+        }
+      }
+      const end = this.x + this.dir * this.travel;
+      for (const d of this.items) {
+        d.life += dt;
+        d.x += d.vx * dt; d.rot += (d.vx / d.r) * dt;
+        const past = this.dir < 0 ? d.x < end : d.x > end;
+        if (past) d.gone = true;
+        if (fx && Math.random() < dt * 6) fx.dust(d.x - this.dir * 10, G, 1, -this.dir, 0.5);
+      }
+      this.items = this.items.filter((d) => !d.gone);
+    }
+    updDrop(dt, world, fx) {
+      if (this.active) {
+        this.clock += dt;
+        if (this.clock >= this.every) {
+          this.clock -= this.every;
+          this.items.push({ x: this.x + (Math.random() - 0.5) * 30, y: this.topY, vy: 0, warn: this.warn, rot: 0, state: 'warn', t: 0, kind: Math.random() < 0.5 ? 'wrench' : 'bolt' });
+        }
+      }
+      for (const o of this.items) {
+        o.t += dt;
+        if (o.state === 'warn') { if (o.t >= o.warn) { o.state = 'fall'; o.t = 0; } }
+        else if (o.state === 'fall') {
+          o.vy += 2000 * dt; o.y += o.vy * dt; o.rot += dt * 9;
+          if (o.y >= G - 8) {
+            o.y = G - 8; o.state = 'land'; o.t = 0;
+            if (fx) { fx.sparks(o.x, G - 4, 10, '#ffe066'); fx.dust(o.x, G, 5, 0, 0.8); }
+            if (world.onClang) world.onClang(o.x);
+          }
+        } else if (o.state === 'land' && o.t > 1.2) o.gone = true;
+      }
+      this.items = this.items.filter((o) => !o.gone);
+    }
+    updFork(dt) {
+      if (this.wait > 0) { this.wait -= dt; return; }
+      this.fx += this.dir * this.speed * dt;
+      this.beep += dt;
+      if (this.fx >= this.x1) { this.fx = this.x1; this.dir = -1; this.wait = this.pause; }
+      else if (this.fx <= this.x0) { this.fx = this.x0; this.dir = 1; this.wait = this.pause; }
+    }
+    // Hit boxes that cause a near miss.
+    hits() {
+      if (this.type === 'drums') return this.items.map((d) => ({ x: d.x - d.r + 4, y: d.y - d.r + 4, w: d.r * 2 - 8, h: d.r * 2 - 4, dir: Math.sign(d.vx) }));
+      if (this.type === 'drop') return this.items.filter((o) => o.state === 'fall').map((o) => ({ x: o.x - 14, y: o.y - 18, w: 28, h: 26, dir: 0 }));
+      return [{ x: this.fx + 8, y: G - this.h + 10, w: this.w - 16, h: this.h - 10, dir: this.dir }];
+    }
+    snapshot() { return { clock: this.clock }; }
+  }
+
+  H.Dynamics = class Dynamics {
+    constructor(level) { this.list = (level.dynamics || []).map((d, i) => new Dyn(d, i)); }
+    update(dt, world, fx) { for (const d of this.list) d.update(dt, world, fx); }
+    // Returns {dyn, box} for the first moving hazard overlapping rect r, else null.
+    hit(r) {
+      for (const d of this.list) for (const b of d.hits()) if (H.util.overlap(r, b)) return { dyn: d, box: b };
+      return null;
+    }
+    draw(ctx, t, vis) {
+      for (const d of this.list) {
+        if (d.type === 'drums') {
+          if (vis(Math.min(d.x, d.x + d.dir * d.travel) - 80, d.travel + 160)) {
+            H.art.drawDrumStack(ctx, d, t);
+            for (const it of d.items) H.art.drawDrum(ctx, it.x, it.y, it.r, it.rot);
+          }
+        } else if (d.type === 'drop') {
+          if (vis(d.x - 120, 240)) {
+            H.art.drawDropSource(ctx, d, t);
+            for (const o of d.items) H.art.drawDropped(ctx, o, t);
+          }
+        } else if (vis(d.fx - 60, d.w + 120)) H.art.drawForklift(ctx, d, t);
+      }
+    }
+  };
+})(window.HSE);
+
+</script>
+<script>
 // HSE Quest — level runtime: builds solids/platforms/objects from level data and advances them.
 (function (H) {
   'use strict';
@@ -2371,7 +3009,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       this.staticSolids.push({ x: -100, y: -1000, w: 100, h: 2000, kind: 'wall' });
       this.staticSolids.push({ x: level.width, y: -1000, w: 100, h: 2000, kind: 'wall' });
 
-      this.catwalks = level.catwalks.map((c) => ({ x: c.x, y: c.y, w: c.w, h: 12, oneway: true }));
+      this.catwalks = level.catwalks.map((c) => ({ x: c.x, y: c.y, w: c.w, h: 12, oneway: true, walkway: !!c.walkway }));
       this.movers = level.movers.map((m) => new Mover(m));
 
       this.hazards = level.hazards.map((h) => {
@@ -2398,11 +3036,18 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         core: { x: v.x, y: G - 250, w: v.w, h: 252 }
       }));
       this.finish = Object.assign({}, level.finish, { zone: { x: level.finish.x - 10, y: G - 220, w: 120, h: 222 } });
+      const got = new Set(state.tokens || []);
+      this.tokensTotal = (level.tokens || []).length;
+      this.tokens = (level.tokens || []).map((t, i) => ({ x: t.x, y: t.y, i })).filter((t) => !got.has(t.i));
+      // ?calm=1 turns the moving hazards off (used by the scripted regression tests).
+      this.dyn = new H.Dynamics(/[?&]calm=1/.test(location.search) ? {} : level);
+      this.fx = null; // set by the game (particle effects)
     }
 
     update(dt) {
       this.time += dt;
       for (const m of this.movers) m.update(this.time);
+      this.dyn.update(dt, this, this.fx);
       for (const g of this.gates) {
         if (g.target === 1 && g.open < 1) g.open = Math.min(1, g.open + dt * 0.9);
       }
@@ -2461,19 +3106,28 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       this.w = CFG.PLAYER_W; this.h = CFG.PLAYER_H;
       this.reset(x);
       this.walk = 0; this.facing = 1; this.blinkT = 2;
+      this.sqx = 1; this.sqy = 1; this.shadowY = CFG.GROUND;
     }
     reset(x, y) {
       this.x = x - this.w / 2;
       this.y = (y === undefined ? CFG.GROUND : y) - this.h;
       this.vx = 0; this.vy = 0;
       this.onGround = true; this.standing = null;
-      this.coyote = 0; this.jumpBuf = 0; this.invuln = 0;
+      this.coyote = 0; this.jumpBuf = 0; this.invuln = 0; this.stun = 0;
+    }
+    // Knock-back after a near miss: pushed away from the source, short loss of control.
+    knock(dir) {
+      this.vx = (dir || -this.facing) * 320; this.vy = -420;
+      this.onGround = false; this.standing = null;
+      this.stun = 0.35; this.invuln = 1.4;
     }
     get cx() { return this.x + this.w / 2; }
     get bottom() { return this.y + this.h; }
     rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
 
     update(dt, world, input, frozen) {
+      this.stun = Math.max(0, this.stun - dt);
+      if (this.stun > 0) frozen = true;
       const left = !frozen && input.isDown('left'), right = !frozen && input.isDown('right');
       const sprint = input.isDown('sprint');
       const dir = (right ? 1 : 0) - (left ? 1 : 0);
@@ -2492,6 +3146,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       if (this.jumpBuf > 0 && this.coyote > 0) {
         this.vy = -CFG.JUMP_V; this.jumpBuf = 0; this.coyote = 0;
         this.onGround = false; this.standing = null; jumped = true;
+        this.sqx = 0.82; this.sqy = 1.2;
       }
       // variable jump height
       if (this.vy < 0 && !input.isDown('jump')) this.vy += CFG.GRAVITY * 1.4 * dt;
@@ -2514,7 +3169,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         }
       }
       // ---- Y axis ----
-      const prevBottom = this.bottom, prevTop = this.y;
+      const prevBottom = this.bottom, prevTop = this.y, fallV = this.vy;
       this.y += this.vy * dt;
       const wasGround = this.onGround;
       this.onGround = false; this.standing = null;
@@ -2538,19 +3193,43 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
           }
         }
       }
+      const landed = !wasGround && this.onGround;
+      if (landed) {
+        const k = Math.min(1, fallV / 1100);
+        this.sqx = 1 + 0.28 * k; this.sqy = 1 - 0.26 * k;
+      }
+      // squash & stretch eases back to 1
+      const ease = Math.min(1, dt * 12);
+      this.sqx += (1 - this.sqx) * ease; this.sqy += (1 - this.sqy) * ease;
+      // ground below (for the drop shadow while airborne)
+      if (this.onGround) this.shadowY = this.bottom;
+      else {
+        let gy = 2000;
+        for (const s of solids.concat(world.oneways())) {
+          if (this.x + this.w > s.x && this.x < s.x + s.w && s.y >= this.bottom - 2 && s.y < gy) gy = s.y;
+        }
+        this.shadowY = gy;
+      }
       // animation
       if (this.onGround) this.walk += Math.abs(this.vx) * dt * 0.055;
       this.invuln = Math.max(0, this.invuln - dt);
       this.blinkT -= dt; if (this.blinkT < -0.12) this.blinkT = 2 + Math.random() * 2.5;
-      return { jumped, landed: !wasGround && this.onGround };
+      return { jumped, landed, impact: landed ? fallV : 0 };
     }
 
     draw(ctx, ppe, time) {
       const hurt = this.invuln > 0 && Math.floor(time * 12) % 2 === 0;
+      if (!this.onGround && this.shadowY < 1500) {
+        const hgt = this.shadowY - this.bottom, k = Math.max(0.25, 1 - hgt / 320);
+        H.art.shadow(ctx, this.cx, this.shadowY + 1, 20 * k, 4 * k);
+      }
+      ctx.save();
+      ctx.translate(this.cx, this.bottom); ctx.scale(this.sqx, this.sqy); ctx.translate(-this.cx, -this.bottom);
       H.art.drawPlayer(ctx, this.cx, this.bottom, {
         facing: this.facing, walk: this.walk, air: !this.onGround, vy: this.vy,
         speed: Math.abs(this.vx), ppe, time, blink: this.blinkT < 0, hurt
       });
+      ctx.restore();
     }
   };
 
@@ -2576,9 +3255,12 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
   const PTS = {
     ppe: [50, 10], ppeBonus: [100, 25], bonusNote: [150, 0],
     identifyFirst: [100, 20], controlFirst: [150, 30], stageRetry: [25, 5],
-    task: [250, 60], checkpoint: [50, 10], timed: [200, 50], complete: [500, 100]
+    task: [250, 60], checkpoint: [50, 10], timed: [200, 50], complete: [500, 100],
+    token: [10, 1], allTokens: [300, 50]
   };
-  const PENALTY = { wrong: 5, incident: 15, missedHazard: 8 };
+  const PENALTY = { wrong: 5, incident: 15, missedHazard: 8, nearMiss: 3 };
+  // Safe-decision streak: consecutive first-try answers multiply decision points.
+  const streakMult = (n) => (n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1.5 : 1);
   H.PTS = PTS;
 
   const M = H.Mission = {
@@ -2589,7 +3271,8 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         levelId: level.id, score: 0, xp: 0, lives: H.CFG.LIVES, time: 0,
         ppe, carried: Array.from(ppe), hazards: {}, tasks: {}, bonuses: [], cpsReached: [0], cpIndex: 0,
         decisions: { total: 0, firstTry: 0 }, wrongLog: [], incidents: [], penalty: 0,
-        fireStarted: false, timed: { active: false, left: 0, done: false, success: false }
+        fireStarted: false, timed: { active: false, left: 0, done: false, success: false },
+        tokens: [], nearMisses: [], streak: 0, bestStreak: 0
       };
     },
     add(state, pair, world, x, y, label) {
@@ -2610,10 +3293,24 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       if (stage.kind === 'sequence') return stage.steps.join(' → ');
       return stage.options.filter((o) => o.ok).map((o) => o.t).join('; ');
     },
+    streakMult,
+    // Update the streak after a decision stage; returns the multiplier earned by this stage.
+    bumpStreak(state, firstTry) {
+      if (!firstTry) { state.streak = 0; return 1; }
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      return streakMult(state.streak);
+    },
+    recordNearMiss(state, type, zone) {
+      state.penalty += PENALTY.nearMiss;
+      state.nearMisses.push({ type, zone });
+      state.score = Math.max(0, state.score - 50);
+    },
     recordIncident(state, cause, lesson, zone) {
       state.penalty += PENALTY.incident;
       state.incidents.push({ cause, lesson, zone });
       state.score = Math.max(0, state.score - 100);
+      state.streak = 0;
     },
     accuracy(state) {
       return state.decisions.total ? Math.round(100 * state.decisions.firstTry / state.decisions.total) : 100;
@@ -2652,7 +3349,9 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         wrong: state.wrongLog, incidents: state.incidents,
         checkpoints: state.cpsReached.length - 1, checkpointsTotal: level.checkpoints.length - 1,
         time: state.time, score: state.score, xp: state.xp, timed: state.timed,
-        notes: state.bonuses.length, notesTotal: level.bonuses.length
+        notes: state.bonuses.length, notesTotal: level.bonuses.length,
+        tokens: state.tokens.length, tokensTotal: (level.tokens || []).length,
+        nearMisses: state.nearMisses, bestStreak: state.bestStreak
       };
     },
     snapshot(state, cpIndex) {
@@ -2664,6 +3363,8 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     restore(snap) {
       const s = JSON.parse(JSON.stringify(snap));
       s.ppe = new Set(s.ppe);
+      s.tokens = s.tokens || []; s.nearMisses = s.nearMisses || [];
+      s.streak = s.streak || 0; s.bestStreak = s.bestStreak || 0;
       return s;
     }
   };
@@ -2699,10 +3400,29 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         wrap.appendChild(c);
       }
     },
+    // Score counts up smoothly towards its real value.
+    tick(dt) {
+      if (UI._shown === undefined || UI._target === undefined) return;
+      if (UI._shown !== UI._target) {
+        const d = UI._target - UI._shown, step = Math.max(1, Math.ceil(Math.abs(d) * Math.min(1, dt * 8)));
+        UI._shown = Math.abs(d) <= step ? UI._target : UI._shown + Math.sign(d) * step;
+        $('#score').textContent = UI._shown;
+      }
+    },
     hud(state, world, level) {
       const req = level.requiredPPE;
       const have = req.filter((p) => state.ppe.has(p)).length;
-      $('#score').textContent = state.score;
+      if (UI._level !== level.id || UI._shown === undefined || state.score < UI._target - 600 && state.time < 0.2) UI._shown = state.score;
+      UI._level = level.id;
+      if (state.score > (UI._target || 0) && UI._target !== undefined) {
+        const el = $('#score'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+      }
+      UI._target = state.score;
+      $('#score').textContent = UI._shown;
+      $('#tokens').textContent = (state.tokens ? state.tokens.length : 0) + '/' + world.tokensTotal;
+      const mult = H.Mission.streakMult(state.streak || 0);
+      $('#streakStat').classList.toggle('hidden', mult <= 1);
+      $('#streak').textContent = '×' + mult;
       $('#xp').textContent = state.xp;
       $('#ppe').textContent = have + '/' + req.length + (state.ppe.has('hearing') && !req.includes('hearing') ? ' +1' : '');
       const hz = world.hazards.filter((h) => h.controlled).length;
@@ -2800,6 +3520,10 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       const lv = H.LEVELS.slice(1).filter((l) => l.id !== level.id && l.id <= p.unlocked);
       for (const l of lv) btns += '<button class="btn" data-go="level' + l.id + '">' + l.code + ': ' + esc(l.name) + '</button>';
       const medals = Object.keys(p.medals).map((k) => 'Level ' + k + ': ' + p.medals[k].toUpperCase()).join(' · ');
+      const rec = (p.records || {})[level.id];
+      const best = p.best[level.id] ? '<div class="records"><span>🏆 Best score <b>' + p.best[level.id] + '</b></span>' +
+        (p.medals[level.id] ? '<span>Medal <b>' + esc(p.medals[level.id].toUpperCase()) + '</b></span>' : '') +
+        (rec ? '<span>Tokens <b>' + rec.tokens + '/' + (level.tokens || []).length + '</b></span><span>Fastest <b>' + H.util.fmtTime(rec.time) + '</b></span>' : '') + '</div>' : '';
       const o = UI.overlay(
         '<div class="card brief">' +
         '<div class="kicker">' + level.code + ' — MISSION BRIEFING</div>' +
@@ -2807,6 +3531,9 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         '<p>' + esc(level.briefing.text) + '</p>' +
         '<ul class="objs">' + level.briefing.objectives.map((o) => '<li>' + esc(o) + '</li>').join('') + '</ul>' +
         '<p class="tip">💡 ' + esc(level.briefing.tip) + '</p>' +
+        '<p class="tip new">✨ Collect gold <b>safety tokens</b>, dodge <b>moving hazards</b> (drums, dropped tools, forklifts — reporting the linked hazard stops them) and chain right answers for a <b>streak multiplier</b>.</p>' +
+        best +
+        (H.isIOS && !H.isStandalone() ? '<p class="ios-tip">📱 <b>Full screen on iPhone:</b> tap <b>Share</b> <span class="share-ico">⬆</span> → <b>Add to Home Screen</b>, then open HSE Quest from your home screen.</p>' : '') +
         '<div class="legend"><span class="chip amber">AMBER ⚠ = HAZARD · E — REPORT</span><span class="chip green">GREEN ✚ = TASK · E — INTERACT</span></div>' +
         '<div class="btns">' + btns + '</div>' +
         (medals ? '<div class="muted small">Best medals — ' + esc(medals) + '</div>' : '') +
@@ -2980,8 +3707,13 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       let lists = '';
       if (r.missed.length) lists += '<h3>Missed hazards</h3><ul class="dlist">' + r.missed.map((m) => '<li><b>' + esc(m.name) + '</b> (' + esc(m.zone) + ') — ' + esc(m.lesson) + '</li>').join('') + '</ul>';
       if (r.wrong.length) lists += '<h3>Incorrect decisions</h3><ul class="dlist">' + r.wrong.map((w) => '<li><b>' + esc(w.context) + ':</b> your answer — ' + esc(w.chosen) + '.<br><span class="good-ans">Correct: ' + esc(w.correct) + '</span>' + (w.why ? '<br><span class="muted">' + esc(w.why) + '</span>' : '') + '</li>').join('') + '</ul>';
+      if (r.nearMisses.length) {
+        const by = {};
+        for (const n of r.nearMisses) by[n.type] = (by[n.type] || 0) + 1;
+        lists += '<h3>Near misses</h3><ul class="dlist">' + Object.keys(by).map((k) => '<li><b>' + esc(H.DYN_INFO[k].cause) + '</b>' + (by[k] > 1 ? ' ×' + by[k] : '') + ' — ' + esc(H.DYN_INFO[k].lesson) + '</li>').join('') + '</ul>';
+      }
       if (r.incidents.length) lists += '<h3>Incidents</h3><ul class="dlist">' + r.incidents.map((i) => '<li><b>' + esc(i.cause) + '</b> (' + esc(i.zone) + ') — ' + esc(i.lesson) + '</li>').join('') + '</ul>';
-      if (!lists) lists = '<p class="good-ans">✔ Perfect walk: every hazard controlled, every decision right first time, no incidents.</p>';
+      if (!lists) lists = '<p class="good-ans">✔ Perfect walk: every hazard controlled, every decision right first time, no incidents or near misses.</p>';
       const timedTxt = r.timed.done ? (r.timed.success ? 'Completed in time (+bonus)' : 'Missed the time limit (no bonus)') : '—';
       const o = UI.overlay(
         '<div class="card debrief">' +
@@ -2998,6 +3730,9 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         row('Checkpoints', r.checkpoints + ' / ' + r.checkpointsTotal) +
         row('Incidents', r.incidents.length) +
         row('Inspection notes found', r.notes + ' / ' + r.notesTotal) +
+        row('Safety tokens', r.tokens + ' / ' + r.tokensTotal) +
+        row('Near misses (moving hazards)', r.nearMisses.length) +
+        row('Best safe-decision streak', r.bestStreak) +
         row('Timed challenge', timedTxt) +
         row('Time', H.util.fmtTime(r.time) + ' (time bonus +' + r.timeBonus + ', capped)') +
         '</table></div>' +
@@ -3031,6 +3766,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     mode: 'menu', // menu | play | dialog | paused | incident | stopwork | complete
     level: null, world: null, state: null, player: null, cam: new H.Camera(),
     scenery: null, t: 0, zoneIdx: -1, near: null, toastCooldown: {}, incidentT: 0,
+    fx: new H.FX(), runDust: 0, beepT: 0,
 
     init() {
       this.canvas = document.getElementById('game');
@@ -3052,6 +3788,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
+      window.addEventListener('gamepadconnected', () => UI.toast('🎮 Gamepad connected — A jump · X interact · RB sprint · Start pause', 'info', 4000));
     },
     resize() {
       const r = this.canvas.getBoundingClientRect();
@@ -3075,6 +3812,8 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         else { if (v === 'restart') H.save.clearCheckpoint(); this.loadLevel(id, null); }
         this.mode = 'play';
         H.input.clear();
+        if (v === 'resume') this.fx.title('CHECKPOINT ' + this.state.cpIndex, this.level.name, { dur: 2 });
+        else this.fx.title(this.level.code, this.level.name);
       });
     },
     loadLevel(id, snapshot, preview) {
@@ -3082,6 +3821,9 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       this.level = level;
       this.state = snapshot ? M.restore(snapshot) : M.newState(level, H.save.profile);
       this.world = new H.World(level, this.state);
+      this.fx = new H.FX();
+      this.world.fx = this.fx;
+      this.world.onClang = (x) => { if (Math.abs(x - this.player.cx) < 700) H.audio.play('clang'); this.fx.shake(2, 0.15); };
       this.scenery = A.buildScenery(level);
       const cp = level.checkpoints[this.state.cpIndex || 0];
       this.player = new H.Player(cp.x + 40);
@@ -3105,6 +3847,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     tick(dt) {
       this.t += dt;
       const inp = H.input;
+      inp.poll();
       const upright = H.isPortraitPhone();
       document.body.classList.toggle('portrait-block', upright);
       if (upright) { this.render(); inp.endFrame(); return; }
@@ -3123,6 +3866,8 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       } else if (this.mode === 'menu' || this.mode === 'complete') {
         this.world.update(dt);
       }
+      if (this.mode !== 'paused' && this.mode !== 'dialog' && this.mode !== 'stopwork') { this.fx.update(dt); this.ambient(dt); }
+      UI.tick(dt);
       if (this.mode !== 'menu' && this.mode !== 'complete' && this.mode !== 'paused') this.cam.follow(this.player, this.world.width, dt);
       this.render();
       inp.endFrame();
@@ -3133,8 +3878,34 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       st.time += dt;
       w.update(dt);
       const res = p.update(dt, w, inp, false);
-      if (res.jumped) H.audio.play('jump');
+      if (res.jumped) { H.audio.play('jump'); this.fx.dust(p.cx, p.bottom, 4, 0, 0.6); }
+      if (res.landed) {
+        const k = Math.min(1.6, res.impact / 700);
+        this.fx.dust(p.cx, p.bottom, 3 + Math.round(k * 5), 0, k);
+        if (res.impact > 950) { this.fx.shake(3, 0.18); H.audio.play('land'); }
+      }
+      if (p.onGround && Math.abs(p.vx) > CFG.MOVE + 40) {
+        this.runDust -= dt;
+        if (this.runDust <= 0) { this.runDust = 0.07; this.fx.dust(p.cx - p.facing * 12, p.bottom, 1, -p.facing, 0.7); }
+      }
       const pr = p.rect();
+
+      // safety tokens
+      for (const tk of w.tokens) {
+        if (tk.taken) continue;
+        if (Math.abs(p.cx - tk.x) < 30 && tk.y > p.y - 16 && tk.y < p.bottom + 14) {
+          tk.taken = true; st.tokens.push(tk.i);
+          M.add(st, H.PTS.token, w, 0, 0, false);
+          this.fx.ring(tk.x, tk.y, '#ffd43b', 26); this.fx.stars(tk.x, tk.y, 3);
+          H.audio.play('coin');
+          if (st.tokens.length === w.tokensTotal) {
+            M.add(st, H.PTS.allTokens, w, tk.x, tk.y - 40, 'ALL TOKENS!');
+            this.fx.confetti(tk.x - 200, tk.x + 200, tk.y, 60);
+            UI.toast('★ Every safety token collected — sharp eyes! +' + H.PTS.allTokens[0], 'good', 3500);
+          }
+        }
+      }
+      w.tokens = w.tokens.filter((tk) => !tk.taken);
 
       // zone banner
       const zi = w.zoneAt(p.cx);
@@ -3148,6 +3919,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
           const bonus = item.bonus || !lv.requiredPPE.includes(item.id);
           M.add(st, bonus ? H.PTS.ppeBonus : H.PTS.ppe, w, item.x, item.y - 30);
           w.burst(item.x, item.y, '#ffd43b', 14);
+          this.fx.ring(item.x, item.y, '#ffd43b', 60); this.fx.stars(item.x, item.y, 8);
           H.audio.play('pickup');
           UI.toast((bonus ? 'BONUS PPE: ' : 'PPE collected: ') + H.PPE[item.id].name + ' — ' + H.PPE[item.id].desc, 'good', 3000);
         }
@@ -3175,6 +3947,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
           M.add(st, H.PTS.checkpoint, w, cp.x, G - 170, 'CHECKPOINT');
           H.audio.play('checkpoint');
           w.burst(cp.x + 30, G - 130, '#2fbf71', 16);
+          this.fx.confetti(cp.x - 40, cp.x + 100, G - 160, 26); this.fx.ring(cp.x + 30, G - 130, '#2fbf71', 70);
           H.save.saveCheckpoint(lv.id, cp.i, M.snapshot(st, cp.i));
           UI.toast('Checkpoint ' + cp.i + ' reached — progress saved.', 'good', 2400);
         }
@@ -3200,6 +3973,10 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       }
 
       // incidents: blocking hazards, vents, falls
+      if (p.invuln <= 0) {
+        const hit = w.dyn.hit(pr);
+        if (hit) this.nearMiss(hit);
+      }
       if (p.invuln <= 0) {
         for (const hz of w.hazards) {
           if (hz.controlled || !hz.core) continue;
@@ -3255,6 +4032,41 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
 
       UI.hud(st, w, lv);
     },
+    // Moving hazard touched: knock-back + small penalty (not a full incident).
+    nearMiss(hit) {
+      const st = this.state, p = this.player, d = hit.dyn, info = H.DYN_INFO[d.type];
+      M.recordNearMiss(st, d.type, this.level.zones[this.world.zoneAt(p.cx)].name);
+      const dir = p.cx < hit.box.x + hit.box.w / 2 ? -1 : 1;
+      p.knock(dir);
+      this.fx.shake(7, 0.35); this.fx.stars(p.cx, p.y + 20, 8, '#ff6b5b');
+      this.world.popup(p.cx, p.y - 20, 'NEAR MISS −50', '#ff8a7a');
+      H.audio.play('nearmiss');
+      this.once('nm' + d.type, () => UI.toast('⚠ ' + info.cause + ' ' + info.lesson, 'bad', 4500), 8);
+      UI.hud(st, this.world, this.level);
+    },
+    // Ambient effects: sparking live cable, fire embers and smoke, forklift reversing beeper.
+    ambient(dt) {
+      const w = this.world, st = this.state, cam = this.cam, VW = CFG.VIEW_W;
+      const vis = (x) => x > cam.x - 100 && x < cam.x + VW + 100;
+      for (const hz of w.hazards) {
+        if (hz.type === 'electrical' && !hz.controlled && vis(hz.x) && Math.random() < dt * 2.2) {
+          this.fx.sparks(hz.x + hz.w * (0.3 + Math.random() * 0.4), G - 8, 7, Math.random() < 0.5 ? '#ffe066' : '#9fe8ff');
+        }
+      }
+      if (st.fireStarted && !st.finished && !(st.tasks.t_fire && st.tasks.t_fire.done)) {
+        const f = this.level.decor.find((d) => d.fire);
+        if (f && vis(f.x + 60)) {
+          if (Math.random() < dt * 14) this.fx.embers(f.x + 60, G - 80, 1);
+          if (Math.random() < dt * 3) this.fx.smoke(f.x + 60, G - 120, 1, true);
+        }
+      }
+      if (this.mode === 'play') {
+        this.beepT -= dt;
+        for (const d of w.dyn.list) {
+          if (d.type === 'forklift' && d.wait <= 0 && Math.abs(d.fx + d.w / 2 - this.player.cx) < 520 && this.beepT <= 0) { this.beepT = 0.6; H.audio.play('beep'); }
+        }
+      }
+    },
     once(key, fn, cooldown) {
       const now = this.state.time;
       if (this.toastCooldown[key] && now - this.toastCooldown[key] < cooldown) return;
@@ -3283,7 +4095,8 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
           rec.mistakes += wrong.length;
           M.recordStage(st, 'Hazard — ' + def.name + (i === 0 ? ' (identification)' : ' (control)'), stages[i], wrong);
           const base = i === 0 ? H.PTS.identifyFirst : H.PTS.controlFirst;
-          M.add(st, wrong.length ? H.PTS.stageRetry : base, this.world, hz.x + hz.w / 2, G - 160);
+          const mult = this.streak(!wrong.length);
+          M.add(st, wrong.length ? H.PTS.stageRetry : [Math.round(base[0] * mult), base[1]], this.world, hz.x + hz.w / 2, G - 160, mult > 1 ? '×' + mult : '');
           rec.stage = i + 1;
         },
         onDone: () => {
@@ -3322,11 +4135,14 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         onStage: (i, wrong) => {
           rec.mistakes += wrong.length;
           M.recordStage(st, def.title, def.stages[i], wrong);
+          this.streak(!wrong.length);
           rec.stage = i + 1;
         },
         onDone: () => {
           rec.done = true; tk.done = true;
-          M.add(st, rec.mistakes ? [Math.round(H.PTS.task[0] * 0.6), H.PTS.task[1]] : H.PTS.task, this.world, tk.x, G - 180, 'TASK');
+          const mult = M.streakMult(st.streak);
+          M.add(st, rec.mistakes ? [Math.round(H.PTS.task[0] * 0.6), H.PTS.task[1]] : [Math.round(H.PTS.task[0] * mult), H.PTS.task[1]], this.world, tk.x, G - 180, 'TASK' + (mult > 1 && !rec.mistakes ? ' ×' + mult : ''));
+          this.fx.confetti(tk.x - 60, tk.x + 60, G - 160, 30);
           H.audio.play('complete');
           this.world.burst(tk.x, G - 120, '#2fbf71', 22);
           UI.toast('✔ Task complete: ' + def.name, 'good', 2600);
@@ -3344,6 +4160,14 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         },
         onCancel: () => this.resume()
       });
+    },
+    // Safe-decision streak (consecutive first-try answers). Returns the points multiplier.
+    streak(firstTry) {
+      const st = this.state, before = M.streakMult(st.streak);
+      const mult = M.bumpStreak(st, firstTry);
+      if (mult > before) { UI.toast('🔥 Safe-decision streak ×' + mult + ' — decision points multiplied!', 'good', 2600); H.audio.play('streak'); }
+      else if (!firstTry && before > 1) UI.toast('Streak lost — take your time and think it through.', 'warn', 2400);
+      return mult;
     },
     resume() { this.mode = 'play'; H.input.clear(); UI.hud(this.state, this.world, this.level); },
 
@@ -3372,14 +4196,16 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       UI.prompt(null);
       H.audio.play('complete');
       const result = M.finalize(st, this.world, lv);
-      H.save.completeLevel(lv.id, result.medal, result.score, Array.from(st.ppe));
+      H.save.completeLevel(lv.id, result.medal, result.score, Array.from(st.ppe), { tokens: result.tokens, time: result.time });
       UI.hud(st, this.world, lv);
       const hasNext = !!H.LEVELS[lv.id + 1];
+      this.fx.title('MISSION COMPLETE', lv.name + ' — safety rating ' + result.rating + '%', { dur: 2.2, color: '#6ee7a5' });
+      this.fx.confetti(this.cam.x, this.cam.x + CFG.VIEW_W, 120, 160);
       setTimeout(() => UI.debrief(result, hasNext, (a) => {
         if (a === 'next') this.startFresh(lv.id + 1);
         else if (a === 'replay') this.startFresh(lv.id);
         else if (a === 'first') this.startFresh(1);
-      }), 600);
+      }), 2000);
     },
     startFresh(id) {
       H.save.clearCheckpoint();
@@ -3392,6 +4218,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       M.recordIncident(st, cause, lesson, this.level.zones[this.world.zoneAt(this.player.cx)].name);
       st.lives -= 1;
       this.mode = 'incident'; this.incidentT = 2.2;
+      this.fx.shake(11, 0.55); this.fx.puff(this.player.cx, this.player.y + 30, 12, '#ffffff');
       UI.prompt(null);
       H.audio.play('incident');
       UI.banner('INCIDENT — ' + cause, lesson);
@@ -3437,8 +4264,9 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       const cam = this.cam;
       A.drawBackground(ctx, this.scenery, cam, t);
 
+      const sh = this.fx.offset(t);
       ctx.save();
-      ctx.translate(-Math.round(cam.x * this.scale) / this.scale, 0);
+      ctx.translate(-Math.round(cam.x * this.scale) / this.scale + sh.x, sh.y);
       const vis = (x, wd) => x + (wd || 0) > cam.x - 300 && x < cam.x + CFG.VIEW_W + 300;
       const fireState = { fireActive: st.fireStarted && !st.finished, alarm: st.timed.active };
 
@@ -3457,6 +4285,8 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       for (const g of w.gates) if (vis(g.x - 40, 100)) A.drawGate(ctx, g, t);
       for (const item of w.ppe) if (vis(item.x - 40, 80)) A.drawPPEPickup(ctx, item, t);
       for (const b of w.bonuses) if (vis(b.x - 40, 80)) A.drawBonusNote(ctx, b, t);
+      for (const tk of w.tokens) if (vis(tk.x - 20, 40)) A.drawToken(ctx, tk, t);
+      w.dyn.draw(ctx, t, vis);
 
       this.player.draw(ctx, st.ppe, t);
 
@@ -3467,14 +4297,19 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       for (const tk of w.tasks) if (vis(tk.x - 150, 300)) A.drawTaskLabel(ctx, tk, t, near === tk);
       for (const g of w.gates) if (vis(g.x - 200, 400)) A.drawGateLabel(ctx, g);
       for (const s of w.sparkles) A.circle(ctx, s.x, s.y, 4 * (1 - s.t / 0.7) + 1, s.c, '#fff', 1);
+      this.fx.draw(ctx, cam, CFG.VIEW_W);
       for (const p of w.popups) {
         ctx.globalAlpha = Math.max(0, 1 - p.t / 1.4);
-        A.text(ctx, p.text, p.x, p.y - p.t * 50, { size: 18, color: p.color, stroke: '#16304a', strokeW: 5 });
+        const pop = p.t < 0.15 ? 0.6 + p.t / 0.15 * 0.6 : Math.max(1, 1.2 - (p.t - 0.15) * 1.5);
+        ctx.save(); ctx.translate(p.x, p.y - p.t * 50); ctx.scale(pop, pop);
+        A.text(ctx, p.text, 0, 0, { size: 18, color: p.color, stroke: '#16304a', strokeW: 5 });
+        ctx.restore();
         ctx.globalAlpha = 1;
       }
       ctx.restore();
       A.drawForeground(ctx, this.scenery, cam);
       // placeholder-art watermark (small, unobtrusive)
+      this.fx.drawCard(ctx, CFG.VIEW_W, CFG.VIEW_H);
       A.text(ctx, 'Placeholder vector art — replace with approved HSE Quest assets', CFG.VIEW_W - 8, CFG.VIEW_H - 10, { size: 10, color: 'rgba(255,255,255,0.85)', align: 'right', weight: '600' });
     },
     finishReady() {

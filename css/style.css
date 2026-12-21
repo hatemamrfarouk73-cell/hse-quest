@@ -85,6 +85,17 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16/7; }
 .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; border: 2px solid var(--ink); }
 .chip.amber { background: var(--amber); color: var(--ink); }
 .chip.green { background: var(--green); color: #fff; }
+.chip.gold { background: #ffd43b; color: #6b4a00; }
+.chip.red { background: #e2412f; color: #fff; }
+.tip.new { background: #e6f6ee; }
+.records { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; font-size: 13px; color: #35506a; }
+.records b { color: #10283d; }
+.stat.streak { background: #6b2b12; color: #ffd0b0; animation: pulse 0.6s ease-in-out infinite alternate; }
+.stat.streak b { color: #ffb020; }
+.stat.hidden { display: none; }
+#score.bump { animation: bump 0.35s ease-out; display: inline-block; }
+@keyframes bump { 0% { transform: scale(1.35); color: #fff; } 100% { transform: scale(1); } }
+.overlay button.pad-focus:focus { outline: 3px solid #ffd43b; outline-offset: 2px; }
 .muted { color: #b9c9d4; font-size: 13px; line-height: 1.5; }
 .card .muted { color: #5b7387; }
 .small { font-size: 12px; }
@@ -178,7 +189,7 @@ body.portrait-block { overflow: hidden; }
   .stat { padding: 2px 6px; font-size: 9px; }
   .stat b { font-size: 11px; }
   .ppe-slots { display: none; }
-  .stat:has(#xp), .stat:has(#time), .stat:has(#level) { display: none; }
+  .stat:has(#xp), .stat:has(#time), .stat:has(#level), .stat:has(#tasks) { display: none; }
   main { padding: 3px; }
   .stage { max-width: calc((100vh - 34px) * 16 / 7); max-width: calc((100dvh - 34px) * 16 / 7); border-width: 1px; }
   .footer { display: none; }
@@ -209,3 +220,15 @@ body.portrait-block { overflow: hidden; }
 .nojs ul { margin: 6px 0 0; padding-left: 20px; }
 .js-on .nojs { display: none; }
 html:not(.js-on) header, html:not(.js-on) main { display: none; }
+
+/* iPhone tip + notch / home-indicator safe areas (home-screen app is edge to edge) */
+.ios-tip { background: #e3efff; border: 2px solid #2a64a8; border-radius: 8px; padding: 6px 10px; }
+.share-ico { display: inline-block; border: 1.5px solid currentColor; border-radius: 4px; padding: 0 4px; font-size: 11px; }
+@media (pointer: coarse) {
+  body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .rotate { padding-top: calc(24px + env(safe-area-inset-top)); }
+}
+@media (pointer: coarse) and (max-height: 540px) {
+  .stage { max-width: calc((100dvh - 34px - env(safe-area-inset-bottom)) * 16 / 7); }
+  .overlay { padding: 6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left)); }
+}

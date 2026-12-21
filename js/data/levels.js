@@ -3,9 +3,13 @@
 (function (H) {
   'use strict';
   const G = H.CFG.GROUND;
+  // Safety-token layout helpers: a straight row, or an arc (jump-shaped) of n tokens.
+  const row = (x, y, n, dx) => Array.from({ length: n }, (_, i) => ({ x: x + i * (dx || 45), y }));
+  const arc = (x, y, n, dx, h) => Array.from({ length: n }, (_, i) => ({ x: x + i * dx, y: y - Math.sin(Math.PI * i / (n - 1)) * h }));
+  const tokens = (...groups) => [].concat(...groups);
 
   H.LEVELS = [null, {
-    id: 1, code: 'MISSION 01', name: 'Site Safety Walk', width: 7000, seed: 11,
+    id: 1, code: 'MISSION 01', name: 'Site Safety Walk', width: 7000, seed: 11, sky: 'morning',
     briefing: {
       text: 'You are the HSE engineer on today’s site safety walk at the refinery. Collect and check your PPE, report every hazard you find, complete the safety task stations and reach the muster point.',
       objectives: [
@@ -38,7 +42,8 @@
     ],
     catwalks: [
       { x: 1660, y: G - 130, w: 400 },
-      { x: 2190, y: G - 260, w: 530 }
+      { x: 2190, y: G - 260, w: 530 },
+      { x: 3790, y: G - 140, w: 360, walkway: true }
     ],
     movers: [
       { id: 'lift1', kind: 'lift', x: 2080, y: G - 130, w: 90, axis: 'y', dist: -130, move: 1.6, wait: 1.2 }
@@ -94,11 +99,25 @@
       { type: 'pump', x: 5990, fire: true }, { type: 'fence', x: 5960, w: 120 },
       { type: 'alarmPost', x: 6230 }
     ],
+    // Moving hazards: touching one is a near miss. Linked ones stop once that hazard is controlled.
+    dynamics: [
+      { type: 'drums', x: 2180, dir: -1, travel: 470, speed: 150, every: 2.8, offset: 1.6, linked: 'h_house' },
+      { type: 'drop', x: 2825, topY: G - 232, every: 2.6, warn: 0.9, linked: 'h_scaf' },
+      { type: 'forklift', x0: 3830, x1: 4000, speed: 115, pause: 1.4 }
+    ],
+    tokens: tokens(
+      row(170, 430, 4), arc(520, 380, 5, 40, 40), row(760, 360, 2),
+      arc(1530, 370, 4, 40, 30), row(1770, 300, 6),
+      row(2250, 170, 3), row(2500, 170, 3), row(2420, 430, 4),
+      row(3010, 430, 3), row(3500, 410, 5, 50), row(3830, 290, 6, 50),
+      row(4320, 430, 4), row(4700, 430, 3), arc(4950, 370, 4, 40, 25),
+      row(5200, 430, 3), row(5420, 430, 4), row(6250, 430, 3), arc(6540, 380, 4, 40, 25)
+    ),
     fireTriggerX: 6060,
     timed: { task: 't_fire', seconds: 40, label: 'EVACUATE TO THE MUSTER POINT' },
     finish: { x: 6800, kind: 'muster', requires: ['t_ppe', 't_exc', 't_loto', 't_fire'] }
   }, {
-    id: 2, code: 'MISSION 02', name: 'Turnaround Maintenance', width: 6300, seed: 29,
+    id: 2, code: 'MISSION 02', name: 'Turnaround Maintenance', width: 6300, seed: 29, sky: 'sunset',
     briefing: {
       text: 'Level 2 unlocked. The unit is in turnaround: compressors running, heavy lifts and tank-farm work. Enter the noise area correctly, check the lift plan, respond to a leak and hand the permit back safely.',
       objectives: [
@@ -130,7 +149,8 @@
     ],
     catwalks: [
       { x: 2430, y: G - 150, w: 440 },
-      { x: 5720, y: G - 260, w: 300 }
+      { x: 5720, y: G - 260, w: 300 },
+      { x: 4700, y: G - 140, w: 320, walkway: true }
     ],
     movers: [
       { id: 'trolley', kind: 'trolley', x: 2488, y: G, w: 110, axis: 'x', dist: 204, move: 1.8, wait: 1.3 },
@@ -179,6 +199,19 @@
       { type: 'pipeSupport', x: 2470 },
       { type: 'controlRoom', x: 6020 }
     ],
+    dynamics: [
+      { type: 'drums', x: 3466, dir: -1, travel: 300, speed: 170, every: 2.5, offset: 1.2, linked: 'h_house2' },
+      { type: 'drop', x: 4025, topY: G - 232, every: 2.3, warn: 0.85, linked: 'h_scaf2' },
+      { type: 'forklift', x0: 4720, x1: 4860, speed: 125, pause: 1.3 }
+    ],
+    tokens: tokens(
+      row(120, 430, 3), row(780, 360, 2), row(1000, 430, 2),
+      row(1640, 430, 3), arc(2300, 360, 4, 40, 25),
+      row(2470, 280, 4), row(2720, 280, 3), row(2900, 430, 4),
+      row(3575, 380, 2, 40), row(3660, 330, 4, 40), row(3815, 380, 2, 40),
+      row(4150, 430, 3), row(4420, 430, 4), row(4740, 290, 5, 50), row(5100, 430, 3),
+      arc(5420, 380, 4, 40, 25), row(5740, 170, 2), row(5930, 170, 2)
+    ),
     finish: { x: 6100, kind: 'control', requires: ['t_noise', 't_lift', 't_spill', 't_hand'] }
   }];
 })(window.HSE);

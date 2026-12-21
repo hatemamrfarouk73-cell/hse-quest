@@ -51,7 +51,7 @@
       this.staticSolids.push({ x: -100, y: -1000, w: 100, h: 2000, kind: 'wall' });
       this.staticSolids.push({ x: level.width, y: -1000, w: 100, h: 2000, kind: 'wall' });
 
-      this.catwalks = level.catwalks.map((c) => ({ x: c.x, y: c.y, w: c.w, h: 12, oneway: true }));
+      this.catwalks = level.catwalks.map((c) => ({ x: c.x, y: c.y, w: c.w, h: 12, oneway: true, walkway: !!c.walkway }));
       this.movers = level.movers.map((m) => new Mover(m));
 
       this.hazards = level.hazards.map((h) => {
@@ -78,11 +78,18 @@
         core: { x: v.x, y: G - 250, w: v.w, h: 252 }
       }));
       this.finish = Object.assign({}, level.finish, { zone: { x: level.finish.x - 10, y: G - 220, w: 120, h: 222 } });
+      const got = new Set(state.tokens || []);
+      this.tokensTotal = (level.tokens || []).length;
+      this.tokens = (level.tokens || []).map((t, i) => ({ x: t.x, y: t.y, i })).filter((t) => !got.has(t.i));
+      // ?calm=1 turns the moving hazards off (used by the scripted regression tests).
+      this.dyn = new H.Dynamics(/[?&]calm=1/.test(location.search) ? {} : level);
+      this.fx = null; // set by the game (particle effects)
     }
 
     update(dt) {
       this.time += dt;
       for (const m of this.movers) m.update(this.time);
+      this.dyn.update(dt, this, this.fx);
       for (const g of this.gates) {
         if (g.target === 1 && g.open < 1) g.open = Math.min(1, g.open + dt * 0.9);
       }

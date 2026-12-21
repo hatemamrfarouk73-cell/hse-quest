@@ -6,6 +6,7 @@
   const G = H.CFG.GROUND, VW = H.CFG.VIEW_W, VH = H.CFG.VIEW_H;
 
   const LAYERS = { hills: 0.1, far: 0.22, mid: 0.45, near: 0.72, fg: 1.25 };
+  let smokePal = '#eef3f6';
   A.LAYERS = LAYERS;
 
   // ---------- scenery generation (seeded, per level) ----------
@@ -44,21 +45,50 @@
       x += w + 700 + r() * 700;
     }
     for (let i = 0; i < 14; i++) sc.clouds.push({ x: r() * 3000, y: 30 + r() * 120, s: 0.6 + r() * 0.8 });
+    sc.pal = PALETTES[level.sky] || PALETTES.morning;
     return sc;
   };
 
+  // ---------- sky palettes (per level: morning shift, golden-hour turnaround) ----------
+  const PALETTES = {
+    morning: {
+      sky: [[0, '#4fb6ec'], [0.55, '#9fdaf7'], [1, '#d8f1fc']],
+      sun: { x: 1060, y: 90, r: 40, fill: '#fff3b0', edge: '#ffe27a', halo: ['rgba(255,244,190,0.35)', 'rgba(255,240,170,0.55)'] },
+      cloud: ['#ffffff', '#c9e6f5'], hills: ['#9ad6bb', '#7cbfa3'], trees: ['#64bb84', '#4ea66f'],
+      band1: ['#b4cbd6', '#8fb0c2'], band2: '#a2b8c4', smoke: '#eef3f6', rays: false
+    },
+    sunset: {
+      sky: [[0, '#3f5fa8'], [0.32, '#8a6fb5'], [0.62, '#f08a7a'], [0.85, '#ffbf72'], [1, '#ffe2a6']],
+      sun: { x: 900, y: 300, r: 62, fill: '#ffd36b', edge: '#ffb347', halo: ['rgba(255,190,110,0.28)', 'rgba(255,200,120,0.45)'] },
+      cloud: ['#ffe1d2', '#e9a49a'], hills: ['#b7a6c8', '#9b8bb0'], trees: ['#6fae8a', '#58977a'],
+      band1: ['#cdbfd0', '#ad9fb6'], band2: '#bfb2c6', smoke: '#f6e6e0', rays: true
+    }
+  };
+  A.PALETTES = PALETTES;
+
   // ---------- sky ----------
-  A.drawSky = function (ctx, cam, t) {
+  A.drawSky = function (ctx, cam, t, pal) {
+    pal = pal || PALETTES.morning;
     const g = ctx.createLinearGradient(0, 0, 0, VH);
-    g.addColorStop(0, '#4fb6ec'); g.addColorStop(0.55, '#9fdaf7'); g.addColorStop(1, '#d8f1fc');
+    for (const [k, c] of pal.sky) g.addColorStop(k, c);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-    // Sun with crisp rings (no blur filter).
-    const sx = 1060 - cam.x * 0.02, sy = 90;
-    A.circle(ctx, sx, sy, 78, 'rgba(255,244,190,0.35)');
-    A.circle(ctx, sx, sy, 58, 'rgba(255,240,170,0.55)');
-    A.circle(ctx, sx, sy, 40, '#fff3b0', '#ffe27a', 3);
+    const S = pal.sun, sx = S.x - cam.x * 0.02, sy = S.y;
+    // Soft-edged sun rays as crisp translucent wedges (no blur filter).
+    if (pal.rays) {
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(t * 0.03);
+      ctx.fillStyle = 'rgba(255,236,170,0.16)';
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(520, -34); ctx.lineTo(520, 34); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    A.circle(ctx, sx, sy, S.r * 1.95, S.halo[0]);
+    A.circle(ctx, sx, sy, S.r * 1.45, S.halo[1]);
+    A.circle(ctx, sx, sy, S.r, S.fill, S.edge, 3);
   };
   A.drawClouds = function (ctx, sc, cam, t) {
+    const pal = sc.pal || PALETTES.morning;
     for (const c of sc.clouds) {
       let x = ((c.x - cam.x * 0.06 + t * 6 * c.s) % 3000 + 3000) % 3000 - 300;
       if (x > VW + 200) continue;
@@ -69,10 +99,11 @@
       ctx.arc(x + 70 * s, c.y - 12 * s, 24 * s, Math.PI * 1.2, Math.PI * 1.95);
       ctx.arc(x + 92 * s, c.y, 20 * s, Math.PI * 1.5, Math.PI * 0.5);
       ctx.closePath();
-      A.fillStroke(ctx, '#ffffff', '#c9e6f5', 2);
+      A.fillStroke(ctx, pal.cloud[0], pal.cloud[1], 2);
     }
   };
-  A.drawHills = function (ctx, cam) {
+  A.drawHills = function (ctx, cam, pal) {
+    pal = pal || PALETTES.morning;
     const off = cam.x * LAYERS.hills;
     ctx.beginPath(); ctx.moveTo(0, VH);
     for (let x = 0; x <= VW; x += 16) {
@@ -80,7 +111,7 @@
       ctx.lineTo(x, 360 + Math.sin(wx * 0.006) * 18 + Math.sin(wx * 0.017) * 8);
     }
     ctx.lineTo(VW, VH); ctx.closePath();
-    A.fillStroke(ctx, '#9ad6bb', '#7cbfa3', 2);
+    A.fillStroke(ctx, pal.hills[0], pal.hills[1], 2);
     // Treeline band in front of hills.
     ctx.beginPath(); ctx.moveTo(0, VH);
     for (let x = 0; x <= VW; x += 10) {
@@ -88,7 +119,7 @@
       ctx.lineTo(x, 392 + Math.abs(Math.sin(wx * 0.05)) * -10 + Math.sin(wx * 0.011) * 4);
     }
     ctx.lineTo(VW, VH); ctx.closePath();
-    A.fillStroke(ctx, '#64bb84', '#4ea66f', 2);
+    A.fillStroke(ctx, pal.trees[0], pal.trees[1], 2);
   };
 
   // ---------- far layer (small, light, still colourful) ----------
@@ -129,6 +160,13 @@
         A.poly(ctx, [x, base, x + 18, base, x + 14, base - h, x + 4, base - h]);
         A.fillStroke(ctx, '#f4f7f9', ol, 1.5);
         for (let k = 0; k < 3; k++) A.rect(ctx, x + 4 + k * 0.4, base - h + k * 26, 10, 12, '#e2533f');
+        // drifting exhaust plume (crisp translucent puffs)
+        for (let k = 0; k < 5; k++) {
+          const p = (t * 0.25 + k / 5 + e.v) % 1;
+          ctx.globalAlpha = 0.55 * (1 - p);
+          A.circle(ctx, x + 9 + p * 70, base - h - 8 - p * 60, 5 + p * 14, smokePal, 'rgba(150,170,185,0.5)', 1);
+        }
+        ctx.globalAlpha = 1;
         break;
       }
       case 'tank': {
@@ -315,15 +353,18 @@
     }
   }
   A.drawBackground = function (ctx, sc, cam, t) {
-    A.drawSky(ctx, cam, t);
+    const pal = sc.pal || PALETTES.morning;
+    A.drawSky(ctx, cam, t, pal);
     A.drawClouds(ctx, sc, cam, t);
-    A.drawHills(ctx, cam);
+    A.drawBirds(ctx, cam, t, VW);
+    A.drawHills(ctx, cam, pal);
+    smokePal = pal.smoke;
     drawLayer(ctx, sc.far, LAYERS.far, cam, t, drawFar, 60);
     // plant ground band behind the mid layer
-    A.rect(ctx, 0, 404, VW, 60, '#b4cbd6');
-    A.line(ctx, 0, 404, VW, 404, '#8fb0c2', 2);
+    A.rect(ctx, 0, 404, VW, 60, pal.band1[0]);
+    A.line(ctx, 0, 404, VW, 404, pal.band1[1], 2);
     drawLayer(ctx, sc.mid, LAYERS.mid, cam, t, drawMid, 80);
-    A.rect(ctx, 0, 452, VW, 30, '#a2b8c4');
+    A.rect(ctx, 0, 452, VW, 30, pal.band2);
     drawLayer(ctx, sc.near, LAYERS.near, cam, t, drawNear, 60, 0.8, 466);
   };
   A.drawForeground = function (ctx, sc, cam) {
@@ -429,7 +470,7 @@
       for (const lx of [x + 10, x + w - 20]) {
         A.rect(ctx, lx, y + 12, 10, G - y - 12, '#3f78a8', C.ol, 2);
       }
-      A.line(ctx, x + 20, y + 14, x + w - 20, G - 4, '#3f78a8', 3);
+      if (!c.walkway) A.line(ctx, x + 20, y + 14, x + w - 20, G - 4, '#3f78a8', 3);
     }
     for (let k = x; k <= x + w; k += 50) A.line(ctx, k + 2, y, k + 2, y - 36, C.yellowDeep, 3);
     A.line(ctx, x, y - 36, x + w, y - 36, C.yellowDeep, 4);
@@ -438,7 +479,12 @@
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, 12); ctx.clip();
     for (let k = x - 12; k < x + w; k += 10) A.line(ctx, k, y + 12, k + 12, y, '#93a8b7', 1.5);
     ctx.restore();
-    A.rect(ctx, x, y - 4, w, 4, C.yellow);
+    A.rect(ctx, x, y - 4, w, 4, c.walkway ? C.green : C.yellow);
+    if (c.walkway) {
+      // pedestrian walkway over a vehicle lane: green deck edge + label
+      A.rect(ctx, x, y + 12, w, 5, C.green, C.ol, 1.5);
+      A.pill(ctx, '🚶 PEDESTRIAN WALKWAY', x + w / 2, y - 56, C.green, '#fff');
+    }
   };
 
   A.drawMover = function (ctx, m, t) {

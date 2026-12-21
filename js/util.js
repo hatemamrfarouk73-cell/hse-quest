@@ -26,6 +26,9 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
   H.isTouch = mq('(pointer: coarse)') || 'ontouchstart' in window;
   // Phone held upright: the game asks the player to rotate and pauses meanwhile.
   H.isPortraitPhone = () => H.isTouch && mq('(orientation: portrait)') && Math.min(screen.width, screen.height) < 820;
+  // iPhone/iPad Safari cannot go fullscreen from a web page; added to the Home Screen it opens without browser bars.
+  H.isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  H.isStandalone = () => !!navigator.standalone || mq('(display-mode: fullscreen)') || mq('(display-mode: standalone)');
   const U = H.util = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   U.lerp = (a, b, t) => a + (b - a) * t;

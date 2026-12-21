@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HSE Quest">
+<meta name="theme-color" content="#10283d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>HSE Quest — Site Safety Walk</title>
 <meta name="claude:search" content="A playable 2D side-scrolling platformer for oil-and-gas safety training, in the style of classic jump-and-run games. You run and jump through a colourful cartoon refinery as an HSE engineer, collecting PPE, reporting amber hazards, completing green safety task stations and reaching checkpoints across two levels. Ends with a scored debrief, safety rating and medal. Also called a safety walk game or HSE training game.">
 <link rel="stylesheet" href="css/style.css">
@@ -18,6 +26,8 @@
     <div class="stat">HAZARDS <b id="hazards">0/0</b></div>
     <div class="stat">TASKS <b id="tasks">0/0</b></div>
     <div class="stat">SAFETY <b id="safety" class="good">100%</b></div>
+    <div class="stat">TOKENS <b id="tokens">0/0</b></div>
+    <div class="stat streak hidden" id="streakStat">STREAK <b id="streak">×1</b></div>
     <div class="stat">XP <b id="xp">0</b></div>
     <div class="stat">LIVES <b id="lives" class="lives">♥♥♥</b></div>
     <div class="stat">TIME <b id="time">0:00</b></div>
@@ -50,11 +60,13 @@
         <span><kbd>P</kbd> / <kbd>Esc</kbd> pause</span>
         <span><kbd>M</kbd> sound</span>
         <span>In dialogs: <kbd>1</kbd>–<kbd>6</kbd> choose · <kbd>Enter</kbd> confirm</span>
+        <span>🎮 Gamepad: stick/D-pad move · <kbd>A</kbd> jump/select · <kbd>X</kbd> interact · <kbd>RB</kbd> sprint · <kbd>Start</kbd> pause</span>
       </div>
     </div>
     <div class="panel"><h3>Legend</h3>
       <div class="muted"><span class="chip amber">AMBER ⚠ HAZARD</span> report it and choose a control. Hazards in your path must be controlled before you pass.<br>
       <span class="chip green">GREEN ✚ TASK</span> complete the station.<br>
+      <span class="chip gold">● TOKEN</span> collect for points · <span class="chip red">MOVING HAZARD</span> drums, dropped tools, forklifts: avoid them, a touch is a near miss.<br>
       <b>Art:</b> all visuals are code-drawn placeholders (no original assets were supplied) and can be replaced per asset in <code>js/art/</code>.</div>
     </div>
   </section>
@@ -69,6 +81,9 @@
 <script src="js/art/art-world.js"></script>
 <script src="js/art/art-player.js"></script>
 <script src="js/art/art-objects.js"></script>
+<script src="js/art/art-dynamic.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/dynamics.js"></script>
 <script src="js/world.js"></script>
 <script src="js/player.js"></script>
 <script src="js/missions.js"></script>

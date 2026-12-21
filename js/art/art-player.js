@@ -20,7 +20,7 @@
     const bob = moving ? Math.abs(Math.cos(ph)) * 2 : Math.sin(pose.time * 2.2) * 0.8;
     const air = pose.air;
 
-    A.shadow(ctx, 0, 1, 20, 4);
+    if (!pose.air) A.shadow(ctx, 0, 1, 20, 4);
 
     const hipY = -30 - bob;
     function leg(angle, back) {
