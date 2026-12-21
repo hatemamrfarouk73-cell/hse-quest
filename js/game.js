@@ -21,7 +21,7 @@
       window.addEventListener('resize', () => this.resize());
       window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 250));
       document.addEventListener('contextmenu', (e) => { if (H.isTouch) e.preventDefault(); });
-      this.showMenu();
+      this.showTitle();
       let last = performance.now();
       const frame = (now) => {
         const dt = Math.min(0.033, (now - last) / 1000);
@@ -42,6 +42,19 @@
     },
 
     // ---------------- flow ----------------
+    // Title screen: the furthest unlocked level pans slowly behind the logo and menu.
+    showTitle() {
+      const p = H.save.profile;
+      this.loadLevel(Math.min(p.unlocked, H.LEVELS.length - 1), null, true);
+      this.mode = 'title'; this.titleT = 10;
+      document.body.classList.add('title-mode');
+      UI.title((a) => {
+        if (a === 'sound') { H.save.profile.muted = H.audio.toggle(); H.save.store(); return; }
+        document.body.classList.remove('title-mode');
+        if (a.startsWith('level')) this.showMenu(+a.slice(5));
+        else this.showMenu();
+      });
+    },
     showMenu(levelId) {
       const p = H.save.profile;
       const cp = p.checkpoint;
@@ -49,6 +62,7 @@
       this.loadLevel(id, null, true);
       this.mode = 'menu';
       UI.briefing(this.level, { resume: cp && cp.level === id ? { cp: cp.cp } : null }, (v) => {
+        if (v === 'title') { this.showTitle(); return; }
         if (v === 'resume') this.loadLevel(id, cp.snapshot);
         else if (v.startsWith('level')) { this.showMenu(+v.slice(5)); return; }
         else { if (v === 'restart') H.save.clearCheckpoint(); this.loadLevel(id, null); }
@@ -107,10 +121,16 @@
         if (this.incidentT <= 0) this.afterIncident();
       } else if (this.mode === 'menu' || this.mode === 'complete') {
         this.world.update(dt);
+      } else if (this.mode === 'title') {
+        // smooth back-and-forth pan across the whole level
+        this.world.update(dt);
+        this.titleT += dt;
+        const span = this.world.width - CFG.VIEW_W, per = span / 55;
+        this.cam.x = span * (0.5 - 0.5 * Math.cos(Math.PI * this.titleT / per));
       }
       if (this.mode !== 'paused' && this.mode !== 'dialog' && this.mode !== 'stopwork') { this.fx.update(dt); this.ambient(dt); }
       UI.tick(dt);
-      if (this.mode !== 'menu' && this.mode !== 'complete' && this.mode !== 'paused') this.cam.follow(this.player, this.world.width, dt);
+      if (this.mode !== 'menu' && this.mode !== 'complete' && this.mode !== 'paused' && this.mode !== 'title') this.cam.follow(this.player, this.world.width, dt);
       this.render();
       inp.endFrame();
     },
@@ -534,7 +554,7 @@
       for (const tk of w.tokens) if (vis(tk.x - 20, 40)) A.drawToken(ctx, tk, t);
       w.dyn.draw(ctx, t, vis);
 
-      this.player.draw(ctx, st.ppe, t);
+      if (this.mode !== 'title') this.player.draw(ctx, st.ppe, t);
 
       for (const v of w.vents) if (vis(v.x - 160, v.w + 320)) A.drawVent(ctx, v, t);
       // labels on top

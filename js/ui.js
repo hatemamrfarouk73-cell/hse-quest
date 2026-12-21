@@ -145,6 +145,7 @@
       }
       const lv = H.LEVELS.slice(1).filter((l) => l.id !== level.id && l.id <= p.unlocked);
       for (const l of lv) btns += '<button class="btn" data-go="level' + l.id + '">' + l.code + ': ' + esc(l.name) + '</button>';
+      btns += '<button class="btn ghost" data-go="title">⌂ Main menu</button>';
       const medals = Object.keys(p.medals).map((k) => 'Level ' + k + ': ' + p.medals[k].toUpperCase()).join(' · ');
       const rec = (p.records || {})[level.id];
       const best = p.best[level.id] ? '<div class="records"><span>🏆 Best score <b>' + p.best[level.id] + '</b></span>' +
@@ -169,6 +170,92 @@
       setKeys((e) => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); go(opts.resume ? 'resume' : 'start'); } });
       o.querySelector('.btn.primary').focus();
     },
+
+    // ---------------- animated title screen ----------------
+    // The level scenery pans behind it (game.js); this draws the logo, menu and a waving engineer.
+    title(onAction) {
+      const p = H.save.profile;
+      const o = UI.overlay(
+        '<div class="title-screen">' +
+        '<div class="t-panel">' +
+        '<div class="logo"><span class="l1">HSE</span><span class="l2">QUEST</span></div>' +
+        '<div class="tagline">Oil &amp; gas site safety platformer</div>' +
+        '<div class="t-body"></div>' +
+        '</div>' +
+        '<canvas class="t-hero" width="440" height="520" aria-hidden="true"></canvas>' +
+        '</div>', 'title');
+      const body = o.querySelector('.t-body');
+      const medalIcon = { gold: '🥇', silver: '🥈', bronze: '🥉', none: '—' };
+      const views = {
+        main() {
+          body.innerHTML =
+            '<div class="btns col">' +
+            '<button class="btn primary big" data-t="play">▶ PLAY</button>' +
+            '<button class="btn" data-t="levels">🗺 Level select</button>' +
+            '<button class="btn" data-t="how">❓ How to play</button>' +
+            '<button class="btn" data-t="sound">' + (H.audio.muted ? '🔈 Sound: off' : '🔊 Sound: on') + '</button>' +
+            '</div><div class="press"><span class="kh">Press <b>Enter</b> or 🎮 <b>A</b> to start</span></div>';
+        },
+        levels() {
+          body.innerHTML = '<div class="lvl-list">' + H.LEVELS.slice(1).map((l) => {
+            const locked = l.id > p.unlocked, m = p.medals[l.id], rec = (p.records || {})[l.id];
+            return '<button class="lvl' + (locked ? ' locked' : '') + '" data-t="level' + l.id + '"' + (locked ? ' disabled' : '') + '>' +
+              '<span class="lv-code">' + l.code + '</span><span class="lv-name">' + esc(l.name) + '</span>' +
+              '<span class="lv-meta">' + (locked ? '🔒 Finish the previous mission to unlock' :
+                (m ? medalIcon[m] + ' ' + m.toUpperCase() + ' · best ' + (p.best[l.id] || 0) + (rec ? ' · ' + rec.tokens + '/' + (l.tokens || []).length + ' tokens' : '') : 'Not played yet')) + '</span></button>';
+          }).join('') + '</div><div class="btns"><button class="btn" data-t="back">← Back</button></div>';
+        },
+        how() {
+          body.innerHTML = '<ul class="how">' +
+            '<li><b>Move</b> A/D or ←/→ · <b>Jump</b> Space/W/↑ · <b>Sprint</b> Shift</li>' +
+            '<li><b>E</b> report an <span class="chip amber">AMBER ⚠ HAZARD</span> or use a <span class="chip green">GREEN ✚ TASK</span></li>' +
+            '<li>Collect your <b>PPE</b> — it appears on the engineer</li>' +
+            '<li>Dodge <b>moving hazards</b>: drums, dropped tools, forklifts</li>' +
+            '<li>Grab gold <b>safety tokens</b>; right answers in a row build a <b>streak</b></li>' +
+            '<li>Phones: on-screen buttons · 🎮 gamepads supported</li>' +
+            '</ul><div class="btns"><button class="btn" data-t="back">← Back</button></div>';
+        }
+      };
+      let view = 'main';
+      const show = (v) => { view = v; views[v](); const f = body.querySelector('.btn.primary, .lvl:not(.locked), .btn'); if (f) f.focus({ preventScroll: true }); };
+      body.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-t]'); if (!b || b.disabled) return;
+        const a = b.dataset.t;
+        H.audio.ensure(); H.audio.play('click');
+        if (a === 'levels' || a === 'how') show(a);
+        else if (a === 'back') show('main');
+        else if (a === 'sound') { onAction('sound'); show('main'); }
+        else { UI.closeTitle(); onAction(a); }
+      });
+      setKeys((e) => {
+        if (e.code === 'Escape' && view !== 'main') { e.preventDefault(); show('main'); }
+        else if ((e.code === 'Enter' || e.code === 'Space') && view === 'main' && (!document.activeElement || !document.activeElement.closest('.t-body'))) {
+          e.preventDefault(); H.audio.ensure(); UI.closeTitle(); onAction('play');
+        }
+      });
+      show('main');
+      // waving engineer, drawn with the in-game art at large scale
+      const cv = o.querySelector('.t-hero'), g = cv.getContext('2d');
+      const ppe = new Set(H.PPE_ORDER);
+      let t0 = performance.now();
+      const loop = (now) => {
+        if (!cv.isConnected) return;
+        const t = (now - t0) / 1000;
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+        // podium
+        H.art.box3d(g, 90, 440, 240, 40, '#ffd43b', H.art.C.ol, 3, 26);
+        H.art.stripes(g, 92, 462, 236, 14, '#ffd43b', '#222', 14);
+        g.save(); g.translate(205, 440); g.scale(4.2, 4.2);
+        H.art.drawPlayer(g, 0, 0, { facing: 1, walk: 0, air: false, vy: 0, speed: 0, ppe, time: t, blink: (t % 3.2) > 3.05, hurt: false, mood: 'happy' });
+        g.restore();
+        // orbiting token
+        const a = t * 1.6;
+        H.art.drawToken(g, { x: 220 + Math.cos(a) * 150, y: 150 + Math.sin(a) * 40 }, t);
+        UI._heroRaf = requestAnimationFrame(loop);
+      };
+      UI._heroRaf = requestAnimationFrame(loop);
+    },
+    closeTitle() { if (UI._heroRaf) cancelAnimationFrame(UI._heroRaf); UI.closeOverlay(); },
 
     pause(onAction) {
       const o = UI.overlay(

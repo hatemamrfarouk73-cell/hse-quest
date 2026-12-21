@@ -248,6 +248,54 @@ html:not(.js-on) header, html:not(.js-on) main { display: none; }
   .overlay { padding: 6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left)); }
 }
 
+/* ---------- animated title screen ---------- */
+.overlay.title { background: linear-gradient(90deg, rgba(10,30,46,.62) 0%, rgba(10,30,46,.25) 50%, rgba(10,30,46,0) 100%); justify-content: flex-start; }
+body.title-mode .mission, body.title-mode #prompt, body.title-mode #toasts, body.title-mode .touch { display: none !important; }
+.title-screen { display: flex; align-items: center; gap: 2%; width: 100%; height: 100%; padding: 0 3%; }
+.t-panel { width: min(430px, 48%); animation: t-in .7s cubic-bezier(.2,.9,.3,1.2) both; }
+.logo { line-height: .9; font-weight: 900; letter-spacing: 2px; animation: t-bob 3.2s ease-in-out infinite; }
+.logo span { display: block; }
+.logo .l1 { font-size: clamp(36px, 7vw, 92px); color: #fff; text-shadow: 0 3px 0 #b9c9d4, 0 6px 0 #8aa0b0, 0 9px 0 #5f7889, 0 12px 0 #16304a, 0 16px 0 rgba(0,0,0,.25); }
+.logo .l2 { font-size: clamp(40px, 8vw, 104px); color: var(--yellow); text-shadow: 0 3px 0 #f2b705, 0 6px 0 #d79b00, 0 9px 0 #a87400, 0 12px 0 #16304a, 0 17px 0 rgba(0,0,0,.25); }
+.tagline { margin: 16px 0 14px; display: inline-block; background: #2fbf71; color: #fff; font-weight: 800; padding: 5px 12px; border-radius: 999px; border: 2px solid #16304a; font-size: 14px; }
+.t-body .btns.col { display: flex; flex-direction: column; gap: 8px; max-width: 300px; }
+.t-body .btn { text-align: left; }
+.t-body .btn.big { font-size: 22px; padding: 14px 18px; text-align: center; animation: t-pulse 1.6s ease-in-out infinite; }
+.press { margin-top: 12px; color: #fff; font-weight: 700; font-size: 13px; text-shadow: 0 2px 0 #16304a; animation: t-blink 1.4s steps(2) infinite; }
+.t-hero { height: min(92%, 440px); width: auto; aspect-ratio: 440 / 520; margin-left: auto; animation: t-in-r .8s .15s cubic-bezier(.2,.9,.3,1.2) both; }
+.lvl-list { display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
+.lvl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; text-align: left; background: #f7fafc; border: 3px solid #16304a; border-radius: 12px; padding: 8px 12px; cursor: pointer; font: inherit; color: var(--ink); box-shadow: 0 4px 0 #16304a; }
+.lvl:hover:not(.locked), .lvl:focus { background: #fff4c2; }
+.lvl.locked { background: #d5dde5; color: #5a6b7c; box-shadow: 0 4px 0 #5a6b7c; border-color: #5a6b7c; cursor: not-allowed; }
+.lv-code { font-weight: 900; color: #2a64a8; font-size: 12px; } .lv-name { font-weight: 900; }
+.lv-meta { grid-column: 1 / -1; font-size: 12px; color: #4d6273; }
+.how { background: #f7fafc; color: var(--ink); border: 3px solid #16304a; border-radius: 12px; padding: 10px 14px 10px 30px; margin: 0; max-width: 420px; font-size: 13.5px; line-height: 1.55; }
+@keyframes t-in { from { transform: translateX(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes t-in-r { from { transform: translateY(60px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes t-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
+@keyframes t-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes t-blink { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .logo, .t-body .btn.big, .press, .t-panel, .t-hero { animation: none; } }
+@media (max-height: 540px) {
+  .tagline { margin: 8px 0; font-size: 11px; padding: 3px 9px; }
+  .t-body .btns.col { gap: 5px; } .t-body .btn.big { font-size: 17px; padding: 9px 14px; }
+  .lvl { padding: 5px 10px; } .how { font-size: 11.5px; line-height: 1.4; padding: 6px 10px 6px 24px; }
+  .press { display: none; }
+}
+@media (max-height: 440px) {
+  .title-screen { padding: 0 2%; }
+  .logo .l1 { font-size: 34px; text-shadow: 0 2px 0 #b9c9d4, 0 4px 0 #5f7889, 0 6px 0 #16304a; }
+  .logo .l2 { font-size: 40px; text-shadow: 0 2px 0 #f2b705, 0 4px 0 #a87400, 0 6px 0 #16304a; }
+  .tagline { margin: 8px 0 6px; font-size: 10px; padding: 2px 8px; }
+  .t-body .btns.col { flex-direction: row; flex-wrap: wrap; gap: 4px; max-width: 300px; }
+  .t-body .btns.col .btn { font-size: 11px; padding: 4px 8px; flex: 1 1 auto; }
+  .t-body .btns.col .btn.big { flex: 1 1 100%; font-size: 15px; padding: 6px 10px; }
+  .t-hero { height: 64%; }
+  .lvl-list { gap: 4px; } .lvl { padding: 3px 8px; font-size: 12px; } .lv-meta { font-size: 10px; }
+  .how { font-size: 10px; line-height: 1.3; padding: 4px 8px 4px 20px; }
+  .t-body .btn { font-size: 12px; padding: 4px 10px; }
+}
+
 </style>
 </head>
 <body>
@@ -3828,6 +3876,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       }
       const lv = H.LEVELS.slice(1).filter((l) => l.id !== level.id && l.id <= p.unlocked);
       for (const l of lv) btns += '<button class="btn" data-go="level' + l.id + '">' + l.code + ': ' + esc(l.name) + '</button>';
+      btns += '<button class="btn ghost" data-go="title">⌂ Main menu</button>';
       const medals = Object.keys(p.medals).map((k) => 'Level ' + k + ': ' + p.medals[k].toUpperCase()).join(' · ');
       const rec = (p.records || {})[level.id];
       const best = p.best[level.id] ? '<div class="records"><span>🏆 Best score <b>' + p.best[level.id] + '</b></span>' +
@@ -3852,6 +3901,92 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       setKeys((e) => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); go(opts.resume ? 'resume' : 'start'); } });
       o.querySelector('.btn.primary').focus();
     },
+
+    // ---------------- animated title screen ----------------
+    // The level scenery pans behind it (game.js); this draws the logo, menu and a waving engineer.
+    title(onAction) {
+      const p = H.save.profile;
+      const o = UI.overlay(
+        '<div class="title-screen">' +
+        '<div class="t-panel">' +
+        '<div class="logo"><span class="l1">HSE</span><span class="l2">QUEST</span></div>' +
+        '<div class="tagline">Oil &amp; gas site safety platformer</div>' +
+        '<div class="t-body"></div>' +
+        '</div>' +
+        '<canvas class="t-hero" width="440" height="520" aria-hidden="true"></canvas>' +
+        '</div>', 'title');
+      const body = o.querySelector('.t-body');
+      const medalIcon = { gold: '🥇', silver: '🥈', bronze: '🥉', none: '—' };
+      const views = {
+        main() {
+          body.innerHTML =
+            '<div class="btns col">' +
+            '<button class="btn primary big" data-t="play">▶ PLAY</button>' +
+            '<button class="btn" data-t="levels">🗺 Level select</button>' +
+            '<button class="btn" data-t="how">❓ How to play</button>' +
+            '<button class="btn" data-t="sound">' + (H.audio.muted ? '🔈 Sound: off' : '🔊 Sound: on') + '</button>' +
+            '</div><div class="press"><span class="kh">Press <b>Enter</b> or 🎮 <b>A</b> to start</span></div>';
+        },
+        levels() {
+          body.innerHTML = '<div class="lvl-list">' + H.LEVELS.slice(1).map((l) => {
+            const locked = l.id > p.unlocked, m = p.medals[l.id], rec = (p.records || {})[l.id];
+            return '<button class="lvl' + (locked ? ' locked' : '') + '" data-t="level' + l.id + '"' + (locked ? ' disabled' : '') + '>' +
+              '<span class="lv-code">' + l.code + '</span><span class="lv-name">' + esc(l.name) + '</span>' +
+              '<span class="lv-meta">' + (locked ? '🔒 Finish the previous mission to unlock' :
+                (m ? medalIcon[m] + ' ' + m.toUpperCase() + ' · best ' + (p.best[l.id] || 0) + (rec ? ' · ' + rec.tokens + '/' + (l.tokens || []).length + ' tokens' : '') : 'Not played yet')) + '</span></button>';
+          }).join('') + '</div><div class="btns"><button class="btn" data-t="back">← Back</button></div>';
+        },
+        how() {
+          body.innerHTML = '<ul class="how">' +
+            '<li><b>Move</b> A/D or ←/→ · <b>Jump</b> Space/W/↑ · <b>Sprint</b> Shift</li>' +
+            '<li><b>E</b> report an <span class="chip amber">AMBER ⚠ HAZARD</span> or use a <span class="chip green">GREEN ✚ TASK</span></li>' +
+            '<li>Collect your <b>PPE</b> — it appears on the engineer</li>' +
+            '<li>Dodge <b>moving hazards</b>: drums, dropped tools, forklifts</li>' +
+            '<li>Grab gold <b>safety tokens</b>; right answers in a row build a <b>streak</b></li>' +
+            '<li>Phones: on-screen buttons · 🎮 gamepads supported</li>' +
+            '</ul><div class="btns"><button class="btn" data-t="back">← Back</button></div>';
+        }
+      };
+      let view = 'main';
+      const show = (v) => { view = v; views[v](); const f = body.querySelector('.btn.primary, .lvl:not(.locked), .btn'); if (f) f.focus({ preventScroll: true }); };
+      body.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-t]'); if (!b || b.disabled) return;
+        const a = b.dataset.t;
+        H.audio.ensure(); H.audio.play('click');
+        if (a === 'levels' || a === 'how') show(a);
+        else if (a === 'back') show('main');
+        else if (a === 'sound') { onAction('sound'); show('main'); }
+        else { UI.closeTitle(); onAction(a); }
+      });
+      setKeys((e) => {
+        if (e.code === 'Escape' && view !== 'main') { e.preventDefault(); show('main'); }
+        else if ((e.code === 'Enter' || e.code === 'Space') && view === 'main' && (!document.activeElement || !document.activeElement.closest('.t-body'))) {
+          e.preventDefault(); H.audio.ensure(); UI.closeTitle(); onAction('play');
+        }
+      });
+      show('main');
+      // waving engineer, drawn with the in-game art at large scale
+      const cv = o.querySelector('.t-hero'), g = cv.getContext('2d');
+      const ppe = new Set(H.PPE_ORDER);
+      let t0 = performance.now();
+      const loop = (now) => {
+        if (!cv.isConnected) return;
+        const t = (now - t0) / 1000;
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+        // podium
+        H.art.box3d(g, 90, 440, 240, 40, '#ffd43b', H.art.C.ol, 3, 26);
+        H.art.stripes(g, 92, 462, 236, 14, '#ffd43b', '#222', 14);
+        g.save(); g.translate(205, 440); g.scale(4.2, 4.2);
+        H.art.drawPlayer(g, 0, 0, { facing: 1, walk: 0, air: false, vy: 0, speed: 0, ppe, time: t, blink: (t % 3.2) > 3.05, hurt: false, mood: 'happy' });
+        g.restore();
+        // orbiting token
+        const a = t * 1.6;
+        H.art.drawToken(g, { x: 220 + Math.cos(a) * 150, y: 150 + Math.sin(a) * 40 }, t);
+        UI._heroRaf = requestAnimationFrame(loop);
+      };
+      UI._heroRaf = requestAnimationFrame(loop);
+    },
+    closeTitle() { if (UI._heroRaf) cancelAnimationFrame(UI._heroRaf); UI.closeOverlay(); },
 
     pause(onAction) {
       const o = UI.overlay(
@@ -4088,7 +4223,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       window.addEventListener('resize', () => this.resize());
       window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 250));
       document.addEventListener('contextmenu', (e) => { if (H.isTouch) e.preventDefault(); });
-      this.showMenu();
+      this.showTitle();
       let last = performance.now();
       const frame = (now) => {
         const dt = Math.min(0.033, (now - last) / 1000);
@@ -4109,6 +4244,19 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
     },
 
     // ---------------- flow ----------------
+    // Title screen: the furthest unlocked level pans slowly behind the logo and menu.
+    showTitle() {
+      const p = H.save.profile;
+      this.loadLevel(Math.min(p.unlocked, H.LEVELS.length - 1), null, true);
+      this.mode = 'title'; this.titleT = 10;
+      document.body.classList.add('title-mode');
+      UI.title((a) => {
+        if (a === 'sound') { H.save.profile.muted = H.audio.toggle(); H.save.store(); return; }
+        document.body.classList.remove('title-mode');
+        if (a.startsWith('level')) this.showMenu(+a.slice(5));
+        else this.showMenu();
+      });
+    },
     showMenu(levelId) {
       const p = H.save.profile;
       const cp = p.checkpoint;
@@ -4116,6 +4264,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       this.loadLevel(id, null, true);
       this.mode = 'menu';
       UI.briefing(this.level, { resume: cp && cp.level === id ? { cp: cp.cp } : null }, (v) => {
+        if (v === 'title') { this.showTitle(); return; }
         if (v === 'resume') this.loadLevel(id, cp.snapshot);
         else if (v.startsWith('level')) { this.showMenu(+v.slice(5)); return; }
         else { if (v === 'restart') H.save.clearCheckpoint(); this.loadLevel(id, null); }
@@ -4174,10 +4323,16 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
         if (this.incidentT <= 0) this.afterIncident();
       } else if (this.mode === 'menu' || this.mode === 'complete') {
         this.world.update(dt);
+      } else if (this.mode === 'title') {
+        // smooth back-and-forth pan across the whole level
+        this.world.update(dt);
+        this.titleT += dt;
+        const span = this.world.width - CFG.VIEW_W, per = span / 55;
+        this.cam.x = span * (0.5 - 0.5 * Math.cos(Math.PI * this.titleT / per));
       }
       if (this.mode !== 'paused' && this.mode !== 'dialog' && this.mode !== 'stopwork') { this.fx.update(dt); this.ambient(dt); }
       UI.tick(dt);
-      if (this.mode !== 'menu' && this.mode !== 'complete' && this.mode !== 'paused') this.cam.follow(this.player, this.world.width, dt);
+      if (this.mode !== 'menu' && this.mode !== 'complete' && this.mode !== 'paused' && this.mode !== 'title') this.cam.follow(this.player, this.world.width, dt);
       this.render();
       inp.endFrame();
     },
@@ -4601,7 +4756,7 @@ document.documentElement.classList.add('js-on'); // hides the 'preview can't run
       for (const tk of w.tokens) if (vis(tk.x - 20, 40)) A.drawToken(ctx, tk, t);
       w.dyn.draw(ctx, t, vis);
 
-      this.player.draw(ctx, st.ppe, t);
+      if (this.mode !== 'title') this.player.draw(ctx, st.ppe, t);
 
       for (const v of w.vents) if (vis(v.x - 160, v.w + 320)) A.drawVent(ctx, v, t);
       // labels on top
