@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HSE Quest — Site Safety Walk</title>
+<meta name="claude:search" content="A playable 2D side-scrolling platformer for oil-and-gas safety training, in the style of classic jump-and-run games. You run and jump through a colourful cartoon refinery as an HSE engineer, collecting PPE, reporting amber hazards, completing green safety task stations and reaching checkpoints across two levels. Ends with a scored debrief, safety rating and medal. Also called a safety walk game or HSE training game.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="nojs" id="nojs"><h2>This preview can't run the game</h2><p>You're seeing a file preview (for example the iPhone Files or WhatsApp viewer). Previews show the page but don't run games.</p><ul><li><b>Best on iPhone:</b> open the game's web link in Safari.</li><li><b>Android:</b> tap ⋮ → <b>Open with Chrome</b>.</li><li><b>Computer:</b> double-click the file to open it in your browser.</li></ul></div>
+<div class="rotate" id="rotate"><div class="phone-ico"></div><h2>Turn your phone sideways</h2><p>HSE Quest plays in landscape. Rotate your phone to start or continue — the game is paused.</p></div>
+<header>
+  <div class="brand">HSE <span>QUEST</span> <small>— 2D SAFETY PLATFORMER</small></div>
+  <div class="hud">
+    <div class="stat">SCORE <b id="score">0</b></div>
+    <div class="stat ppe-stat">PPE <b id="ppe">0/5</b><span id="ppeSlots" class="ppe-slots"></span></div>
+    <div class="stat">HAZARDS <b id="hazards">0/0</b></div>
+    <div class="stat">TASKS <b id="tasks">0/0</b></div>
+    <div class="stat">SAFETY <b id="safety" class="good">100%</b></div>
+    <div class="stat">XP <b id="xp">0</b></div>
+    <div class="stat">LIVES <b id="lives" class="lives">♥♥♥</b></div>
+    <div class="stat">TIME <b id="time">0:00</b></div>
+    <div class="stat">LEVEL <b id="level">1</b></div>
+  </div>
+</header>
+<main>
+  <section class="stage" id="stage">
+    <canvas id="game" width="1280" height="560" aria-label="HSE Quest platform game area"></canvas>
+    <div class="mission"><h2 id="missionTitle">MISSION 01 — SITE ENTRY</h2><p id="missionText">Collect your PPE and complete the PPE station.</p></div>
+    <div class="timer hidden" id="timer"></div>
+    <div class="toasts" id="toasts"></div>
+    <div class="prompt hidden" id="prompt"></div>
+    <div class="banner hidden" id="banner"></div>
+    <div class="touch" id="touch" aria-hidden="true">
+      <div class="pad-l"><button data-act="left">◀</button><button data-act="right">▶</button></div>
+      <div class="pad-r"><button data-act="sprint" class="small">RUN</button><button data-act="interact" class="e">E</button><button data-act="jump" class="jump">▲</button></div>
+      <button data-act="pause" class="pause-btn">II</button>
+    </div>
+    <div class="overlay hidden" id="overlay"></div>
+  </section>
+  <section class="footer">
+    <div class="panel"><h3>Mission objectives</h3><div class="muted" id="objectives"></div></div>
+    <div class="panel"><h3>Controls</h3>
+      <div class="keys">
+        <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> move</span>
+        <span><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> jump</span>
+        <span><kbd>Shift</kbd> sprint</span>
+        <span><kbd>E</kbd> interact / report</span>
+        <span><kbd>P</kbd> / <kbd>Esc</kbd> pause</span>
+        <span><kbd>M</kbd> sound</span>
+        <span>In dialogs: <kbd>1</kbd>–<kbd>6</kbd> choose · <kbd>Enter</kbd> confirm</span>
+      </div>
+    </div>
+    <div class="panel"><h3>Legend</h3>
+      <div class="muted"><span class="chip amber">AMBER ⚠ HAZARD</span> report it and choose a control. Hazards in your path must be controlled before you pass.<br>
+      <span class="chip green">GREEN ✚ TASK</span> complete the station.<br>
+      <b>Art:</b> all visuals are code-drawn placeholders (no original assets were supplied) and can be replaced per asset in <code>js/art/</code>.</div>
+    </div>
+  </section>
+</main>
+<script src="js/util.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data/content.js"></script>
+<script src="js/data/levels.js"></script>
+<script src="js/save.js"></script>
+<script src="js/art/art-common.js"></script>
+<script src="js/art/art-world.js"></script>
+<script src="js/art/art-player.js"></script>
+<script src="js/art/art-objects.js"></script>
+<script src="js/world.js"></script>
+<script src="js/player.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

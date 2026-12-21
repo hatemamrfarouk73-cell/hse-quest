@@ -1,0 +1,3500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HSE Quest — Site Safety Walk</title>
+<meta name="claude:search" content="A playable 2D side-scrolling platformer for oil-and-gas safety training, in the style of classic jump-and-run games. You run and jump through a colourful cartoon refinery as an HSE engineer, collecting PPE, reporting amber hazards, completing green safety task stations and reaching checkpoints across two levels. Ends with a scored debrief, safety rating and medal. Also called a safety walk game or HSE training game.">
+<style>
+:root { --navy: #10283d; --panel: #17364d; --yellow: #ffd43b; --green: #2fbf71; --amber: #ffb020; --red: #e2412f; --ink: #16304a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b1b29; color: #f4f7fa; font: 16px system-ui, "Segoe UI", sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 14px; background: var(--navy); border-bottom: 2px solid #e8b92e; flex-wrap: wrap; }
+.brand { font-weight: 900; font-size: 22px; letter-spacing: .5px; }
+.brand span { color: var(--yellow); }
+.brand small { font-size: 10px; color: #b9c9d4; font-weight: 700; }
+.hud { display: flex; gap: 6px; flex-wrap: wrap; }
+.stat { background: #1d3c52; padding: 5px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #b9c9d4; display: flex; align-items: center; gap: 5px; }
+.stat b { color: var(--yellow); font-size: 14px; }
+.stat b.good { color: #6ee7a5; } .stat b.ok { color: var(--yellow); } .stat b.bad { color: #ff7a66; }
+.lives { color: #ff6b6b !important; letter-spacing: 1px; }
+.ppe-slots { display: inline-flex; gap: 2px; margin-left: 4px; }
+.ppe-slot { width: 24px; height: 24px; border-radius: 7px; background: #10283d; opacity: .28; border: 1px dashed #4a6a82; }
+.ppe-slot.req { opacity: .45; border-color: #e8b92e; }
+.ppe-slot.have { opacity: 1; background: #f4f7fa; border: 1px solid var(--yellow); }
+main { max-width: 1400px; margin: auto; padding: 12px; }
+.stage { position: relative; border: 2px solid #42627a; border-radius: 16px; overflow: hidden; background: #79c8ef; user-select: none; -webkit-user-select: none; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16/7; }
+.mission { position: absolute; left: 12px; top: 12px; max-width: 330px; background: #10283de8; border: 1px solid #668198; border-radius: 12px; padding: 9px 12px; pointer-events: none; }
+.mission h2 { font-size: 13px; margin: 0 0 4px; color: var(--yellow); letter-spacing: .3px; }
+.mission p { font-size: 12.5px; margin: 0; line-height: 1.35; }
+.timer { position: absolute; right: 14px; top: 12px; background: #c8342a; border: 2px solid #fff; border-radius: 12px; padding: 8px 14px; font-weight: 900; font-size: 14px; }
+.timer b { font-size: 20px; margin-left: 6px; }
+.timer.urgent { animation: pulse .5s infinite alternate; }
+.toasts { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; width: min(560px, 60%); pointer-events: none; }
+.toast { background: #10283df0; border: 1px solid #668198; border-left: 6px solid #5aa9e6; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; font-weight: 600; line-height: 1.35; transition: opacity .4s, transform .4s; box-shadow: 0 4px 10px #0004; }
+.toast.good { border-left-color: var(--green); }
+.toast.warn { border-left-color: var(--amber); }
+.toast.bad { border-left-color: var(--red); background: #3a1414f0; }
+.toast.out { opacity: 0; transform: translateY(-8px); }
+.prompt { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #10283df0; border: 2px solid var(--yellow); border-radius: 10px; padding: 8px 16px; font-weight: 900; white-space: nowrap; font-size: 15px; pointer-events: none; }
+.prompt.hazard { border-color: var(--amber); color: var(--amber); }
+.prompt.task { border-color: var(--green); color: #7ff2b5; }
+.banner { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); background: #c8342af2; border: 3px solid #fff; border-radius: 14px; padding: 14px 22px; text-align: center; max-width: 80%; box-shadow: 0 8px 24px #0006; }
+.banner .b-title { font-weight: 900; font-size: 20px; }
+.banner .b-sub { font-size: 14px; margin-top: 6px; }
+.hidden { display: none !important; }
+
+/* overlays & dialogs */
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 5; }
+.overlay.dim, .overlay.dialog-wrap { background: rgba(10, 30, 46, .45); }
+.overlay.scroll { align-items: flex-start; overflow-y: auto; }
+.card { background: #f7fafc; color: var(--ink); border-radius: 16px; border: 3px solid var(--ink); padding: 16px 20px; max-width: 760px; width: 100%; box-shadow: 0 10px 30px #0006; max-height: 100%; overflow-y: auto; }
+.card h2 { margin: 2px 0 8px; font-size: 22px; }
+.card p { margin: 6px 0; line-height: 1.45; font-size: 14.5px; }
+.small-card { max-width: 440px; text-align: center; }
+.kicker { font-weight: 900; font-size: 12px; letter-spacing: 1px; color: #2a64a8; }
+.kicker.red { color: var(--red); } .kicker.green { color: #1d7a47; }
+.dialog.hazard { border-color: var(--amber); box-shadow: 0 0 0 4px #ffb02066, 0 10px 30px #0006; }
+.dialog.hazard .kicker { color: #c46b00; }
+.dialog.task { border-color: var(--green); box-shadow: 0 0 0 4px #2fbf7166, 0 10px 30px #0006; }
+.dialog.task .kicker { color: #1d7a47; }
+.q { font-weight: 700; font-size: 15.5px !important; }
+.dstage .opt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin: 6px 0; padding: 9px 12px; border-radius: 10px; border: 2px solid #b9c9d4; background: #fff; color: var(--ink); font: 600 14px system-ui, sans-serif; cursor: pointer; transition: transform .08s, background .15s; }
+.dstage .opt:hover:not(:disabled) { border-color: #2a64a8; background: #eef6ff; }
+.dstage .opt:disabled { cursor: default; }
+.dstage .opt .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1d3c52; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.dstage .opt.right { border-color: var(--green); background: #e3f9ee; }
+.dstage .opt.wrong { border-color: var(--red); background: #fde8e5; }
+.dstage .opt.missed { border-color: var(--amber); background: #fff4dd; }
+.dstage .opt.on { border-color: #2a64a8; background: #e3efff; }
+.dstage .opt.used { opacity: .35; }
+.dstage .opt .tick { font-size: 18px; }
+.dstage .opt.shake { animation: shake .35s; border-color: var(--red); }
+.seq-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.seq-cols .sub { font-weight: 800; font-size: 12px; color: #4b6478; text-transform: uppercase; }
+.order { margin: 6px 0; padding-left: 22px; min-height: 40px; }
+.order li { background: #e3f9ee; border: 2px solid var(--green); border-radius: 8px; padding: 6px 8px; margin: 6px 0; font-weight: 600; font-size: 13.5px; }
+.feedback { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-weight: 700; font-size: 14px; }
+.feedback.ok { background: #e3f9ee; color: #14663a; border: 2px solid var(--green); }
+.feedback.bad { background: #fde8e5; color: #9b2216; border: 2px solid var(--red); }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 12px; align-items: center; }
+.btns.col { flex-direction: column; align-items: stretch; }
+.brief .btns, .debrief .btns { justify-content: flex-start; }
+.btn { padding: 10px 16px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font: 800 14px system-ui, sans-serif; cursor: pointer; }
+.btn:hover { background: #eef6ff; }
+.btn.primary { background: var(--yellow); }
+.btn.primary:hover { background: #ffe27a; }
+.btn.ghost { border-color: #b9c9d4; color: #4b6478; }
+.btn.submit { margin-top: 6px; background: #1d3c52; color: #fff; }
+.objs { margin: 8px 0; padding-left: 20px; font-size: 14px; line-height: 1.55; }
+.tip { background: #fff4dd; border-radius: 8px; padding: 6px 10px; }
+.legend { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; border: 2px solid var(--ink); }
+.chip.amber { background: var(--amber); color: var(--ink); }
+.chip.green { background: var(--green); color: #fff; }
+.muted { color: #b9c9d4; font-size: 13px; line-height: 1.5; }
+.card .muted { color: #5b7387; }
+.small { font-size: 12px; }
+.stop { border-color: var(--red); }
+.debrief { max-width: 900px; margin: auto; }
+.debrief-top { display: grid; grid-template-columns: 130px 170px 1fr; gap: 14px; align-items: start; }
+.medal { text-align: center; font-weight: 900; }
+.medal-disc { width: 96px; height: 96px; margin: 0 auto 6px; border-radius: 50%; background: var(--m); border: 4px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 46px; color: #fff; text-shadow: 0 2px 0 #0004; box-shadow: inset 0 -8px 0 #0002; }
+.rating { text-align: center; font-weight: 800; }
+.rating .big { font-size: 44px; font-weight: 900; color: #1d7a47; }
+.stats { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.stats td { padding: 3px 6px; border-bottom: 1px solid #dbe5ec; }
+.stats td:last-child { text-align: right; }
+.lists h3 { margin: 12px 0 4px; font-size: 15px; }
+.dlist { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.45; }
+.dlist li { margin: 5px 0; }
+.good-ans { color: #14663a; font-weight: 700; }
+.unlock { font-weight: 800; color: #1d7a47; }
+.footer { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.panel { background: #142e43; border: 1px solid #35546b; border-radius: 12px; padding: 12px; flex: 1; min-width: 240px; }
+.panel h3 { margin: 0 0 8px; color: var(--yellow); font-size: 15px; }
+.obj { padding: 2px 0; }
+.obj.done { color: #6ee7a5; }
+.keys { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: #b9c9d4; }
+kbd { background: #f4f7fa; color: var(--ink); border-radius: 5px; padding: 1px 6px; font: 800 12px system-ui; border-bottom: 2px solid #8aa0b0; margin: 0 1px; }
+code { background: #0b1b29; padding: 1px 5px; border-radius: 4px; }
+
+/* touch controls: shown on coarse pointers only */
+.touch { display: none; }
+@media (pointer: coarse) {
+  .touch { display: block; position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  .touch button { pointer-events: auto; }
+  .touch button { position: relative; width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff; background: #10283dcc; color: #fff; font: 900 22px system-ui; touch-action: none; }
+  .touch button.on { background: var(--yellow); color: var(--ink); }
+  .touch .pad-l { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 10px; }
+  .touch .pad-r { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 10px; align-items: flex-end; }
+  .touch .jump { width: 76px; height: 76px; }
+  .touch .e { background: #1d7a47cc; }
+  .touch .small { font-size: 13px; width: 54px; height: 54px; }
+  .touch .pause-btn { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; font-size: 14px; }
+  .timer { right: 64px; }
+  .kh { display: none; }
+  body { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  button, .btn { touch-action: manipulation; }
+  .prompt { bottom: 96px; }
+}
+@media (max-width: 760px) {
+  .mission { max-width: 200px; padding: 6px 8px; } .mission p { font-size: 11px; } .mission h2 { font-size: 11px; }
+  .prompt { font-size: 12px; } .toast { font-size: 12px; }
+  .debrief-top { grid-template-columns: 1fr 1fr; } .stats { grid-column: 1 / -1; }
+  .seq-cols { grid-template-columns: 1fr; }
+  .card { padding: 12px; } .card h2 { font-size: 18px; }
+}
+@keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+@media (max-width: 1500px) { .brand small { display: none; } }
+
+/* short landscape screens (phones): compact one-line HUD, stage sized to fit the viewport height */
+@media (max-height: 540px) {
+  header { padding: 4px 8px; flex-wrap: nowrap; overflow-x: auto; }
+  .brand { display: none; }
+  .hud { flex-wrap: nowrap; gap: 4px; }
+  .stat { padding: 3px 6px; font-size: 10px; white-space: nowrap; }
+  .stat b { font-size: 12px; }
+  .ppe-slot { width: 18px; height: 18px; }
+  main { padding: 4px; }
+  .stage { max-width: calc((100vh - 44px) * 16 / 7); margin: 0 auto; border-radius: 10px; }
+  .mission { display: none; }
+  .toast { font-size: 11px; padding: 5px 8px; }
+  .touch button { width: 54px; height: 54px; font-size: 18px; }
+  .touch .jump { width: 62px; height: 62px; }
+  .touch .pause-btn { width: 38px; height: 38px; font-size: 12px; }
+}
+
+/* rotate-your-phone screen (shown only while a phone is held upright) */
+.rotate { display: none; }
+body.portrait-block .rotate { display: flex; position: fixed; inset: 0; z-index: 100; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; background: var(--navy); }
+body.portrait-block { overflow: hidden; }
+.rotate h2 { margin: 8px 0 0; color: var(--yellow); font-size: 24px; }
+.rotate p { margin: 0; max-width: 300px; line-height: 1.5; color: #d6e2ea; }
+.phone-ico { width: 56px; height: 96px; border: 5px solid #fff; border-radius: 12px; position: relative; animation: turn 2s ease-in-out infinite; }
+.phone-ico::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 12px; height: 4px; margin-left: -6px; background: #fff; border-radius: 2px; }
+@keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .phone-ico { animation: none; transform: rotate(-90deg); } }
+
+/* phones in landscape: game fills the screen, dialogs use the whole screen */
+@media (pointer: coarse) and (max-height: 540px) {
+  html, body { overflow: hidden; height: 100%; overscroll-behavior: none; }
+  header { padding: 3px 6px; gap: 4px; }
+  .stat { padding: 2px 6px; font-size: 9px; }
+  .stat b { font-size: 11px; }
+  .ppe-slots { display: none; }
+  .stat:has(#xp), .stat:has(#time), .stat:has(#level) { display: none; }
+  main { padding: 3px; }
+  .stage { max-width: calc((100vh - 34px) * 16 / 7); max-width: calc((100dvh - 34px) * 16 / 7); border-width: 1px; }
+  .footer { display: none; }
+  .overlay { position: fixed; inset: 0; z-index: 50; padding: 6px; align-items: center; }
+  .overlay.scroll { align-items: flex-start; }
+  .card { padding: 10px 14px; border-width: 2px; max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
+  .card h2 { font-size: 17px; margin: 0 0 4px; }
+  .card p, .objs { font-size: 12.5px; margin: 3px 0; line-height: 1.35; }
+  .q { font-size: 13.5px !important; }
+  .dstage .opt { padding: 7px 10px; margin: 4px 0; font-size: 13px; min-height: 40px; }
+  .dstage .opt .num { width: 20px; height: 20px; font-size: 11px; }
+  .order li { padding: 4px 6px; margin: 4px 0; font-size: 12.5px; }
+  .feedback { margin-top: 6px; padding: 6px 10px; font-size: 12.5px; }
+  .btns { margin-top: 6px; gap: 6px; }
+  .btn { padding: 9px 14px; font-size: 13px; min-height: 40px; }
+  .legend { margin: 4px 0; } .tip { padding: 4px 8px; }
+  .banner { padding: 8px 14px; } .banner .b-title { font-size: 15px; } .banner .b-sub { font-size: 12px; }
+  .debrief-top { grid-template-columns: 90px 120px 1fr; gap: 8px; }
+  .medal-disc { width: 64px; height: 64px; font-size: 30px; }
+  .rating .big { font-size: 30px; }
+  .stats { font-size: 12px; }
+}
+
+/* shown only when scripts can't run (file previews); the game hides it on start */
+.nojs { background: #ffd43b; color: #16304a; padding: 14px 18px; border-bottom: 3px solid #16304a; }
+.nojs h2 { margin: 0 0 6px; font-size: 20px; }
+.nojs p, .nojs li { font-size: 15px; line-height: 1.45; margin: 4px 0; }
+.nojs ul { margin: 6px 0 0; padding-left: 20px; }
+.js-on .nojs { display: none; }
+html:not(.js-on) header, html:not(.js-on) main { display: none; }
+
+</style>
+</head>
+<body>
+<div class="nojs" id="nojs"><h2>This preview can't run the game</h2><p>You're seeing a file preview (for example the iPhone Files or WhatsApp viewer). Previews show the page but don't run games.</p><ul><li><b>Best on iPhone:</b> open the game's web link in Safari.</li><li><b>Android:</b> tap ⋮ → <b>Open with Chrome</b>.</li><li><b>Computer:</b> double-click the file to open it in your browser.</li></ul></div>
+<div class="rotate" id="rotate"><div class="phone-ico"></div><h2>Turn your phone sideways</h2><p>HSE Quest plays in landscape. Rotate your phone to start or continue — the game is paused.</p></div>
+<header>
+  <div class="brand">HSE <span>QUEST</span> <small>— 2D SAFETY PLATFORMER</small></div>
+  <div class="hud">
+    <div class="stat">SCORE <b id="score">0</b></div>
+    <div class="stat ppe-stat">PPE <b id="ppe">0/5</b><span id="ppeSlots" class="ppe-slots"></span></div>
+    <div class="stat">HAZARDS <b id="hazards">0/0</b></div>
+    <div class="stat">TASKS <b id="tasks">0/0</b></div>
+    <div class="stat">SAFETY <b id="safety" class="good">100%</b></div>
+    <div class="stat">XP <b id="xp">0</b></div>
+    <div class="stat">LIVES <b id="lives" class="lives">♥♥♥</b></div>
+    <div class="stat">TIME <b id="time">0:00</b></div>
+    <div class="stat">LEVEL <b id="level">1</b></div>
+  </div>
+</header>
+<main>
+  <section class="stage" id="stage">
+    <canvas id="game" width="1280" height="560" aria-label="HSE Quest platform game area"></canvas>
+    <div class="mission"><h2 id="missionTitle">MISSION 01 — SITE ENTRY</h2><p id="missionText">Collect your PPE and complete the PPE station.</p></div>
+    <div class="timer hidden" id="timer"></div>
+    <div class="toasts" id="toasts"></div>
+    <div class="prompt hidden" id="prompt"></div>
+    <div class="banner hidden" id="banner"></div>
+    <div class="touch" id="touch" aria-hidden="true">
+      <div class="pad-l"><button data-act="left">◀</button><button data-act="right">▶</button></div>
+      <div class="pad-r"><button data-act="sprint" class="small">RUN</button><button data-act="interact" class="e">E</button><button data-act="jump" class="jump">▲</button></div>
+      <button data-act="pause" class="pause-btn">II</button>
+    </div>
+    <div class="overlay hidden" id="overlay"></div>
+  </section>
+  <section class="footer">
+    <div class="panel"><h3>Mission objectives</h3><div class="muted" id="objectives"></div></div>
+    <div class="panel"><h3>Controls</h3>
+      <div class="keys">
+        <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> move</span>
+        <span><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> jump</span>
+        <span><kbd>Shift</kbd> sprint</span>
+        <span><kbd>E</kbd> interact / report</span>
+        <span><kbd>P</kbd> / <kbd>Esc</kbd> pause</span>
+        <span><kbd>M</kbd> sound</span>
+        <span>In dialogs: <kbd>1</kbd>–<kbd>6</kbd> choose · <kbd>Enter</kbd> confirm</span>
+      </div>
+    </div>
+    <div class="panel"><h3>Legend</h3>
+      <div class="muted"><span class="chip amber">AMBER ⚠ HAZARD</span> report it and choose a control. Hazards in your path must be controlled before you pass.<br>
+      <span class="chip green">GREEN ✚ TASK</span> complete the station.<br>
+      <b>Art:</b> all visuals are code-drawn placeholders (no original assets were supplied) and can be replaced per asset in <code>js/art/</code>.</div>
+    </div>
+  </section>
+</main>
+<script>
+// HSE Quest — shared helpers and tuning constants.
+window.HSE = window.HSE || {};
+document.documentElement.classList.add('js-on'); // hides the 'preview can't run the game' notice
+(function (H) {
+  'use strict';
+
+  H.CFG = {
+    VIEW_W: 1280,
+    VIEW_H: 560,
+    GROUND: 470,          // y of the walkway surface in world units
+    GRAVITY: 2300,
+    JUMP_V: 840,          // apex ~153px, so 170px+ walls cannot be jumped
+    MOVE: 270,
+    SPRINT: 390,          // max horizontal jump ~285px, so 300px+ gaps cannot be jumped
+    ACCEL_GROUND: 2600,
+    ACCEL_AIR: 1600,
+    COYOTE: 0.1,
+    JUMP_BUFFER: 0.12,
+    LIVES: 3,
+    PLAYER_W: 34,
+    PLAYER_H: 70,
+    FALL_LIMIT: 720
+  };
+
+  const mq = (q) => window.matchMedia && window.matchMedia(q).matches;
+  H.isTouch = mq('(pointer: coarse)') || 'ontouchstart' in window;
+  // Phone held upright: the game asks the player to rotate and pauses meanwhile.
+  H.isPortraitPhone = () => H.isTouch && mq('(orientation: portrait)') && Math.min(screen.width, screen.height) < 820;
+  const U = H.util = {};
+  U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  U.lerp = (a, b, t) => a + (b - a) * t;
+  U.overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+  // Deterministic PRNG so the procedural scenery is identical on every load.
+  U.rng = function (seed) {
+    let s = (seed >>> 0) || 1;
+    return function () {
+      s ^= s << 13; s >>>= 0;
+      s ^= s >>> 17;
+      s ^= s << 5; s >>>= 0;
+      return (s % 1000003) / 1000003;
+    };
+  };
+  U.hash = function (n) {
+    let x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  U.shuffle = function (arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  U.fmtTime = function (sec) {
+    sec = Math.max(0, Math.floor(sec));
+    return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  };
+  U.roundRect = function (ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — keyboard + touch input. Actions, not keys, are queried by the game.
+(function (H) {
+  'use strict';
+  const KEYMAP = {
+    ArrowLeft: 'left', KeyA: 'left',
+    ArrowRight: 'right', KeyD: 'right',
+    Space: 'jump', KeyW: 'jump', ArrowUp: 'jump',
+    ShiftLeft: 'sprint', ShiftRight: 'sprint',
+    KeyE: 'interact',
+    KeyP: 'pause', Escape: 'pause',
+    KeyM: 'mute',
+    Enter: 'confirm', NumpadEnter: 'confirm'
+  };
+  const down = {}, pressed = {};
+  const touchDown = {};
+
+  const I = H.input = {
+    enabled: true,
+    isDown(a) { return !!down[a] || !!touchDown[a]; },
+    wasPressed(a) { return !!pressed[a]; },
+    endFrame() { for (const k in pressed) delete pressed[k]; },
+    clear() {
+      for (const k in down) delete down[k];
+      for (const k in touchDown) delete touchDown[k];
+      I.endFrame();
+    },
+    press(a) { pressed[a] = true; },
+    init() {
+      window.addEventListener('keydown', (e) => {
+        const a = KEYMAP[e.code];
+        if (!a) return;
+        // Keep arrows/space from scrolling the page while playing.
+        if (['jump', 'left', 'right'].includes(a) || e.code === 'Space') e.preventDefault();
+        if (!e.repeat) pressed[a] = true;
+        down[a] = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        const a = KEYMAP[e.code];
+        if (a) down[a] = false;
+      });
+      window.addEventListener('blur', () => I.clear());
+
+      // On-screen touch buttons: <button data-act="left"> etc.
+      document.querySelectorAll('[data-act]').forEach((btn) => {
+        const a = btn.dataset.act;
+        const on = (e) => { e.preventDefault(); if (!touchDown[a]) pressed[a] = true; touchDown[a] = true; btn.classList.add('on'); };
+        const off = (e) => { e.preventDefault(); touchDown[a] = false; btn.classList.remove('on'); };
+        btn.addEventListener('pointerdown', on);
+        btn.addEventListener('pointerup', off);
+        btn.addEventListener('pointercancel', off);
+        btn.addEventListener('pointerleave', off);
+      });
+    }
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — tiny synthesized sound effects (no audio files needed). M toggles mute.
+(function (H) {
+  'use strict';
+  let ac = null;
+  const A = H.audio = {
+    muted: false,
+    ensure() {
+      if (!ac) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (C) ac = new C();
+      }
+      if (ac && ac.state === 'suspended') ac.resume();
+    },
+    tone(freq, dur, type = 'square', vol = 0.06, slide = 0, delay = 0) {
+      if (A.muted || !ac) return;
+      const t0 = ac.currentTime + delay;
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t0);
+      if (slide) o.frequency.linearRampToValueAtTime(freq + slide, t0 + dur);
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(ac.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    },
+    play(name) {
+      switch (name) {
+        case 'jump': A.tone(380, 0.12, 'square', 0.04, 260); break;
+        case 'pickup': A.tone(880, 0.08, 'square', 0.05); A.tone(1320, 0.12, 'square', 0.05, 0, 0.07); break;
+        case 'correct': A.tone(660, 0.1, 'triangle', 0.08); A.tone(990, 0.18, 'triangle', 0.08, 0, 0.09); break;
+        case 'wrong': A.tone(220, 0.25, 'sawtooth', 0.05, -80); break;
+        case 'checkpoint': [523, 659, 784].forEach((f, i) => A.tone(f, 0.12, 'triangle', 0.07, 0, i * 0.09)); break;
+        case 'incident': A.tone(300, 0.45, 'sawtooth', 0.07, -220); break;
+        case 'alarm': for (let i = 0; i < 4; i++) A.tone(i % 2 ? 620 : 880, 0.22, 'square', 0.04, 0, i * 0.24); break;
+        case 'complete': [523, 659, 784, 1046].forEach((f, i) => A.tone(f, 0.2, 'triangle', 0.08, 0, i * 0.13)); break;
+        case 'click': A.tone(520, 0.04, 'square', 0.03); break;
+        case 'gate': A.tone(160, 0.4, 'triangle', 0.07, 120); break;
+      }
+    },
+    toggle() { A.muted = !A.muted; return A.muted; }
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — training content (PPE, hazards, task stations). Pure data: edit freely.
+(function (H) {
+  'use strict';
+
+  H.PPE = {
+    hardhat: { name: 'Hard hat', desc: 'Protects against falling objects and head strikes.' },
+    goggles: { name: 'Safety goggles', desc: 'Protect eyes from splashes, dust and flying particles.' },
+    vest:    { name: 'High-visibility vest', desc: 'Makes you visible to drivers and crane operators.' },
+    gloves:  { name: 'Gloves', desc: 'Protect hands from cuts, abrasion and chemicals.' },
+    boots:   { name: 'Safety boots', desc: 'Steel toe caps and slip-resistant soles.' },
+    hearing: { name: 'Hearing protection', desc: 'Required where noise exceeds 85 dB(A).' }
+  };
+  H.PPE_ORDER = ['hardhat', 'goggles', 'vest', 'gloves', 'boots', 'hearing'];
+
+  // Every hazard: identify step (choose the hazard) + control step (choose the control).
+  H.HAZARDS = {
+    spill: {
+      name: 'Oil / chemical spill', label: 'OIL SPILL',
+      control: {
+        q: 'Oil is spreading across the walkway. What is the correct control?',
+        options: [
+          { t: 'Stop, warn others, barricade the area and use the spill kit absorbent; keep it out of drains.', ok: true, why: 'Isolate the area first, then contain and absorb. Drains carry oil to the environment.' },
+          { t: 'Walk carefully across — it is only a small spill.', ok: false, why: 'Slips are one of the most common causes of injury. Never cross an uncontrolled spill.' },
+          { t: 'Hose it down into the nearest drain.', ok: false, why: 'Washing hydrocarbons into drains spreads the hazard and causes pollution.' }
+        ]
+      },
+      incident: 'You slipped on the uncontrolled oil spill.',
+      lesson: 'Uncontrolled spills cause slips and pollution. Barricade, contain and absorb before anyone crosses.'
+    },
+    excavation: {
+      name: 'Open excavation', label: 'OPEN EXCAVATION',
+      control: {
+        q: 'The trench edge has no protection and no crossing. What is the correct control?',
+        options: [
+          { t: 'Stop and report: install hard barricades / edge protection and an engineered crossing with handrails.', ok: true, why: 'Edge protection prevents falls; a proper crossing removes the need to jump.' },
+          { t: 'Take a run-up and jump across — it saves time.', ok: false, why: 'Jumping an excavation risks a fall and edge collapse. Shortcuts are never rewarded.' },
+          { t: 'Put a single traffic cone near the edge.', ok: false, why: 'A cone is a warning, not a physical barrier. It will not stop a fall.' }
+        ]
+      },
+      incident: 'You fell into the unprotected excavation.',
+      lesson: 'Unprotected excavation edges cause falls and collapses. Barricade and use engineered crossings.'
+    },
+    electrical: {
+      name: 'Exposed electrical hazard', label: 'EXPOSED LIVE CABLE',
+      control: {
+        q: 'A damaged cable is arcing across the walkway. What is the correct control?',
+        options: [
+          { t: 'Keep clear, barricade it and report it so an authorised electrician isolates and locks it out.', ok: true, why: 'Only authorised people isolate electrical systems. Keep everyone out of the arc zone.' },
+          { t: 'Wrap it with insulating tape yourself.', ok: false, why: 'Working on live conductors without authorisation and isolation can be fatal.' },
+          { t: 'Step over it quickly in rubber boots.', ok: false, why: 'Boots are not rated arc/shock protection. Never pass an exposed live conductor.' }
+        ]
+      },
+      incident: 'You received an electric shock from the exposed cable.',
+      lesson: 'Exposed live conductors can kill. Keep clear, barricade and have it isolated by an authorised person.'
+    },
+    suspended_load: {
+      name: 'Suspended load', label: 'SUSPENDED LOAD',
+      control: {
+        q: 'A crane is holding a load over the walkway with no exclusion zone. What is the correct control?',
+        options: [
+          { t: 'Stay out, ask the lift supervisor to land the load and set up a barricaded exclusion zone.', ok: true, why: 'Nobody goes under a suspended load. An exclusion zone keeps people out of the drop zone.' },
+          { t: 'Walk quickly underneath while it is still.', ok: false, why: 'Loads can drop or swing without warning. Never walk under a suspended load.' },
+          { t: 'Steady the load by hand from underneath.', ok: false, why: 'Use tag lines from outside the drop zone, never hands under the load.' }
+        ]
+      },
+      incident: 'You walked under the suspended load and were struck.',
+      lesson: 'Never walk under a suspended load. Lifts need a plan, a signaller and a barricaded exclusion zone.'
+    },
+    rotating: {
+      name: 'Unguarded rotating equipment', label: 'UNGUARDED COUPLING',
+      control: {
+        q: 'A pump coupling is spinning with its guard removed. What is the correct control?',
+        options: [
+          { t: 'Keep clear and report it: the equipment is stopped, isolated and the guard refitted before use.', ok: true, why: 'Guards stop entanglement. Equipment must not run without them.' },
+          { t: 'Wear gloves and keep working near it.', ok: false, why: 'Gloves can be caught and pull your hand in. Gloves are not a guard.' },
+          { t: 'Hang a sign and leave it running.', ok: false, why: 'A sign does not prevent entanglement. The guard must be fitted.' }
+        ]
+      },
+      incident: 'Your sleeve was caught by the unguarded coupling.',
+      lesson: 'Rotating equipment must be guarded. PPE such as gloves increases entanglement risk.'
+    },
+    scaffold: {
+      name: 'Damaged scaffold', label: 'DAMAGED SCAFFOLD',
+      control: {
+        q: 'The scaffold has missing boards and a bent standard. What is the correct control?',
+        options: [
+          { t: 'Do not use it: tag it UNSAFE (red tag), barricade the access and report it to the scaffold inspector.', ok: true, why: 'Only a competent scaffolder may repair it; the tag system tells everyone it is out of use.' },
+          { t: 'Climb carefully and avoid the missing boards.', ok: false, why: 'Damaged scaffolds can collapse. Never use a scaffold without a valid green tag.' },
+          { t: 'Fix the boards yourself with wire.', ok: false, why: 'Untrained modifications make scaffolds more dangerous.' }
+        ]
+      },
+      incident: 'You climbed the damaged scaffold and fell.',
+      lesson: 'Use only inspected, green-tagged scaffolds. Report damage and keep others off.'
+    },
+    housekeeping: {
+      name: 'Poor housekeeping', label: 'POOR HOUSEKEEPING',
+      control: {
+        q: 'Hoses, planks and cables are scattered beside the walkway. What is the correct control?',
+        options: [
+          { t: 'Clear or secure the trip hazards (coil hoses, stack planks) and report the housekeeping issue.', ok: true, why: 'Good housekeeping prevents slips, trips and fire load build-up.' },
+          { t: 'Step over it — it is not your mess.', ok: false, why: 'Everyone owns site safety. Others may not see the trip hazard.' },
+          { t: 'Cover it with a tarp so it looks tidy.', ok: false, why: 'Covering a trip hazard hides it and makes it worse.' }
+        ]
+      },
+      incident: 'You tripped over loose hoses.',
+      lesson: 'Trip hazards are easy to fix. Keep walkways clear and report poor housekeeping.'
+    }
+  };
+  H.HAZARD_ORDER = ['spill', 'excavation', 'electrical', 'suspended_load', 'rotating', 'scaffold', 'housekeeping'];
+
+  // Stage kinds: 'choice' (one correct), 'sequence' (click in order), 'checklist' (select all that apply).
+  H.TASKS = {
+    ppe_station: {
+      name: 'PPE STATION', title: 'PPE Station — Pre-use Check',
+      needsPPE: ['hardhat', 'vest', 'boots'],
+      stages: [{
+        kind: 'choice',
+        q: 'You have collected your PPE. Before entering the site, what must you do?',
+        options: [
+          { t: 'Inspect each item for damage, check it fits and is in date, then wear it correctly.', ok: true, why: 'Damaged or ill-fitting PPE may fail when you need it.' },
+          { t: 'Nothing — new PPE never needs checking.', ok: false, why: 'Even new PPE can be the wrong size or damaged in transit.' },
+          { t: 'Carry it and put it on only if a supervisor is nearby.', ok: false, why: 'PPE only works when it is worn at all times in the required area.' }
+        ]
+      }]
+    },
+    excavation_inspection: {
+      name: 'EXCAVATION INSPECTION', title: 'Excavation Inspection Checklist',
+      stages: [{
+        kind: 'checklist',
+        q: 'Select ALL items that must be confirmed before work near this excavation.',
+        options: [
+          { t: 'Excavation permit is valid and signed', ok: true },
+          { t: 'Competent person has inspected it this shift', ok: true },
+          { t: 'Edge protection / barricades are in place', ok: true },
+          { t: 'Safe access and egress (ladder) is provided', ok: true },
+          { t: 'Spoil is heaped right at the trench edge', ok: false },
+          { t: 'Vehicles may park at the edge to save time', ok: false }
+        ],
+        why: 'Permits, inspection, edge protection and safe access are mandatory. Spoil and vehicles must stay back from the edge to prevent collapse.'
+      }]
+    },
+    loto: {
+      name: 'LOTO STATION', title: 'Lockout / Tagout — Pump P-204 Motor',
+      needsPPE: ['gloves', 'goggles'],
+      stages: [{
+        kind: 'sequence',
+        q: 'Put the isolation steps in the correct order to make the pump motor safe for maintenance.',
+        steps: [
+          'Notify affected personnel',
+          'Shut down the equipment normally',
+          'Isolate the energy source (open breaker)',
+          'Apply your personal lock and tag',
+          'Release / dissipate stored energy',
+          'Verify zero energy (test and try-start)'
+        ],
+        why: 'Notify → shut down → isolate → lock & tag → release stored energy → verify. Never work before verifying zero energy.'
+      }]
+    },
+    lifting_plan: {
+      name: 'LIFT PLAN CHECK', title: 'Lifting Plan Check — 8 t Heat Exchanger Bundle',
+      stages: [{
+        kind: 'checklist',
+        q: 'Select ALL conditions that must be confirmed before this lift may continue.',
+        options: [
+          { t: 'Lift plan approved and load weight known', ok: true },
+          { t: 'Crane and rigging inspected and certified', ok: true },
+          { t: 'Exclusion zone barricaded under the load path', ok: true },
+          { t: 'Competent signaller / banksman appointed', ok: true },
+          { t: 'Wind speed not checked — it looks calm', ok: false },
+          { t: 'People may pass under the load if they are quick', ok: false }
+        ],
+        why: 'A lift needs an approved plan, certified equipment, a signaller and an exclusion zone. Wind must be measured, and nobody goes under the load.'
+      }]
+    },
+    spill_response: {
+      name: 'SPILL RESPONSE', title: 'Spill Response — Leaking Solvent Drum',
+      stages: [{
+        kind: 'sequence',
+        q: 'Put the spill response steps in the correct order.',
+        steps: [
+          'Stop, warn others and raise the alarm',
+          'Identify the substance (SDS) and wear the right PPE',
+          'Stop the source if it is safe to do so',
+          'Contain it: protect drains, use booms and absorbents',
+          'Clean up and dispose of it as hazardous waste',
+          'Report and record the spill'
+        ],
+        why: 'Warn → identify → stop source → contain → clean up → report.'
+      }]
+    },
+    fire_response: {
+      name: 'FIRE RESPONSE', title: 'Fire Response — Pump Seal Fire',
+      stages: [
+        {
+          kind: 'choice',
+          q: 'A small fire has started at the pump seal. What is your FIRST action?',
+          options: [
+            { t: 'Raise the alarm at the call point and alert the control room.', ok: true, why: 'Raising the alarm gets the emergency response started and warns everyone.' },
+            { t: 'Film it on your phone for the incident report.', ok: false, why: 'Every second counts. Raise the alarm first.' },
+            { t: 'Throw water on the burning oil.', ok: false, why: 'Water on burning hydrocarbons can spread the fire violently.' }
+          ]
+        },
+        {
+          kind: 'choice',
+          q: 'The fire grows. The control room orders a site evacuation. What do you do?',
+          options: [
+            { t: 'Evacuate by the designated route to the muster point and report in.', ok: true, why: 'Muster checks prove everyone is accounted for. Use the safe escape route.' },
+            { t: 'Stay and fight the fire alone.', ok: false, why: 'Once it is beyond a small, first-aid fire, leave it to the trained emergency team.' },
+            { t: 'Go back to the cabin to collect your belongings.', ok: false, why: 'Never delay evacuation for belongings.' }
+          ]
+        }
+      ]
+    },
+    hearing_station: {
+      name: 'NOISE AREA ENTRY', title: 'High-Noise Area Entry Check',
+      needsPPE: ['hearing'],
+      stages: [{
+        kind: 'choice',
+        q: 'The compressor house is above 85 dB(A). How do you enter?',
+        options: [
+          { t: 'Fit hearing protection correctly before entering and keep it on inside.', ok: true, why: 'Noise damage is permanent. Fit protection before exposure, not after.' },
+          { t: 'Go in quickly — a short visit does no harm.', ok: false, why: 'Even short exposure to very high noise damages hearing.' },
+          { t: 'Put cotton wool in your ears.', ok: false, why: 'Cotton wool gives almost no protection. Use rated hearing protection.' }
+        ]
+      }]
+    },
+    handback: {
+      name: 'PERMIT HANDBACK', title: 'Work Permit Handback',
+      stages: [{
+        kind: 'choice',
+        q: 'Maintenance is finished. Before the equipment is handed back to operations:',
+        options: [
+          { t: 'Confirm everyone is clear, tools are removed and guards refitted; then remove locks and sign off the permit.', ok: true, why: 'A controlled handback prevents equipment restarting on people or with guards missing.' },
+          { t: 'Remove everyone’s locks to save time.', ok: false, why: 'Only the person who applied a lock may remove it.' },
+          { t: 'Leave the permit open in case more work is needed.', ok: false, why: 'Open permits cause confusion about equipment status. Close them properly.' }
+        ]
+      }]
+    }
+  };
+
+  H.FACTS = {
+    pipes: 'Safety fact: pipes are colour-coded. Yellow = gas, green = water, red = fire water. Know what is inside before you work on it.',
+    ladder: 'Inspection note: on ladders and stairs keep three points of contact and never carry loads in your hands.',
+    wind: 'Inspection note: crane lifts usually stop above set wind limits. The lift plan states the limit.',
+    stopwork: 'Safety fact: anyone on site can call STOP WORK when something looks unsafe — without blame.',
+    muster: 'Inspection note: know your nearest muster point and escape route before you start work.'
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — level definitions. Pure data, no rendering.
+// Coordinates are world pixels; GROUND (y=470) is the walkway surface. Solids are top-left rects.
+(function (H) {
+  'use strict';
+  const G = H.CFG.GROUND;
+
+  H.LEVELS = [null, {
+    id: 1, code: 'MISSION 01', name: 'Site Safety Walk', width: 7000, seed: 11,
+    briefing: {
+      text: 'You are the HSE engineer on today’s site safety walk at the refinery. Collect and check your PPE, report every hazard you find, complete the safety task stations and reach the muster point.',
+      objectives: [
+        'Collect the required PPE (hard hat, goggles, vest, gloves, boots)',
+        'Report AMBER hazards — press E, identify them and choose the correct control',
+        'Complete GREEN task stations — press E',
+        'Touch the flags to save checkpoints',
+        'Respond to the emergency and evacuate to the muster point'
+      ],
+      tip: 'Hazards in your path must be controlled before you pass. Walking into one is an incident.'
+    },
+    requiredPPE: ['hardhat', 'goggles', 'vest', 'gloves', 'boots'],
+    carryPPE: false,
+    zones: [
+      { name: 'Site Entry', x0: 0, x1: 1500, hint: 'Collect your PPE, then complete the green PPE STATION to open the site gate.' },
+      { name: 'Pipe Rack', x0: 1500, x1: 3000, hint: 'Pick up goggles and gloves. The upper catwalk (take the lift) is an optional bonus route.' },
+      { name: 'Excavation Area', x0: 3000, x1: 4300, hint: 'Complete the excavation inspection and report the open trench before you cross.' },
+      { name: 'Electrical Area', x0: 4300, x1: 5500, hint: 'Report the live cable, then complete LOTO to open the permit gate.' },
+      { name: 'Emergency Zone', x0: 5500, x1: 7000, hint: 'Control the spill, respond to the fire and evacuate to the MUSTER POINT.' }
+    ],
+    groundGaps: [{ x0: 3440, x1: 3760, kind: 'trench' }],
+    solids: [
+      { x: 560, y: G - 60, w: 70, h: 60, kind: 'crate' },
+      { x: 740, y: G - 70, w: 100, h: 70, kind: 'crate' },
+      { x: 840, y: G - 130, w: 70, h: 130, kind: 'crate' },
+      { x: 1560, y: G - 60, w: 80, h: 60, kind: 'block' },
+      { x: 2280, y: G - 70, w: 100, h: 70, kind: 'block' },
+      { x: 4980, y: G - 60, w: 90, h: 60, kind: 'cabletray' },
+      { x: 6560, y: G - 50, w: 90, h: 50, kind: 'pipes' }
+    ],
+    catwalks: [
+      { x: 1660, y: G - 130, w: 400 },
+      { x: 2190, y: G - 260, w: 530 }
+    ],
+    movers: [
+      { id: 'lift1', kind: 'lift', x: 2080, y: G - 130, w: 90, axis: 'y', dist: -130, move: 1.6, wait: 1.2 }
+    ],
+    ppe: [
+      { id: 'hardhat', x: 390, y: G - 42 },
+      { id: 'vest', x: 875, y: G - 172 },
+      { id: 'boots', x: 1010, y: G - 42 },
+      { id: 'goggles', x: 1860, y: G - 42 },
+      { id: 'gloves', x: 2330, y: G - 112 },
+      { id: 'hearing', x: 2430, y: G - 302, bonus: true }
+    ],
+    hazards: [
+      { id: 'h_house', type: 'housekeeping', x: 1070, w: 130, blocking: false },
+      { id: 'h_scaf', type: 'scaffold', x: 2760, w: 130, blocking: false },
+      { id: 'h_exc', type: 'excavation', x: 3440, w: 320, blocking: true, requiresTask: 't_exc' },
+      { id: 'h_elec', type: 'electrical', x: 4560, w: 110, blocking: true },
+      { id: 'h_spill', type: 'spill', x: 5620, w: 320, blocking: true }
+    ],
+    tasks: [
+      { id: 't_ppe', type: 'ppe_station', x: 1300, mandatory: true },
+      { id: 't_exc', type: 'excavation_inspection', x: 3200, mandatory: true },
+      { id: 't_loto', type: 'loto', x: 4870, mandatory: true },
+      { id: 't_fire', type: 'fire_response', x: 6160, mandatory: true }
+    ],
+    checkpoints: [{ x: 120 }, { x: 1470 }, { x: 2960 }, { x: 4180 }, { x: 5370 }],
+    gates: [
+      { id: 'g_site', x: 1410, requires: 't_ppe', label: 'SITE ACCESS — PPE CHECK REQUIRED' },
+      { id: 'g_permit', x: 5150, requires: 't_loto', label: 'PERMIT GATE — LOTO REQUIRED' }
+    ],
+    bonuses: [
+      { id: 'b_pipes', x: 2640, y: G - 305, fact: 'pipes', xp: 40 },
+      { id: 'b_ladder', x: 1720, y: G - 175, fact: 'ladder', xp: 30 },
+      { id: 'b_muster', x: 4070, y: G - 42, fact: 'muster', xp: 30 }
+    ],
+    signs: [
+      { x: 240, kind: 'tutorial', text: 'A / D  or  ← →  to move', touchText: '◀ ▶ buttons to move' },
+      { x: 480, kind: 'tutorial', text: 'SPACE / W / ↑  to jump', touchText: '▲ button to jump' },
+      { x: 1003, kind: 'tutorial', text: 'AMBER ⚠ = HAZARD · E' },
+      { x: 1980, kind: 'tutorial', text: 'Lift ↑ bonus route · SHIFT to sprint', touchText: 'Lift ↑ bonus route · RUN to sprint' },
+      { x: 3330, kind: 'warn', text: 'DANGER · EXCAVATION' },
+      { x: 4440, kind: 'warn', text: 'DANGER · HIGH VOLTAGE' },
+      { x: 6380, kind: 'info', text: 'ESCAPE ROUTE →' }
+    ],
+    vents: [
+      { id: 'v1', x: 6420, w: 70, on: 1.1, off: 1.9, warn: 0.8, offset: 0 }
+    ],
+    decor: [
+      { type: 'cabin', x: 10 }, { type: 'windsock', x: 640 },
+      { type: 'pipeSupport', x: 1700 }, { type: 'pipeSupport', x: 2000 },
+      { type: 'excavator', x: 3900 }, { type: 'spoil', x: 3800 },
+      { type: 'substation', x: 4250 }, { type: 'mcc', x: 4800 },
+      { type: 'pump', x: 5990, fire: true }, { type: 'fence', x: 5960, w: 120 },
+      { type: 'alarmPost', x: 6230 }
+    ],
+    fireTriggerX: 6060,
+    timed: { task: 't_fire', seconds: 40, label: 'EVACUATE TO THE MUSTER POINT' },
+    finish: { x: 6800, kind: 'muster', requires: ['t_ppe', 't_exc', 't_loto', 't_fire'] }
+  }, {
+    id: 2, code: 'MISSION 02', name: 'Turnaround Maintenance', width: 6300, seed: 29,
+    briefing: {
+      text: 'Level 2 unlocked. The unit is in turnaround: compressors running, heavy lifts and tank-farm work. Enter the noise area correctly, check the lift plan, respond to a leak and hand the permit back safely.',
+      objectives: [
+        'Wear all six PPE items, including hearing protection',
+        'Report AMBER hazards (rotating equipment, suspended load, housekeeping, scaffold)',
+        'Complete the NOISE, LIFT PLAN, SPILL RESPONSE and PERMIT HANDBACK stations',
+        'Cross the sump on the trolley bridge — or take the safe upper pipe bridge',
+        'Reach the CONTROL ROOM to finish'
+      ],
+      tip: 'Moving platforms flash amber before they change direction.'
+    },
+    requiredPPE: ['hardhat', 'goggles', 'vest', 'gloves', 'boots', 'hearing'],
+    carryPPE: true,
+    zones: [
+      { name: 'Compressor House', x0: 0, x1: 1600, hint: 'High-noise area: collect hearing protection and complete the NOISE AREA ENTRY check.' },
+      { name: 'Lifting Zone', x0: 1600, x1: 3200, hint: 'Check the lift plan, then report the suspended load. Cross the sump safely.' },
+      { name: 'Tank Farm', x0: 3200, x1: 4700, hint: 'Report hazards around the bund and complete the spill response.' },
+      { name: 'Control Room', x0: 4700, x1: 6300, hint: 'Hand back the permit, then reach the CONTROL ROOM.' }
+    ],
+    groundGaps: [{ x0: 2480, x1: 2800, kind: 'sump' }],
+    solids: [
+      { x: 760, y: G - 70, w: 90, h: 70, kind: 'crate' },
+      { x: 850, y: G - 130, w: 100, h: 130, kind: 'crate' },
+      { x: 2330, y: G - 70, w: 80, h: 70, kind: 'block' },
+      { x: 3560, y: G - 50, w: 80, h: 50, kind: 'steps' },
+      { x: 3640, y: G - 100, w: 160, h: 100, kind: 'bund' },
+      { x: 3800, y: G - 50, w: 80, h: 50, kind: 'steps' },
+      { x: 5450, y: G - 50, w: 80, h: 50, kind: 'pipes' }
+    ],
+    catwalks: [
+      { x: 2430, y: G - 150, w: 440 },
+      { x: 5720, y: G - 260, w: 300 }
+    ],
+    movers: [
+      { id: 'trolley', kind: 'trolley', x: 2488, y: G, w: 110, axis: 'x', dist: 204, move: 1.8, wait: 1.3 },
+      { id: 'lift2', kind: 'lift', x: 5610, y: G - 60, w: 90, axis: 'y', dist: -200, move: 1.8, wait: 1.2 }
+    ],
+    ppe: [
+      { id: 'hardhat', x: 280, y: G - 42 },
+      { id: 'vest', x: 360, y: G - 42 },
+      { id: 'boots', x: 440, y: G - 42 },
+      { id: 'gloves', x: 520, y: G - 42 },
+      { id: 'goggles', x: 600, y: G - 42 },
+      { id: 'hearing', x: 900, y: G - 172 }
+    ],
+    hazards: [
+      { id: 'h_rot', type: 'rotating', x: 1360, w: 140, blocking: false },
+      { id: 'h_load', type: 'suspended_load', x: 1990, w: 260, blocking: true, requiresTask: 't_lift' },
+      { id: 'h_house2', type: 'housekeeping', x: 3300, w: 140, blocking: false },
+      { id: 'h_scaf2', type: 'scaffold', x: 3960, w: 130, blocking: false }
+    ],
+    tasks: [
+      { id: 't_noise', type: 'hearing_station', x: 1080, mandatory: true },
+      { id: 't_lift', type: 'lifting_plan', x: 1760, mandatory: true },
+      { id: 't_spill', type: 'spill_response', x: 4300, mandatory: true },
+      { id: 't_hand', type: 'handback', x: 5020, mandatory: true }
+    ],
+    checkpoints: [{ x: 120 }, { x: 1580 }, { x: 3080 }, { x: 4600 }],
+    gates: [
+      { id: 'g_noise', x: 1230, requires: 't_noise', label: 'NOISE AREA — HEARING PROTECTION CHECK' }
+    ],
+    bonuses: [
+      { id: 'b_wind', x: 2660, y: G - 195, fact: 'wind', xp: 40 },
+      { id: 'b_stop', x: 5880, y: G - 305, fact: 'stopwork', xp: 40 }
+    ],
+    signs: [
+      { x: 690, kind: 'warn', text: 'NOISE > 85 dB(A) · EAR PROTECTION' },
+      { x: 1900, kind: 'warn', text: 'DANGER · LIFTING IN PROGRESS' },
+      { x: 2270, kind: 'info', text: 'TROLLEY: WAIT FOR GREEN' },
+      { x: 5250, kind: 'info', text: 'HOT STEAM VENT · WAIT FOR THE LIGHT' }
+    ],
+    vents: [
+      { id: 'v2', x: 5320, w: 70, on: 1.1, off: 2.0, warn: 0.8, offset: 0.4 }
+    ],
+    decor: [
+      { type: 'compressorHouse', x: 980 }, { type: 'crane', x: 2120 },
+      { type: 'tankBig', x: 3640 }, { type: 'drum', x: 4380 },
+      { type: 'pipeSupport', x: 2470 },
+      { type: 'controlRoom', x: 6020 }
+    ],
+    finish: { x: 6100, kind: 'control', requires: ['t_noise', 't_lift', 't_spill', 't_hand'] }
+  }];
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — progression + checkpoint saves in localStorage (no backend).
+(function (H) {
+  'use strict';
+  const KEY = 'hseQuest.profile.v1';
+  const DEFAULT = () => ({ unlocked: 1, medals: {}, best: {}, ppeOwned: [], checkpoint: null, muted: false });
+
+  const S = H.save = {
+    profile: DEFAULT(),
+    load() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) S.profile = Object.assign(DEFAULT(), JSON.parse(raw));
+      } catch (e) { S.profile = DEFAULT(); }
+      return S.profile;
+    },
+    store() {
+      try { localStorage.setItem(KEY, JSON.stringify(S.profile)); } catch (e) { /* storage blocked: play on without saving */ }
+    },
+    saveCheckpoint(level, cpIndex, snapshot) {
+      S.profile.checkpoint = { level, cp: cpIndex, snapshot, at: Date.now() };
+      S.store();
+    },
+    clearCheckpoint() { S.profile.checkpoint = null; S.store(); },
+    completeLevel(level, medal, score, ppeOwned) {
+      const p = S.profile;
+      const rank = { none: 0, bronze: 1, silver: 2, gold: 3 };
+      if (!p.medals[level] || rank[medal] > rank[p.medals[level]]) p.medals[level] = medal;
+      p.best[level] = Math.max(p.best[level] || 0, score);
+      p.unlocked = Math.max(p.unlocked, Math.min(level + 1, H.LEVELS.length - 1));
+      p.ppeOwned = Array.from(new Set([...(p.ppeOwned || []), ...ppeOwned]));
+      p.checkpoint = null;
+      S.store();
+    },
+    reset() { S.profile = DEFAULT(); S.store(); }
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — shared drawing helpers and palette.
+// PLACEHOLDER ART: every visual is code-drawn vector art. To swap in approved artwork,
+// replace the matching draw function (each one draws a single named asset).
+(function (H) {
+  'use strict';
+  const A = H.art = H.art || {};
+
+  A.C = {
+    ol: '#16304a',            // outline navy
+    navy: '#10283d', blue: '#2a64a8', blueDark: '#1d4c85',
+    yellow: '#ffd43b', yellowDeep: '#f2b705', orange: '#f28a1e',
+    red: '#e2412f', amber: '#ffb020', green: '#2fbf71', greenLight: '#6ee7a5',
+    steel: '#8aa0b0', steelDark: '#5f7889', steelLight: '#c3d1da',
+    white: '#f8fbfd', skin: '#f1c29b', skinShade: '#d99f78'
+  };
+
+  A.poly = function (ctx, pts) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+    ctx.closePath();
+  };
+  A.fillStroke = function (ctx, fill, stroke, lw) {
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
+  };
+  A.rect = function (ctx, x, y, w, h, fill, stroke, lw) {
+    ctx.beginPath(); ctx.rect(x, y, w, h); A.fillStroke(ctx, fill, stroke, lw);
+  };
+  A.rrect = function (ctx, x, y, w, h, r, fill, stroke, lw) {
+    H.util.roundRect(ctx, x, y, w, h, r); A.fillStroke(ctx, fill, stroke, lw);
+  };
+  A.circle = function (ctx, x, y, r, fill, stroke, lw) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); A.fillStroke(ctx, fill, stroke, lw);
+  };
+  A.ellipse = function (ctx, x, y, rx, ry, fill, stroke, lw) {
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); A.fillStroke(ctx, fill, stroke, lw);
+  };
+  A.line = function (ctx, x1, y1, x2, y2, color, lw) {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color; ctx.lineWidth = lw || 2; ctx.stroke();
+  };
+  A.shadow = function (ctx, x, y, rx, ry) {
+    A.ellipse(ctx, x, y, rx, ry || rx * 0.18, 'rgba(20,40,60,0.22)');
+  };
+  // Yellow/black (or red/white) diagonal stripes inside a rect.
+  A.stripes = function (ctx, x, y, w, h, c1, c2, step) {
+    step = step || 14;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.fillStyle = c1; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = c2;
+    for (let i = -h; i < w + h; i += step * 2) {
+      ctx.beginPath();
+      ctx.moveTo(x + i, y + h); ctx.lineTo(x + i + step, y + h);
+      ctx.lineTo(x + i + step + h, y); ctx.lineTo(x + i + h, y);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  };
+  A.text = function (ctx, str, x, y, opts) {
+    opts = opts || {};
+    ctx.font = (opts.weight || '800') + ' ' + (opts.size || 14) + 'px system-ui, "Segoe UI", sans-serif';
+    ctx.textAlign = opts.align || 'center';
+    ctx.textBaseline = opts.base || 'middle';
+    if (opts.stroke) { ctx.lineWidth = opts.strokeW || 4; ctx.strokeStyle = opts.stroke; ctx.lineJoin = 'round'; ctx.strokeText(str, x, y); }
+    ctx.fillStyle = opts.color || '#fff';
+    ctx.fillText(str, x, y);
+  };
+  // Label pill above objects (hazard = amber, task = green, done = green check).
+  A.pill = function (ctx, str, x, y, bg, fg, border) {
+    ctx.font = '800 13px system-ui, "Segoe UI", sans-serif';
+    const w = ctx.measureText(str).width + 20;
+    A.rrect(ctx, x - w / 2, y - 12, w, 24, 12, bg, border || A.C.ol, 2);
+    A.text(ctx, str, x, y + 1, { size: 13, color: fg });
+    return w;
+  };
+  A.warnTriangle = function (ctx, x, y, s, fill) {
+    A.poly(ctx, [x, y - s, x + s * 1.1, y + s * 0.85, x - s * 1.1, y + s * 0.85]);
+    A.fillStroke(ctx, fill || A.C.amber, A.C.ol, 2);
+    A.text(ctx, '!', x, y + s * 0.25, { size: s * 1.2, color: A.C.ol, weight: '900' });
+  };
+  A.check = function (ctx, x, y, r, t) {
+    const pulse = 1 + Math.sin((t || 0) * 5) * 0.06;
+    A.circle(ctx, x, y, r * pulse, A.C.green, '#fff', 3);
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.45, y); ctx.lineTo(x - r * 0.1, y + r * 0.38); ctx.lineTo(x + r * 0.5, y - r * 0.35);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = r * 0.28; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.lineCap = 'butt';
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — world art: sky, parallax refinery layers, ground, platforms, props.
+// Depth comes from parallax speed, scale, placement and occlusion. No blur, no darkening.
+(function (H) {
+  'use strict';
+  const A = H.art, C = A.C, U = H.util;
+  const G = H.CFG.GROUND, VW = H.CFG.VIEW_W, VH = H.CFG.VIEW_H;
+
+  const LAYERS = { hills: 0.1, far: 0.22, mid: 0.45, near: 0.72, fg: 1.25 };
+  A.LAYERS = LAYERS;
+
+  // ---------- scenery generation (seeded, per level) ----------
+  A.buildScenery = function (level) {
+    const r = U.rng(level.seed * 7919 + 13);
+    const sc = { far: [], mid: [], near: [], fg: [], clouds: [] };
+    const span = (p) => level.width * p + VW + 200;
+    let x = -40;
+    const farTypes = ['column', 'flare', 'sphere', 'chimney', 'column', 'tank', 'column'];
+    while (x < span(LAYERS.far)) {
+      const type = farTypes[Math.floor(r() * farTypes.length)];
+      sc.far.push({ type, x, s: 0.8 + r() * 0.5, v: r() });
+      x += 70 + r() * 110;
+    }
+    x = -60;
+    const midTypes = ['tankBig', 'rack', 'columns', 'tankBig', 'crane', 'sphere', 'rack'];
+    while (x < span(LAYERS.mid)) {
+      const type = midTypes[Math.floor(r() * midTypes.length)];
+      const w = { tankBig: 200 + r() * 70, rack: 280 + r() * 160, columns: 130 + r() * 50, crane: 300, sphere: 140 }[type];
+      sc.mid.push({ type, x, w, v: r(), h: r() });
+      x += w + 40 + r() * 140;
+    }
+    x = -80;
+    const nearTypes = ['structure', 'vessel', 'exchanger', 'aircooler', 'structure', 'building', 'vessel'];
+    while (x < span(LAYERS.near)) {
+      const type = nearTypes[Math.floor(r() * nearTypes.length)];
+      const w = { structure: 230 + r() * 90, vessel: 70 + r() * 20, exchanger: 180, aircooler: 260, building: 220 }[type];
+      sc.near.push({ type, x, w, v: r(), h: r() });
+      x += w + 90 + r() * 220;
+    }
+    x = 300;
+    while (x < span(LAYERS.fg)) {
+      const type = r() < 0.6 ? 'pipeRun' : 'bollards';
+      const w = type === 'pipeRun' ? 260 + r() * 260 : 120;
+      sc.fg.push({ type, x, w, v: r() });
+      x += w + 700 + r() * 700;
+    }
+    for (let i = 0; i < 14; i++) sc.clouds.push({ x: r() * 3000, y: 30 + r() * 120, s: 0.6 + r() * 0.8 });
+    return sc;
+  };
+
+  // ---------- sky ----------
+  A.drawSky = function (ctx, cam, t) {
+    const g = ctx.createLinearGradient(0, 0, 0, VH);
+    g.addColorStop(0, '#4fb6ec'); g.addColorStop(0.55, '#9fdaf7'); g.addColorStop(1, '#d8f1fc');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    // Sun with crisp rings (no blur filter).
+    const sx = 1060 - cam.x * 0.02, sy = 90;
+    A.circle(ctx, sx, sy, 78, 'rgba(255,244,190,0.35)');
+    A.circle(ctx, sx, sy, 58, 'rgba(255,240,170,0.55)');
+    A.circle(ctx, sx, sy, 40, '#fff3b0', '#ffe27a', 3);
+  };
+  A.drawClouds = function (ctx, sc, cam, t) {
+    for (const c of sc.clouds) {
+      let x = ((c.x - cam.x * 0.06 + t * 6 * c.s) % 3000 + 3000) % 3000 - 300;
+      if (x > VW + 200) continue;
+      const s = c.s;
+      ctx.beginPath();
+      ctx.arc(x, c.y, 26 * s, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.arc(x + 30 * s, c.y - 18 * s, 28 * s, Math.PI, Math.PI * 1.85);
+      ctx.arc(x + 70 * s, c.y - 12 * s, 24 * s, Math.PI * 1.2, Math.PI * 1.95);
+      ctx.arc(x + 92 * s, c.y, 20 * s, Math.PI * 1.5, Math.PI * 0.5);
+      ctx.closePath();
+      A.fillStroke(ctx, '#ffffff', '#c9e6f5', 2);
+    }
+  };
+  A.drawHills = function (ctx, cam) {
+    const off = cam.x * LAYERS.hills;
+    ctx.beginPath(); ctx.moveTo(0, VH);
+    for (let x = 0; x <= VW; x += 16) {
+      const wx = x + off;
+      ctx.lineTo(x, 360 + Math.sin(wx * 0.006) * 18 + Math.sin(wx * 0.017) * 8);
+    }
+    ctx.lineTo(VW, VH); ctx.closePath();
+    A.fillStroke(ctx, '#9ad6bb', '#7cbfa3', 2);
+    // Treeline band in front of hills.
+    ctx.beginPath(); ctx.moveTo(0, VH);
+    for (let x = 0; x <= VW; x += 10) {
+      const wx = x + off * 1.6;
+      ctx.lineTo(x, 392 + Math.abs(Math.sin(wx * 0.05)) * -10 + Math.sin(wx * 0.011) * 4);
+    }
+    ctx.lineTo(VW, VH); ctx.closePath();
+    A.fillStroke(ctx, '#64bb84', '#4ea66f', 2);
+  };
+
+  // ---------- far layer (small, light, still colourful) ----------
+  function drawFar(ctx, e, x, t) {
+    const base = 408, s = e.s, ol = '#6f97b0';
+    ctx.lineWidth = 1.5;
+    switch (e.type) {
+      case 'column': {
+        const w = 20 * s, h = 150 * s + e.v * 50;
+        A.rect(ctx, x, base - h, w, h, '#b9d5e6', ol, 1.5);
+        A.rect(ctx, x + w * 0.62, base - h, w * 0.38, h, '#9fc1d6');
+        for (let k = 1; k < 4; k++) A.rect(ctx, x - 4, base - h + k * h / 4, w + 8, 3, '#f3c94e');
+        ctx.beginPath(); ctx.arc(x + w / 2, base - h, w / 2, Math.PI, 0); A.fillStroke(ctx, '#b9d5e6', ol, 1.5);
+        break;
+      }
+      case 'flare': {
+        const h = 230 * s;
+        A.rect(ctx, x, base - h, 8, h, '#a9c6d8', ol, 1.5);
+        for (let k = 0; k < 4; k++) A.rect(ctx, x, base - h + k * 12, 8, 6, k % 2 ? '#fff' : '#e2533f');
+        const f = 1 + Math.sin(t * 9 + e.v * 10) * 0.18;
+        ctx.beginPath(); ctx.moveTo(x - 6, base - h);
+        ctx.quadraticCurveTo(x + 4, base - h - 40 * f, x + 14, base - h); ctx.closePath();
+        A.fillStroke(ctx, '#ff9c2a', '#f2701c', 1.5);
+        ctx.beginPath(); ctx.moveTo(x - 1, base - h);
+        ctx.quadraticCurveTo(x + 4, base - h - 22 * f, x + 9, base - h); ctx.closePath();
+        A.fillStroke(ctx, '#ffe37a');
+        break;
+      }
+      case 'sphere': {
+        const r = 26 * s;
+        for (let k = -1; k <= 1; k += 2) A.rect(ctx, x + r + k * r * 0.6 - 2, base - r, 4, r, '#88a9bd');
+        A.circle(ctx, x + r, base - r * 1.5, r, '#d7e7f0', ol, 1.5);
+        A.rect(ctx, x + 2, base - r * 1.5 - 2, r * 2 - 4, 4, '#4f8fc2');
+        break;
+      }
+      case 'chimney': {
+        const h = 190 * s;
+        A.poly(ctx, [x, base, x + 18, base, x + 14, base - h, x + 4, base - h]);
+        A.fillStroke(ctx, '#f4f7f9', ol, 1.5);
+        for (let k = 0; k < 3; k++) A.rect(ctx, x + 4 + k * 0.4, base - h + k * 26, 10, 12, '#e2533f');
+        break;
+      }
+      case 'tank': {
+        const w = 80 * s, h = 46 * s;
+        A.rect(ctx, x, base - h, w, h, '#e6f0f5', ol, 1.5);
+        A.rect(ctx, x, base - h + 8, w, 6, '#4f8fc2');
+        break;
+      }
+    }
+  }
+
+  // ---------- mid layer ----------
+  function drawMid(ctx, e, x, t) {
+    const base = 456, ol = '#557a92';
+    switch (e.type) {
+      case 'tankBig': {
+        const w = e.w, h = 120 + e.h * 40;
+        A.rect(ctx, x, base - h, w, h, '#f3f7fa', ol, 2);
+        const g = ctx.createLinearGradient(x, 0, x + w, 0);
+        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(150,180,200,0.45)');
+        ctx.fillStyle = g; ctx.fillRect(x, base - h, w, h);
+        A.poly(ctx, [x - 4, base - h, x + w / 2, base - h - 22, x + w + 4, base - h]);
+        A.fillStroke(ctx, '#dfe9ef', ol, 2);
+        A.rect(ctx, x, base - h + 22, w, 16, '#2e6ea6');
+        A.text(ctx, 'T-' + (100 + Math.floor(e.v * 800)), x + w / 2, base - h + 30, { size: 11, color: '#fff' });
+        ctx.beginPath(); ctx.moveTo(x + 8, base - 4); ctx.lineTo(x + w * 0.55, base - h + 2);
+        ctx.strokeStyle = C.yellowDeep; ctx.lineWidth = 3; ctx.stroke();
+        break;
+      }
+      case 'rack': {
+        const w = e.w, top = base - 110;
+        for (let k = 0; k <= w; k += 70) A.rect(ctx, x + k, top, 7, 110, '#5d88a8', ol, 1.5);
+        A.rect(ctx, x, top, w + 7, 7, '#5d88a8', ol, 1.5);
+        A.rect(ctx, x, top + 50, w + 7, 6, '#5d88a8', ol, 1.5);
+        const pipes = [['#f2c230', 9], ['#37a86b', 7], ['#e04a3a', 8], ['#b8c6cf', 10]];
+        let py = top - 4;
+        for (const [c, r] of pipes) { A.rect(ctx, x - 10, py - r, w + 27, r, c, ol, 1.2); py -= r + 2; }
+        py = top + 46;
+        for (const [c, r] of pipes.slice(1)) { A.rect(ctx, x - 10, py - r, w + 27, r, c, ol, 1.2); py -= r + 2; }
+        for (let k = 30; k < w; k += 120) A.rect(ctx, x + k, top - 16, 4, 14, '#8399a8');
+        break;
+      }
+      case 'columns': {
+        const n = 2 + Math.floor(e.h * 2);
+        for (let k = 0; k < n; k++) {
+          const w = 38 + k * 6, h = 200 + ((k * 37 + e.v * 90) % 70);
+          const cx = x + k * 50;
+          A.rect(ctx, cx, base - h, w, h, '#e7eef3', ol, 2);
+          ctx.beginPath(); ctx.arc(cx + w / 2, base - h, w / 2, Math.PI, 0); A.fillStroke(ctx, '#e7eef3', ol, 2);
+          A.rect(ctx, cx + w * 0.65, base - h, w * 0.35, h, 'rgba(140,170,190,0.35)');
+          A.rect(ctx, cx, base - h * 0.55, w, 12, C.orange);
+          for (let p = 1; p < 4; p++) A.rect(ctx, cx - 8, base - h + p * h / 4, w + 16, 4, C.yellowDeep);
+          A.rect(ctx, cx + w + 2, base - h + 10, 4, h - 10, '#7f97a8');
+        }
+        break;
+      }
+      case 'crane': {
+        const mx = x + 80, top = base - 270;
+        ctx.strokeStyle = '#d79b00'; ctx.lineWidth = 2;
+        A.rect(ctx, mx, top, 18, 270, C.yellow, ol, 2);
+        for (let k = top; k < base; k += 18) A.line(ctx, mx, k, mx + 18, k + 18, '#d79b00', 1.5);
+        A.rect(ctx, mx - 60, top - 12, 280, 12, C.yellow, ol, 2);
+        for (let k = mx - 60; k < mx + 220; k += 16) A.line(ctx, k, top - 12, k + 16, top, '#d79b00', 1.3);
+        A.rect(ctx, mx - 58, top, 30, 22, '#8aa0b0', ol, 1.5);
+        A.rect(ctx, mx + 18, top + 2, 20, 18, '#2b5d86', ol, 1.5);
+        const hx = mx + 150 + Math.sin(t * 0.4 + e.v * 5) * 40;
+        A.line(ctx, hx, top, hx, top + 120, '#445', 1.5);
+        A.rect(ctx, hx - 5, top + 120, 10, 8, C.red, ol, 1);
+        break;
+      }
+      case 'sphere': {
+        const r = 62, cx = x + 70;
+        for (let k = -2; k <= 2; k++) A.rect(ctx, cx + k * 22 - 3, base - 70, 6, 70, '#7f97a8', ol, 1);
+        A.circle(ctx, cx, base - 110, r, '#f1f5f8', ol, 2);
+        A.rect(ctx, cx - r + 3, base - 114, r * 2 - 6, 9, '#2e6ea6');
+        A.circle(ctx, cx + 18, base - 130, 22, 'rgba(255,255,255,0.7)');
+        break;
+      }
+    }
+  }
+
+  // ---------- near layer (larger, more saturated) ----------
+  function drawNear(ctx, e, x, t) {
+    const base = 472, ol = C.ol;
+    switch (e.type) {
+      case 'structure': {
+        const w = e.w, h = 230 + e.h * 70, lv = 3;
+        // inner equipment
+        A.rect(ctx, x + 40, base - h * 0.62, 50, h * 0.62 - 10, '#e9eef2', ol, 2);
+        A.rect(ctx, x + 40, base - h * 0.45, 50, 10, C.orange);
+        A.ellipse(ctx, x + w - 70, base - h * 0.75, 50, 18, '#dfe7ec', ol, 2);
+        for (let k = 0; k <= lv; k++) {
+          const yy = base - k * h / lv;
+          if (k > 0) {
+            A.rect(ctx, x - 4, yy, w + 8, 8, '#7d93a3', ol, 1.5);
+            A.line(ctx, x - 4, yy - 22, x + w + 4, yy - 22, C.yellowDeep, 3);
+            for (let p = x; p <= x + w; p += 40) A.line(ctx, p, yy, p, yy - 22, C.yellowDeep, 2.5);
+          }
+        }
+        for (const cx of [x, x + w / 2 - 5, x + w - 10]) A.rect(ctx, cx, base - h, 10, h, '#3f78a8', ol, 2);
+        A.line(ctx, x + 10, base - h / 3, x + w / 2 - 5, base - 2 * h / 3, '#3f78a8', 4);
+        // stair
+        A.line(ctx, x + w - 10, base, x + w + 40, base - h / 3, C.yellowDeep, 4);
+        break;
+      }
+      case 'vessel': {
+        const w = e.w, h = 220 + e.h * 60;
+        A.rect(ctx, x + 6, base - 30, w - 12, 30, '#9fb0bc', ol, 2);
+        A.rect(ctx, x, base - h, w, h - 30, '#eef3f6', ol, 2);
+        ctx.beginPath(); ctx.ellipse(x + w / 2, base - h, w / 2, 16, 0, Math.PI, 0); A.fillStroke(ctx, '#eef3f6', ol, 2);
+        A.rect(ctx, x + w * 0.66, base - h, w * 0.34, h - 30, 'rgba(120,155,180,0.28)');
+        A.rect(ctx, x, base - h * 0.6, w, 14, C.orange, ol, 1.5);
+        A.rect(ctx, x - 14, base - h + 30, w + 28, 6, '#7d93a3', ol, 1.5);
+        A.line(ctx, x - 14, base - h + 8, x + w + 14, base - h + 8, C.yellowDeep, 3);
+        A.rect(ctx, x + w + 6, base - h + 30, 6, h - 60, '#7f97a8');
+        for (let k = base - h + 40; k < base - 30; k += 14) A.line(ctx, x + w + 2, k, x + w + 16, k, '#5f7889', 1.5);
+        break;
+      }
+      case 'exchanger': {
+        A.rect(ctx, x + 20, base - 40, 16, 40, '#9fb0bc', ol, 2);
+        A.rect(ctx, x + 140, base - 40, 16, 40, '#9fb0bc', ol, 2);
+        A.rrect(ctx, x, base - 92, 180, 56, 26, '#dfe8ee', ol, 2);
+        A.rect(ctx, x + 150, base - 96, 14, 64, '#c3d1da', ol, 2);
+        A.rect(ctx, x + 40, base - 120, 14, 30, '#37a86b', ol, 1.5);
+        A.rect(ctx, x + 100, base - 130, 14, 40, '#f2c230', ol, 1.5);
+        A.rect(ctx, x + 30, base - 134, 100, 14, '#f2c230', ol, 1.5);
+        break;
+      }
+      case 'aircooler': {
+        const w = 260;
+        for (let k = 0; k <= w; k += 65) A.rect(ctx, x + k, base - 190, 9, 190, '#3f78a8', ol, 2);
+        A.rect(ctx, x - 6, base - 200, w + 21, 22, '#93a8b6', ol, 2);
+        for (let k = 0; k < 4; k++) {
+          const cx = x + 35 + k * 65;
+          A.ellipse(ctx, cx, base - 204, 26, 7, '#5f7889', ol, 1.5);
+          const a = t * 6 + k;
+          A.line(ctx, cx - Math.cos(a) * 22, base - 204 - Math.sin(a) * 4, cx + Math.cos(a) * 22, base - 204 + Math.sin(a) * 4, '#dfe7ec', 3);
+        }
+        A.line(ctx, x - 6, base - 226, x + w + 15, base - 226, C.yellowDeep, 3);
+        break;
+      }
+      case 'building': {
+        const w = 220, h = 140;
+        A.rect(ctx, x, base - h, w, h, '#2c5a80', ol, 2);
+        A.rect(ctx, x - 6, base - h - 10, w + 12, 12, '#d9e3ea', ol, 2);
+        for (let k = 0; k < 4; k++) A.rect(ctx, x + 16 + k * 50, base - h + 22, 34, 26, '#9fdcff', ol, 1.5);
+        A.rect(ctx, x + 90, base - 60, 36, 60, C.yellow, ol, 2);
+        A.rect(ctx, x + 140, base - 90, 30, 18, '#2fbf71', ol, 1.5);
+        break;
+      }
+    }
+  }
+
+  function drawFg(ctx, e, x) {
+    if (e.type === 'pipeRun') {
+      const w = e.w;
+      A.rect(ctx, x, 532, w, 16, '#f2c230', C.ol, 2.5);
+      A.rect(ctx, x - 20, 548, w + 60, 14, '#b8c6cf', C.ol, 2.5);
+      for (let k = 30; k < w; k += 110) {
+        A.rect(ctx, x + k, 528, 10, 24, '#e0a61c', C.ol, 2);
+        A.rect(ctx, x + k + 40, 544, 10, 22, '#8fa1ad', C.ol, 2);
+      }
+      A.circle(ctx, x + w * 0.5, 524, 12, null, C.red, 4);
+      A.line(ctx, x + w * 0.5, 524, x + w * 0.5, 534, C.ol, 3);
+    } else {
+      for (let k = 0; k < 3; k++) {
+        const bx = x + k * 50;
+        A.rect(ctx, bx, 520, 18, 40, C.yellow, C.ol, 2.5);
+        A.rect(ctx, bx, 530, 18, 7, '#222');
+        A.rect(ctx, bx, 545, 18, 7, '#222');
+      }
+    }
+  }
+
+  // k < 1 shrinks a layer around its base line: smaller + thinner outlines = further away.
+  function drawLayer(ctx, list, p, cam, t, fn, pad, k, baseY) {
+    const off = cam.x * p;
+    for (const e of list) {
+      const sx = e.x - off;
+      if (sx > VW + 40 || sx + (e.w || 120) * (k || 1) + pad < -40) continue;
+      if (k) { ctx.save(); ctx.translate(sx, baseY); ctx.scale(k, k); ctx.translate(-sx, -baseY); }
+      fn(ctx, e, sx, t);
+      if (k) ctx.restore();
+    }
+  }
+  A.drawBackground = function (ctx, sc, cam, t) {
+    A.drawSky(ctx, cam, t);
+    A.drawClouds(ctx, sc, cam, t);
+    A.drawHills(ctx, cam);
+    drawLayer(ctx, sc.far, LAYERS.far, cam, t, drawFar, 60);
+    // plant ground band behind the mid layer
+    A.rect(ctx, 0, 404, VW, 60, '#b4cbd6');
+    A.line(ctx, 0, 404, VW, 404, '#8fb0c2', 2);
+    drawLayer(ctx, sc.mid, LAYERS.mid, cam, t, drawMid, 80);
+    A.rect(ctx, 0, 452, VW, 30, '#a2b8c4');
+    drawLayer(ctx, sc.near, LAYERS.near, cam, t, drawNear, 60, 0.8, 466);
+  };
+  A.drawForeground = function (ctx, sc, cam) {
+    drawLayer(ctx, sc.fg, LAYERS.fg, cam, 0, drawFg, 80);
+  };
+
+  // ---------- ground ----------
+  A.drawGround = function (ctx, x0, x1, cam) {
+    const sx = Math.max(x0, cam.x - 10), ex = Math.min(x1, cam.x + VW + 10);
+    if (ex <= sx) return;
+    const g = ctx.createLinearGradient(0, G, 0, VH);
+    g.addColorStop(0, '#b3bec6'); g.addColorStop(1, '#93a2ad');
+    ctx.fillStyle = g; ctx.fillRect(sx, G, ex - sx, VH - G);
+    A.rect(ctx, sx, G, ex - sx, 7, '#dce3e8');
+    A.line(ctx, sx, G, ex, G, C.ol, 3);
+    // painted walkway edge
+    A.rect(ctx, sx, G + 13, ex - sx, 5, C.yellowDeep);
+    // slab joints, speckles and drains
+    const first = Math.floor(sx / 160) * 160;
+    for (let x = first; x < ex; x += 160) {
+      if (x > x0 && x < x1) A.line(ctx, x, G + 7, x - 18, VH, '#8796a1', 2);
+      for (let k = 0; k < 9; k++) {
+        const hx = x + U.hash(x * 0.37 + k) * 160, hy = G + 24 + U.hash(x * 0.11 + k * 3) * 70;
+        if (hx > sx && hx < ex) A.rect(ctx, hx, hy, 3, 2, '#7f8d97');
+      }
+      if ((x / 160) % 5 === 2 && x + 80 < x1 && x > x0) {
+        A.rect(ctx, x + 40, G + 24, 70, 12, '#56656f', C.ol, 1.5);
+        for (let k = 46; k < 108; k += 8) A.line(ctx, x + k, G + 26, x + k, G + 34, '#8796a1', 2);
+      }
+    }
+    // end faces at gaps
+    if (x0 > 0) A.rect(ctx, x0, G, 6, VH - G, '#7e8d98', C.ol, 2);
+    if (x1 < 1e6) A.rect(ctx, x1 - 6, G, 6, VH - G, '#7e8d98', C.ol, 2);
+  };
+
+  // ---------- solids ----------
+  A.drawSolid = function (ctx, s) {
+    const { x, y, w, h } = s;
+    A.shadow(ctx, x + w / 2, G + 2, w * 0.6, 6);
+    switch (s.kind) {
+      case 'crate': {
+        A.rect(ctx, x, y, w, h, '#d39450', C.ol, 2.5);
+        for (let k = y + 14; k < y + h - 4; k += 14) A.line(ctx, x + 6, k, x + w - 6, k, '#b0743a', 2);
+        A.rect(ctx, x, y, w, 7, '#a86c33'); A.rect(ctx, x, y + h - 7, w, 7, '#a86c33');
+        A.rect(ctx, x, y, 7, h, '#a86c33'); A.rect(ctx, x + w - 7, y, 7, h, '#a86c33');
+        A.line(ctx, x + 7, y + h - 7, x + w - 7, y + 7, '#a86c33', 6);
+        ctx.beginPath(); ctx.rect(x, y, w, h); ctx.strokeStyle = C.ol; ctx.lineWidth = 2.5; ctx.stroke();
+        break;
+      }
+      case 'block': {
+        A.rect(ctx, x, y, w, h, '#c3ccd2', C.ol, 2.5);
+        A.stripes(ctx, x + 2, y + 2, w - 4, 9, C.yellow, '#222', 9);
+        A.rect(ctx, x + w * 0.7, y + 11, w * 0.3 - 2, h - 13, 'rgba(110,130,145,0.25)');
+        A.line(ctx, x, y, x + w, y, C.ol, 2.5);
+        break;
+      }
+      case 'cabletray': {
+        A.rect(ctx, x, y, w, h, '#7d93a3', C.ol, 2.5);
+        A.rect(ctx, x + 4, y + 6, w - 8, 10, '#f2c230', C.ol, 1.5);
+        A.rect(ctx, x + 4, y + 20, w - 8, 8, '#2fbf71', C.ol, 1.5);
+        A.rect(ctx, x + 4, y + 32, w - 8, 8, '#2a64a8', C.ol, 1.5);
+        break;
+      }
+      case 'pipes': {
+        // pipe crossover stile: pipes with a flat yellow step on top
+        A.rect(ctx, x - 30, y + h - 14, w + 60, 14, '#9aa8b2', C.ol, 2);
+        A.circle(ctx, x + 18, y + h - 22, 16, '#f2c230', C.ol, 2.5);
+        A.circle(ctx, x + 50, y + h - 20, 14, '#37a86b', C.ol, 2.5);
+        A.circle(ctx, x + 76, y + h - 18, 12, '#e04a3a', C.ol, 2.5);
+        A.rect(ctx, x, y, w, 9, C.yellow, C.ol, 2.5);
+        A.line(ctx, x + 4, y, x + 4, y - 34, C.yellowDeep, 3);
+        A.line(ctx, x + w - 4, y, x + w - 4, y - 34, C.yellowDeep, 3);
+        A.line(ctx, x + 4, y - 34, x + w - 4, y - 34, C.yellowDeep, 3);
+        break;
+      }
+      case 'steps': {
+        A.rect(ctx, x, y, w, h, '#c3ccd2', C.ol, 2.5);
+        A.rect(ctx, x, y, w, 7, C.yellow, C.ol, 1.5);
+        break;
+      }
+      case 'bund': {
+        A.rect(ctx, x, y, w, h, '#b9c3ca', C.ol, 2.5);
+        for (let k = x + 40; k < x + w; k += 40) A.line(ctx, k, y + 6, k, y + h, '#98a5ae', 2);
+        A.stripes(ctx, x + 2, y + 2, w - 4, 8, C.yellow, '#222', 9);
+        A.text(ctx, 'BUND WALL', x + w / 2, y + h / 2 + 6, { size: 12, color: '#4d5d68' });
+        break;
+      }
+      case 'bridge': {
+        A.rect(ctx, x, y, w, 14, '#6f8597', C.ol, 2.5);
+        for (let k = x + 6; k < x + w; k += 12) A.line(ctx, k, y + 2, k + 6, y + 12, '#9fb3c2', 1.5);
+        for (let k = x; k <= x + w; k += 40) A.line(ctx, k, y, k, y - 40, C.yellowDeep, 3);
+        A.line(ctx, x, y - 40, x + w, y - 40, C.yellowDeep, 4);
+        A.line(ctx, x, y - 20, x + w, y - 20, C.yellowDeep, 3);
+        A.stripes(ctx, x, y + 14, w, 6, C.yellow, '#222', 8);
+        break;
+      }
+    }
+  };
+
+  A.drawCatwalk = function (ctx, c, legs) {
+    const { x, y, w } = c;
+    if (legs !== false) {
+      for (const lx of [x + 10, x + w - 20]) {
+        A.rect(ctx, lx, y + 12, 10, G - y - 12, '#3f78a8', C.ol, 2);
+      }
+      A.line(ctx, x + 20, y + 14, x + w - 20, G - 4, '#3f78a8', 3);
+    }
+    for (let k = x; k <= x + w; k += 50) A.line(ctx, k + 2, y, k + 2, y - 36, C.yellowDeep, 3);
+    A.line(ctx, x, y - 36, x + w, y - 36, C.yellowDeep, 4);
+    A.line(ctx, x, y - 18, x + w, y - 18, C.yellowDeep, 3);
+    A.rect(ctx, x, y, w, 12, '#6f8597', C.ol, 2.5);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, 12); ctx.clip();
+    for (let k = x - 12; k < x + w; k += 10) A.line(ctx, k, y + 12, k + 12, y, '#93a8b7', 1.5);
+    ctx.restore();
+    A.rect(ctx, x, y - 4, w, 4, C.yellow);
+  };
+
+  A.drawMover = function (ctx, m, t) {
+    const warn = m.warning && Math.floor(t * 8) % 2 === 0;
+    if (m.kind === 'lift') {
+      // mast and guide rails
+      A.rect(ctx, m.x + m.w / 2 - 8, m.topY - 50, 16, G - m.topY + 50, '#7d93a3', C.ol, 2);
+      for (let k = m.topY - 40; k < G; k += 24) A.line(ctx, m.x + m.w / 2 - 8, k, m.x + m.w / 2 + 8, k + 24, '#5f7889', 1.5);
+      A.rect(ctx, m.x, m.y, m.w, 12, '#56708a', C.ol, 2.5);
+      A.stripes(ctx, m.x + 2, m.y + 12, m.w - 4, 6, C.yellow, '#222', 7);
+      A.line(ctx, m.x + 3, m.y, m.x + 3, m.y - 34, C.orange, 3);
+      A.line(ctx, m.x + m.w - 3, m.y, m.x + m.w - 3, m.y - 34, C.orange, 3);
+      A.line(ctx, m.x + 3, m.y - 34, m.x + 12, m.y - 34, C.orange, 3);
+      A.line(ctx, m.x + m.w - 12, m.y - 34, m.x + m.w - 3, m.y - 34, C.orange, 3);
+      A.circle(ctx, m.x + m.w - 3, m.y - 40, 6, warn ? C.amber : (m.moving ? '#ffe7a0' : C.green), C.ol, 2);
+    } else {
+      // trolley bridge on rails
+      A.rect(ctx, m.x0 - 8, G + 18, m.dist + m.w + 16, 6, '#56656f');
+      A.rect(ctx, m.x, m.y, m.w, 12, '#56708a', C.ol, 2.5);
+      A.stripes(ctx, m.x + 2, m.y + 12, m.w - 4, 6, C.yellow, '#222', 7);
+      A.circle(ctx, m.x + 16, m.y + 22, 7, '#333', C.ol, 2);
+      A.circle(ctx, m.x + m.w - 16, m.y + 22, 7, '#333', C.ol, 2);
+      A.line(ctx, m.x + 3, m.y, m.x + 3, m.y - 30, C.orange, 3);
+      A.line(ctx, m.x + m.w - 3, m.y, m.x + m.w - 3, m.y - 30, C.orange, 3);
+      A.circle(ctx, m.x + m.w / 2, m.y - 8, 6, warn ? C.amber : (m.moving ? '#ffe7a0' : C.green), C.ol, 2);
+    }
+  };
+
+  // ---------- pits ----------
+  A.drawGap = function (ctx, gap) {
+    const x = gap.x0, w = gap.x1 - gap.x0;
+    if (gap.kind === 'trench') {
+      A.rect(ctx, x, G, w, VH - G, '#7a4b2a');
+      for (let k = 0; k < 4; k++) A.rect(ctx, x, G + 14 + k * 22, w, 8, k % 2 ? '#8e5a33' : '#6c4022');
+      A.rect(ctx, x + 18, G + 6, w - 36, VH - G, '#5c3820');
+      A.poly(ctx, [x, G, x + 18, G + 6, x + 18, VH, x, VH]); A.fillStroke(ctx, '#956039');
+      A.poly(ctx, [x + w, G, x + w - 18, G + 6, x + w - 18, VH, x + w, VH]); A.fillStroke(ctx, '#956039');
+      A.line(ctx, x, G, x + w, G, '#6c4022', 2);
+    } else {
+      A.rect(ctx, x, G, w, VH - G, '#8d9aa4');
+      A.rect(ctx, x + 12, G, w - 24, VH - G, '#6d7b86');
+      const wy = 528 + Math.sin(performance.now() / 600) * 2;
+      A.rect(ctx, x + 12, wy, w - 24, VH - wy, '#3f8fb0');
+      A.line(ctx, x + 12, wy, x + w - 12, wy, '#8fd3ea', 2);
+      A.text(ctx, 'SUMP', x + w / 2, 506, { size: 14, color: '#e6edf2' });
+    }
+  };
+
+  // ---------- gameplay-plane props (behind the player) ----------
+  A.drawDecor = function (ctx, d, t, ctxState) {
+    const x = d.x;
+    switch (d.type) {
+      case 'cabin': {
+        const y = G - 130;
+        A.shadow(ctx, x + 115, G + 2, 130, 8);
+        A.rect(ctx, x, y, 230, 130, '#2b5d86', C.ol, 2.5);
+        A.rect(ctx, x - 6, y - 10, 242, 14, '#e8eef2', C.ol, 2.5);
+        for (let k = x + 10; k < x + 230; k += 20) A.line(ctx, k, y + 6, k, G - 4, '#265378', 2);
+        A.rect(ctx, x + 18, y + 32, 52, 40, '#a9e1ff', C.ol, 2);
+        A.line(ctx, x + 44, y + 32, x + 44, y + 72, C.ol, 2);
+        A.rect(ctx, x + 150, y + 40, 44, 90, C.yellow, C.ol, 2.5);
+        A.circle(ctx, x + 186, y + 90, 3, C.ol);
+        A.rrect(ctx, x + 80, y + 20, 64, 30, 4, '#fff', C.ol, 2);
+        A.text(ctx, 'HSE', x + 112, y + 30, { size: 13, color: C.blue });
+        A.text(ctx, 'SITE OFFICE', x + 112, y + 42, { size: 8, color: C.ol });
+        A.rect(ctx, x + 140, G - 12, 64, 12, '#9aa8b2', C.ol, 2);
+        break;
+      }
+      case 'windsock': {
+        A.rect(ctx, x, G - 170, 6, 170, '#d9e3ea', C.ol, 2);
+        const wv = Math.sin(t * 3) * 4;
+        for (let k = 0; k < 4; k++) {
+          A.poly(ctx, [x + 6 + k * 16, G - 168 + k * 2 + wv * k * 0.3, x + 22 + k * 16, G - 166 + k * 2.4 + wv * (k + 1) * 0.3, x + 22 + k * 16, G - 146 - k * 2.4 + wv * (k + 1) * 0.3, x + 6 + k * 16, G - 148 - k * 2 + wv * k * 0.3]);
+          A.fillStroke(ctx, k % 2 ? '#fff' : C.orange, C.ol, 1.5);
+        }
+        break;
+      }
+      case 'pipeSupport': {
+        A.rect(ctx, x, G - 210, 12, 210, '#3f78a8', C.ol, 2);
+        A.rect(ctx, x - 50, G - 214, 112, 10, '#3f78a8', C.ol, 2);
+        A.rect(ctx, x - 70, G - 232, 150, 14, '#f2c230', C.ol, 1.5);
+        A.rect(ctx, x - 70, G - 248, 150, 12, '#37a86b', C.ol, 1.5);
+        break;
+      }
+      case 'excavator': {
+        const y = G;
+        A.shadow(ctx, x + 70, G + 2, 90, 8);
+        A.rrect(ctx, x, y - 28, 150, 28, 14, '#3b3f44', C.ol, 2.5);
+        for (let k = 14; k < 150; k += 24) A.circle(ctx, x + k, y - 14, 8, '#6b7178', C.ol, 1.5);
+        A.rect(ctx, x + 20, y - 92, 110, 62, C.yellow, C.ol, 2.5);
+        A.rect(ctx, x + 72, y - 130, 54, 40, C.yellow, C.ol, 2.5);
+        A.rect(ctx, x + 80, y - 124, 38, 28, '#a9e1ff', C.ol, 2);
+        A.poly(ctx, [x + 30, y - 80, x - 40, y - 160, x - 28, y - 170, x + 44, y - 92]);
+        A.fillStroke(ctx, C.yellowDeep, C.ol, 2.5);
+        A.poly(ctx, [x - 40, y - 160, x - 70, y - 70, x - 56, y - 66, x - 26, y - 158]);
+        A.fillStroke(ctx, C.yellowDeep, C.ol, 2.5);
+        A.poly(ctx, [x - 76, y - 76, x - 40, y - 66, x - 50, y - 40, x - 82, y - 48]);
+        A.fillStroke(ctx, '#6b7178', C.ol, 2.5);
+        break;
+      }
+      case 'spoil': {
+        ctx.beginPath(); ctx.moveTo(x, G); ctx.quadraticCurveTo(x + 50, G - 70, x + 110, G);
+        A.fillStroke(ctx, '#9a6a3e', C.ol, 2);
+        A.circle(ctx, x + 40, G - 16, 4, '#7a4b2a'); A.circle(ctx, x + 70, G - 26, 3, '#7a4b2a');
+        break;
+      }
+      case 'substation': {
+        const y = G - 170;
+        A.shadow(ctx, x + 110, G + 2, 120, 8);
+        A.rect(ctx, x, y, 220, 170, '#c9d3da', C.ol, 2.5);
+        A.rect(ctx, x - 6, y - 10, 232, 14, '#8aa0b0', C.ol, 2.5);
+        A.rect(ctx, x + 20, y + 60, 60, 110, '#56708a', C.ol, 2);
+        A.rect(ctx, x + 110, y + 30, 90, 26, '#fff', C.ol, 2);
+        A.text(ctx, 'SUBSTATION 3', x + 155, y + 44, { size: 12, color: C.ol });
+        A.warnTriangle(ctx, x + 155, y + 90, 16, C.yellow);
+        for (let k = 0; k < 3; k++) A.rect(ctx, x + 108 + k * 32, y + 130, 22, 40, '#7d93a3', C.ol, 1.5);
+        break;
+      }
+      case 'mcc': {
+        const y = G - 150;
+        A.shadow(ctx, x - 40 + 90, G + 2, 100, 8);
+        for (let k = 0; k < 3; k++) {
+          A.rect(ctx, x - 140 + k * 56, y, 56, 150, '#9fb3c2', C.ol, 2.5);
+          A.rect(ctx, x - 130 + k * 56, y + 16, 36, 24, '#e8eef2', C.ol, 1.5);
+          A.circle(ctx, x - 122 + k * 56, y + 56, 5, k === 1 ? C.red : C.green, C.ol, 1.5);
+          A.circle(ctx, x - 104 + k * 56, y + 56, 5, C.amber, C.ol, 1.5);
+          A.rect(ctx, x - 100 + k * 56, y + 80, 8, 26, '#555', C.ol, 1);
+        }
+        A.text(ctx, 'MCC-2 · P-204', x - 56, y - 12, { size: 12, color: C.ol, stroke: '#fff', strokeW: 3 });
+        break;
+      }
+      case 'pump': {
+        A.shadow(ctx, x + 40, G + 2, 60, 6);
+        A.rect(ctx, x - 20, G - 20, 120, 20, '#7d93a3', C.ol, 2);
+        A.rrect(ctx, x - 10, G - 64, 52, 44, 8, '#2a64a8', C.ol, 2.5);
+        A.circle(ctx, x + 70, G - 42, 24, '#e04a3a', C.ol, 2.5);
+        A.rect(ctx, x + 40, G - 48, 12, 12, '#999', C.ol, 1.5);
+        A.rect(ctx, x + 64, G - 110, 12, 46, '#b8c6cf', C.ol, 2);
+        A.text(ctx, 'P-101', x + 16, G - 42, { size: 11, color: '#fff' });
+        if (d.fire && ctxState && ctxState.fireActive) A.drawFire(ctx, x + 60, G - 60, t, ctxState.fireScale || 1);
+        break;
+      }
+      case 'fence': {
+        A.rect(ctx, x, G - 110, d.w, 110, null);
+        ctx.save(); ctx.beginPath(); ctx.rect(x, G - 110, d.w, 110); ctx.clip();
+        for (let k = -110; k < d.w; k += 14) {
+          A.line(ctx, x + k, G, x + k + 110, G - 110, 'rgba(90,110,125,0.7)', 1.5);
+          A.line(ctx, x + k + 110, G, x + k, G - 110, 'rgba(90,110,125,0.7)', 1.5);
+        }
+        ctx.restore();
+        A.rect(ctx, x - 4, G - 116, 8, 116, '#7d93a3', C.ol, 2);
+        A.rect(ctx, x + d.w - 4, G - 116, 8, 116, '#7d93a3', C.ol, 2);
+        A.line(ctx, x, G - 110, x + d.w, G - 110, '#7d93a3', 4);
+        break;
+      }
+      case 'alarmPost': {
+        A.rect(ctx, x, G - 200, 8, 200, '#d9e3ea', C.ol, 2);
+        const on = ctxState && ctxState.alarm && Math.floor(t * 6) % 2 === 0;
+        A.rrect(ctx, x - 10, G - 222, 28, 24, 8, on ? '#ff5a3c' : '#b33a2a', C.ol, 2);
+        if (on) { A.circle(ctx, x + 4, G - 210, 34, 'rgba(255,90,60,0.25)'); }
+        break;
+      }
+      case 'compressorHouse': {
+        const y = G - 230;
+        A.shadow(ctx, x + 200, G + 2, 210, 8);
+        A.rect(ctx, x, y, 400, 230, '#d6dfe5', C.ol, 2.5);
+        A.poly(ctx, [x - 12, y, x + 200, y - 50, x + 412, y]); A.fillStroke(ctx, '#2c5a80', C.ol, 2.5);
+        A.rect(ctx, x + 30, y + 50, 340, 180, '#8ea3b2', C.ol, 2);
+        for (let k = 0; k < 2; k++) {
+          A.rrect(ctx, x + 50 + k * 170, G - 90, 140, 70, 14, '#2a64a8', C.ol, 2.5);
+          A.rect(ctx, x + 60 + k * 170, G - 20, 120, 20, '#7d93a3', C.ol, 2);
+          A.rect(ctx, x + 100 + k * 170, G - 130, 20, 40, '#b8c6cf', C.ol, 2);
+        }
+        A.rect(ctx, x + 130, y + 12, 140, 26, '#fff', C.ol, 2);
+        A.text(ctx, 'COMPRESSOR HOUSE K-1', x + 200, y + 25, { size: 11, color: C.ol });
+        break;
+      }
+      case 'tankBig': {
+        const y = G - 230;
+        A.rect(ctx, x - 60, y, 300, 230, '#f2f6f9', C.ol, 2.5);
+        A.rect(ctx, x + 160, y, 80, 230, 'rgba(140,170,190,0.3)');
+        A.poly(ctx, [x - 66, y, x + 90, y - 34, x + 246, y]); A.fillStroke(ctx, '#e0e9ef', C.ol, 2.5);
+        A.rect(ctx, x - 60, y + 30, 300, 20, '#2e6ea6');
+        A.text(ctx, 'TK-301 SOLVENT', x + 90, y + 41, { size: 12, color: '#fff' });
+        A.line(ctx, x - 50, G - 100, x + 150, y + 4, C.yellowDeep, 4);
+        break;
+      }
+      case 'drum': {
+        A.ellipse(ctx, x + 34, G - 2, 46, 7, '#3a3f44');
+        A.rect(ctx, x, G - 54, 36, 54, '#2a64a8', C.ol, 2.5);
+        A.rect(ctx, x, G - 40, 36, 4, '#1d4c85'); A.rect(ctx, x, G - 20, 36, 4, '#1d4c85');
+        A.warnTriangle(ctx, x + 18, G - 30, 6, C.orange);
+        break;
+      }
+      case 'controlRoom': {
+        const y = G - 190;
+        A.shadow(ctx, x + 150, G + 2, 160, 8);
+        A.rect(ctx, x, y, 300, 190, '#2c5a80', C.ol, 2.5);
+        A.rect(ctx, x - 8, y - 14, 316, 16, '#e8eef2', C.ol, 2.5);
+        for (let k = 0; k < 5; k++) A.rect(ctx, x + 18 + k * 56, y + 30, 40, 34, '#a9e1ff', C.ol, 1.5);
+        A.rect(ctx, x + 70, G - 80, 52, 80, '#e8eef2', C.ol, 2.5);
+        A.rect(ctx, x + 150, y + 90, 130, 30, C.yellow, C.ol, 2);
+        A.text(ctx, 'CONTROL ROOM', x + 215, y + 105, { size: 13, color: C.ol });
+        break;
+      }
+    }
+  };
+
+  A.drawFire = function (ctx, x, y, t, s) {
+    for (let k = 0; k < 3; k++) {
+      const f = 1 + Math.sin(t * 12 + k * 2) * 0.15;
+      const ox = (k - 1) * 14 * s;
+      ctx.beginPath();
+      ctx.moveTo(x + ox - 16 * s, y);
+      ctx.quadraticCurveTo(x + ox - 14 * s, y - 40 * s * f, x + ox + Math.sin(t * 7 + k) * 6, y - 70 * s * f);
+      ctx.quadraticCurveTo(x + ox + 16 * s, y - 36 * s * f, x + ox + 16 * s, y);
+      ctx.closePath();
+      A.fillStroke(ctx, '#ff7a1a', '#d94b10', 2);
+      ctx.beginPath();
+      ctx.moveTo(x + ox - 8 * s, y);
+      ctx.quadraticCurveTo(x + ox - 6 * s, y - 24 * s * f, x + ox, y - 40 * s * f);
+      ctx.quadraticCurveTo(x + ox + 8 * s, y - 22 * s * f, x + ox + 8 * s, y);
+      ctx.closePath(); A.fillStroke(ctx, '#ffd84a');
+    }
+    // smoke puffs (opaque light grey, drawn crisp)
+    for (let k = 0; k < 3; k++) {
+      const p = ((t * 0.5 + k / 3) % 1);
+      A.circle(ctx, x + Math.sin(p * 6 + k) * 10, y - 80 * s - p * 90, (10 + p * 18) * s, 'rgba(120,130,140,' + (0.55 * (1 - p)) + ')');
+    }
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — main character: adult male HSE engineer, blue coveralls.
+// Collected PPE appears on him: white hard hat, safety glasses, HSE hi-vis vest, gloves, boots, ear defenders.
+// PLACEHOLDER ART — replace A.drawPlayer with the approved sprite sheet when available.
+(function (H) {
+  'use strict';
+  const A = H.art, C = A.C;
+
+  // (x, y) = feet centre. pose: {facing, walk (phase), air, vy, ppe:Set, blink, hurt}
+  A.drawPlayer = function (ctx, x, y, pose) {
+    const ppe = pose.ppe, ol = C.ol;
+    ctx.save();
+    ctx.translate(x, y);
+    if (pose.facing < 0) ctx.scale(-1, 1);
+    if (pose.hurt) ctx.globalAlpha = 0.55;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+    const ph = pose.walk;
+    const moving = pose.speed > 20 && !pose.air;
+    const swing = moving ? Math.sin(ph) * 0.55 : 0;
+    const bob = moving ? Math.abs(Math.cos(ph)) * 2 : Math.sin(pose.time * 2.2) * 0.8;
+    const air = pose.air;
+
+    A.shadow(ctx, 0, 1, 20, 4);
+
+    const hipY = -30 - bob;
+    function leg(angle, back) {
+      ctx.save();
+      ctx.translate(back ? -3 : 3, hipY);
+      ctx.rotate(angle);
+      const legCol = back ? C.blueDark : C.blue;
+      A.rrect(ctx, -6, 0, 12, 24, 5, legCol, ol, 2.2);
+      // boots
+      if (ppe.has('boots')) {
+        A.rrect(ctx, -7, 20, 19, 11, 4, '#3b2a1e', ol, 2.2);
+        A.rect(ctx, 6, 22, 5, 7, '#c9b27a');
+        A.rect(ctx, -7, 28, 19, 3, '#1b1410');
+      } else {
+        A.rrect(ctx, -6, 21, 17, 9, 4, '#e7ecef', ol, 2.2);
+        A.rect(ctx, -6, 27, 17, 3, '#9aa8b2');
+      }
+      ctx.restore();
+    }
+    let la = swing, lb = -swing;
+    if (air) { la = pose.vy < 0 ? -0.6 : -0.25; lb = pose.vy < 0 ? 0.5 : 0.3; }
+    leg(lb, true);
+
+    // back arm
+    function arm(angle, back) {
+      ctx.save();
+      ctx.translate(back ? -4 : 2, -54 - bob);
+      ctx.rotate(angle);
+      A.rrect(ctx, -5, 0, 10, 22, 5, back ? C.blueDark : C.blue, ol, 2.2);
+      if (ppe.has('gloves')) A.rrect(ctx, -6, 18, 12, 11, 4, '#f39c1f', ol, 2.2);
+      else A.circle(ctx, 0, 23, 5.5, C.skin, ol, 2);
+      ctx.restore();
+    }
+    let aa = -swing * 0.9, ab = swing * 0.9;
+    if (air) { aa = -2.3; ab = -0.6; }
+    arm(ab, true);
+
+    // torso (coverall)
+    A.rrect(ctx, -12, -60 - bob, 24, 34, 7, C.blue, ol, 2.4);
+    A.rect(ctx, -12, -34 - bob, 24, 5, '#173f6c');
+    if (ppe.has('vest')) {
+      A.rrect(ctx, -13, -59 - bob, 26, 27, 5, '#e9f53b', ol, 2.4);
+      A.rect(ctx, -13, -50 - bob, 26, 4, '#d8e1e8');
+      A.rect(ctx, -13, -41 - bob, 26, 4, '#d8e1e8');
+      A.text(ctx, 'HSE', 0, -45 - bob + 0.5, { size: 7.5, color: C.navy, weight: '900' });
+      A.line(ctx, 0, -59 - bob, 0, -52 - bob, '#b9c400', 1.5);
+    } else {
+      A.line(ctx, 0, -58 - bob, 0, -36 - bob, '#173f6c', 1.6);
+      A.rect(ctx, 3, -54 - bob, 6, 5, '#173f6c');
+    }
+    leg(la, false);
+
+    // head
+    const hy = -70 - bob;
+    A.rect(ctx, -4, hy + 6, 8, 6, C.skinShade);
+    A.circle(ctx, 1, hy, 11, C.skin, ol, 2.2);
+    // ear
+    A.circle(ctx, -6, hy + 1, 3.2, C.skinShade, ol, 1.5);
+    // eye + brow + mouth
+    if (pose.blink) A.line(ctx, 5, hy - 1, 9, hy - 1, ol, 1.8);
+    else A.circle(ctx, 7, hy - 1, 1.9, ol);
+    A.line(ctx, 4, hy - 5.5, 10, hy - 6, '#5a3b26', 2);
+    ctx.beginPath(); ctx.arc(7, hy + 5, 3, 0.1, Math.PI * 0.8); ctx.strokeStyle = ol; ctx.lineWidth = 1.6; ctx.stroke();
+    // nose
+    A.circle(ctx, 12, hy + 1.5, 2, C.skinShade);
+    if (ppe.has('goggles')) {
+      A.line(ctx, -9, hy - 2, 3, hy - 2, '#26333d', 2.5);
+      A.rrect(ctx, 3, hy - 5, 10, 7, 3, 'rgba(150,215,255,0.85)', '#26333d', 2);
+      A.line(ctx, 6, hy - 4, 9, hy - 4, '#fff', 1.4);
+    }
+    if (ppe.has('hardhat')) {
+      ctx.beginPath(); ctx.ellipse(1, hy - 7, 13, 11, 0, Math.PI, 0); ctx.closePath();
+      A.fillStroke(ctx, '#ffffff', ol, 2.4);
+      A.rrect(ctx, -13, hy - 9, 30, 4.5, 2, '#eef3f6', ol, 2);
+      A.line(ctx, 1, hy - 17, 1, hy - 10, '#d3dde4', 2);
+      A.rect(ctx, -9, hy - 13, 8, 3, C.green);
+    } else {
+      ctx.beginPath(); ctx.ellipse(0, hy - 5, 11.5, 8, -0.2, Math.PI * 0.95, Math.PI * 2.1); ctx.closePath();
+      A.fillStroke(ctx, '#4a3020', ol, 2);
+    }
+    if (ppe.has('hearing')) {
+      ctx.beginPath(); ctx.arc(-4, hy - 4, 12, Math.PI * 1.15, Math.PI * 1.85); ctx.strokeStyle = '#333'; ctx.lineWidth = 3; ctx.stroke();
+      A.rrect(ctx, -10, hy - 5, 8, 12, 3, '#e8453c', ol, 2);
+    }
+    arm(aa, false);
+    ctx.restore();
+  };
+
+  // ---------- PPE icons (world collectibles + HUD) ----------
+  // Draw centred at (0,0), roughly 40px tall.
+  A.drawPPEIcon = function (ctx, id, x, y, s) {
+    const ol = C.ol;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s || 1, s || 1);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    switch (id) {
+      case 'hardhat':
+        ctx.beginPath(); ctx.ellipse(0, 4, 16, 15, 0, Math.PI, 0); ctx.closePath(); A.fillStroke(ctx, '#ffffff', ol, 2.5);
+        A.rrect(ctx, -20, 2, 40, 7, 3, '#e6edf2', ol, 2.5);
+        A.line(ctx, 0, -10, 0, 2, '#cdd8df', 3);
+        A.rect(ctx, -11, -4, 8, 4, C.green);
+        break;
+      case 'goggles':
+        A.line(ctx, -20, 0, 20, 0, '#26333d', 4);
+        A.rrect(ctx, -16, -8, 32, 16, 7, 'rgba(150,215,255,0.9)', '#26333d', 3);
+        A.line(ctx, 0, -7, 0, 7, '#26333d', 3);
+        A.line(ctx, -10, -4, -4, -4, '#fff', 2);
+        break;
+      case 'vest':
+        A.poly(ctx, [-14, -16, -6, -16, 0, -4, 6, -16, 14, -16, 16, 16, -16, 16]);
+        A.fillStroke(ctx, '#e9f53b', ol, 2.5);
+        A.rect(ctx, -15, -2, 30, 4, '#d8e1e8'); A.rect(ctx, -15, 7, 30, 4, '#d8e1e8');
+        A.text(ctx, 'HSE', 0, 13.5, { size: 6.5, color: C.navy, weight: '900' });
+        break;
+      case 'gloves':
+        A.rrect(ctx, -14, -6, 14, 20, 5, '#f39c1f', ol, 2.5);
+        A.rrect(ctx, -12, -16, 4, 12, 2, '#f39c1f', ol, 2);
+        A.rrect(ctx, -7, -17, 4, 13, 2, '#f39c1f', ol, 2);
+        A.rrect(ctx, 2, -4, 14, 20, 5, '#f7b23f', ol, 2.5);
+        A.rrect(ctx, 4, -14, 4, 12, 2, '#f7b23f', ol, 2);
+        A.rrect(ctx, 9, -15, 4, 13, 2, '#f7b23f', ol, 2);
+        break;
+      case 'boots':
+        A.poly(ctx, [-16, -16, -4, -16, -4, 4, 6, 6, 8, 14, -16, 14]); A.fillStroke(ctx, '#4a3324', ol, 2.5);
+        A.rect(ctx, -16, 10, 24, 4, '#1b1410');
+        A.poly(ctx, [2, -10, 12, -10, 12, 6, 20, 8, 20, 16, 2, 16]); A.fillStroke(ctx, '#5c4130', ol, 2.5);
+        A.rect(ctx, 2, 12, 18, 4, '#1b1410');
+        A.rect(ctx, 14, 9, 4, 3, '#c9b27a');
+        break;
+      case 'hearing':
+        ctx.beginPath(); ctx.arc(0, 2, 15, Math.PI * 1.05, Math.PI * 1.95); ctx.strokeStyle = '#333'; ctx.lineWidth = 5; ctx.stroke();
+        A.rrect(ctx, -20, -2, 11, 18, 5, '#e8453c', ol, 2.5);
+        A.rrect(ctx, 9, -2, 11, 18, 5, '#e8453c', ol, 2.5);
+        break;
+    }
+    ctx.restore();
+  };
+
+  // World collectible: glowing badge with the icon.
+  A.drawPPEPickup = function (ctx, item, t) {
+    const bob = Math.sin(t * 3 + item.x * 0.01) * 4;
+    const x = item.x, y = item.y + bob;
+    A.shadow(ctx, x, item.y + 38, 16, 3);
+    A.circle(ctx, x, y, 27 + Math.sin(t * 5) * 1.5, 'rgba(255,212,59,0.35)');
+    A.circle(ctx, x, y, 22, item.bonus ? '#fff4c2' : '#ffffff', item.bonus ? C.orange : C.yellowDeep, 3);
+    A.drawPPEIcon(ctx, item.id, x, y, 0.8);
+    if (item.bonus) A.pill(ctx, 'BONUS', x, y - 36, C.orange, '#fff');
+  };
+
+  A.drawBonusNote = function (ctx, b, t) {
+    const bob = Math.sin(t * 2.6 + b.x) * 3;
+    const x = b.x, y = b.y + bob;
+    A.circle(ctx, x, y, 20 + Math.sin(t * 4) * 1.2, 'rgba(110,231,165,0.35)');
+    A.rrect(ctx, x - 13, y - 16, 26, 32, 3, '#ffffff', C.ol, 2.5);
+    A.rect(ctx, x - 13, y - 16, 26, 7, C.blue);
+    for (let k = 0; k < 3; k++) A.line(ctx, x - 8, y - 2 + k * 6, x + 8, y - 2 + k * 6, '#9fb3c2', 2);
+    A.text(ctx, 'i', x + 12, y - 16, { size: 11, color: '#fff', stroke: C.green, strokeW: 6 });
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — hazards (amber/red identity), task stations (green identity), checkpoints, gates, signs.
+// PLACEHOLDER ART — each hazard/task type is one switch case, so approved artwork can replace it piece by piece.
+(function (H) {
+  'use strict';
+  const A = H.art, C = A.C;
+  const G = H.CFG.GROUND;
+
+  function amberPerimeter(ctx, x, w) {
+    A.stripes(ctx, x - 8, G + 1, w + 16, 9, C.amber, '#222', 10);
+    ctx.beginPath(); ctx.rect(x - 8, G + 1, w + 16, 9); ctx.strokeStyle = C.ol; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  function hardBarrier(ctx, x, y) {
+    A.poly(ctx, [x, y, x + 8, y - 30, x + 34, y - 30, x + 42, y]);
+    A.fillStroke(ctx, C.orange, C.ol, 2);
+    A.rect(ctx, x + 6, y - 20, 30, 7, '#fff');
+  }
+  function tapeLine(ctx, x1, x2, y, sag, t) {
+    ctx.save();
+    ctx.setLineDash([10, 10]);
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.quadraticCurveTo((x1 + x2) / 2, y + sag + Math.sin(t * 2) * 2, x2, y);
+    ctx.strokeStyle = C.red; ctx.lineWidth = 4; ctx.stroke();
+    ctx.lineDashOffset = 10; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.restore();
+  }
+  function post(ctx, x, h, col) { A.rect(ctx, x - 3, G - h, 6, h, col || '#e8eef2', C.ol, 1.5); }
+  function sparks(ctx, x, top, bottom, t, intensity) {
+    const n = 3;
+    for (let k = 0; k < n; k++) {
+      const phase = Math.floor(t * 14 + k * 3);
+      if ((phase + k) % 3 === 0 && intensity < 1) continue;
+      ctx.beginPath();
+      let px = x + (k - 1) * 30, py = bottom;
+      ctx.moveTo(px, py);
+      for (let s = 0; s < 7; s++) {
+        px = x + (k - 1) * 30 + (H.util.hash(phase * 7 + s + k * 31) - 0.5) * 60;
+        py -= (bottom - top) / 7;
+        ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#fff7a8'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+  }
+
+  // ------------------- hazards -------------------
+  A.drawHazard = function (ctx, hz, t) {
+    const x = hz.x, w = hz.w, done = hz.controlled;
+    switch (hz.type) {
+      case 'housekeeping': {
+        if (!done) {
+          amberPerimeter(ctx, x, w);
+          // tangled hose
+          ctx.beginPath();
+          ctx.moveTo(x + 5, G - 4);
+          for (let k = 0; k < 5; k++) ctx.bezierCurveTo(x + 20 + k * 22, G - 30, x + 40 + k * 22, G + 6, x + 30 + k * 22, G - 8);
+          ctx.strokeStyle = C.ol; ctx.lineWidth = 8; ctx.stroke();
+          ctx.strokeStyle = '#35b45a'; ctx.lineWidth = 5; ctx.stroke();
+          // scattered planks + bucket + cable
+          ctx.save(); ctx.translate(x + 70, G - 10); ctx.rotate(-0.35); A.rect(ctx, -40, -6, 80, 10, '#c98a4b', C.ol, 2); ctx.restore();
+          ctx.save(); ctx.translate(x + 50, G - 6); ctx.rotate(0.25); A.rect(ctx, -34, -5, 68, 9, '#b8783c', C.ol, 2); ctx.restore();
+          A.poly(ctx, [x + w - 34, G, x + w - 30, G - 28, x + w - 6, G - 28, x + w - 2, G]); A.fillStroke(ctx, '#2a64a8', C.ol, 2);
+          ctx.beginPath(); ctx.moveTo(x - 6, G - 3); ctx.quadraticCurveTo(x + 50, G - 20, x + w, G - 4);
+          ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.stroke();
+          post(ctx, x - 20, 70); A.warnTriangle(ctx, x - 20, G - 80, 13);
+        } else {
+          // neat: coiled hose, stacked planks
+          A.circle(ctx, x + 30, G - 16, 15, null, '#35b45a', 5);
+          A.circle(ctx, x + 30, G - 16, 9, null, '#35b45a', 5);
+          for (let k = 0; k < 3; k++) A.rect(ctx, x + 60, G - 10 - k * 10, 66, 9, '#c98a4b', C.ol, 2);
+        }
+        break;
+      }
+      case 'scaffold': {
+        const top = G - 230;
+        if (!done) amberPerimeter(ctx, x, w);
+        for (const sx of [x + 6, x + w - 12]) A.rect(ctx, sx, top, 6, G - top, '#a9b7c1', C.ol, 1.5);
+        // bent standard
+        ctx.beginPath(); ctx.moveTo(x + w / 2, G); ctx.quadraticCurveTo(x + w / 2 + 18, G - 110, x + w / 2, top);
+        ctx.strokeStyle = C.ol; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = '#a9b7c1'; ctx.lineWidth = 4; ctx.stroke();
+        for (let k = 1; k <= 3; k++) {
+          const yy = G - k * 75;
+          A.line(ctx, x, yy, x + w, yy, '#a9b7c1', 5);
+          // boards: some missing / tilted
+          if (k === 2) {
+            A.rect(ctx, x + 4, yy - 8, w * 0.35, 8, '#c98a4b', C.ol, 1.5);
+            ctx.save(); ctx.translate(x + w * 0.72, yy - 2); ctx.rotate(0.4); A.rect(ctx, -22, -4, 44, 8, '#c98a4b', C.ol, 1.5); ctx.restore();
+          } else A.rect(ctx, x + 4, yy - 8, w - 8, 8, '#c98a4b', C.ol, 1.5);
+        }
+        A.line(ctx, x + 8, G - 10, x + w - 10, G - 150, '#a9b7c1', 4);
+        // tag
+        A.rrect(ctx, x + w - 40, G - 140, 30, 40, 3, done ? C.red : '#ddd', C.ol, 2);
+        A.text(ctx, done ? 'DO NOT' : '?', x + w - 25, G - 126, { size: done ? 7 : 14, color: done ? '#fff' : '#777' });
+        if (done) {
+          A.text(ctx, 'USE', x + w - 25, G - 114, { size: 7, color: '#fff' });
+          tapeLine(ctx, x - 14, x + w + 14, G - 44, 6, t);
+          post(ctx, x - 14, 50, C.red); post(ctx, x + w + 14, 50, C.red);
+        }
+        break;
+      }
+      case 'excavation': {
+        const x2 = x + w;
+        if (!done) {
+          A.stripes(ctx, x - 70, G + 1, 66, 9, C.amber, '#222', 10);
+          A.stripes(ctx, x2 + 4, G + 1, 66, 9, C.amber, '#222', 10);
+          post(ctx, x - 24, 50, '#fff'); post(ctx, x2 + 24, 50, '#fff');
+          tapeLine(ctx, x - 24, x - 4, G - 44, 4, t);
+          // single cone = not a control
+          A.poly(ctx, [x - 60, G, x - 50, G - 30, x - 44, G - 30, x - 34, G]); A.fillStroke(ctx, C.orange, C.ol, 2);
+        } else {
+          hardBarrier(ctx, x - 46, G); hardBarrier(ctx, x2 + 4, G);
+        }
+        break;
+      }
+      case 'electrical': {
+        const cx = x + w / 2;
+        if (!done) amberPerimeter(ctx, x, w);
+        // junction box on post (behind walkway)
+        A.rect(ctx, cx - 4, G - 150, 8, 150, '#7d93a3', C.ol, 2);
+        A.rect(ctx, cx - 28, G - 196, 56, 56, '#c6d0d7', C.ol, 2.5);
+        A.warnTriangle(ctx, cx + 40, G - 186, 11, C.yellow);
+        if (!done) {
+          A.poly(ctx, [cx - 28, G - 196, cx - 52, G - 186, cx - 52, G - 150, cx - 28, G - 140]); A.fillStroke(ctx, '#aab7c0', C.ol, 2);
+          A.rect(ctx, cx - 22, G - 188, 44, 40, '#36424b');
+          for (let k = 0; k < 3; k++) A.line(ctx, cx - 14 + k * 14, G - 150, cx - 14 + k * 14, G - 176, ['#c0392b', '#222', '#d4a017'][k], 3);
+          // damaged cable across the walkway with exposed copper
+          ctx.beginPath(); ctx.moveTo(cx - 6, G - 140); ctx.quadraticCurveTo(cx - 60, G - 10, cx + 10, G - 4);
+          ctx.strokeStyle = '#222'; ctx.lineWidth = 6; ctx.stroke();
+          A.line(ctx, cx + 10, G - 4, cx + 26, G - 6, '#d98c3a', 4);
+          sparks(ctx, cx + 20, G - 230, G - 6, t, 0.8 + 0.2 * Math.sin(t * 9));
+        } else {
+          A.rect(ctx, cx - 26, G - 194, 52, 52, '#b8c4cc', C.ol, 2);
+          A.rect(ctx, cx - 6, G - 172, 12, 12, C.red, C.ol, 1.5);
+          ctx.beginPath(); ctx.arc(cx, G - 172, 6, Math.PI, 0); ctx.strokeStyle = '#555'; ctx.lineWidth = 2.5; ctx.stroke();
+          A.rrect(ctx, cx + 4, G - 162, 16, 22, 2, C.red, C.ol, 1.5);
+          A.text(ctx, 'LOTO', cx + 12, G - 152, { size: 5.5, color: '#fff' });
+          // cable protector ramp
+          A.poly(ctx, [x - 10, G, x + 10, G - 10, x + w - 10, G - 10, x + w + 10, G]); A.fillStroke(ctx, C.yellow, C.ol, 2);
+          A.stripes(ctx, x + 12, G - 9, w - 24, 6, C.yellow, '#222', 8);
+        }
+        break;
+      }
+      case 'spill': {
+        if (!done) {
+          amberPerimeter(ctx, x, w);
+          // tipped drum
+          ctx.save(); ctx.translate(x + 10, G - 18); ctx.rotate(-1.4);
+          A.rect(ctx, -18, -26, 36, 52, '#1d4c85', C.ol, 2.5);
+          A.rect(ctx, -18, -10, 36, 4, '#16395f');
+          ctx.restore();
+          // glossy oil pool
+          ctx.beginPath();
+          ctx.moveTo(x + 10, G - 2);
+          ctx.bezierCurveTo(x + 40, G - 12, x + w * 0.4, G - 9, x + w * 0.55, G - 7);
+          ctx.bezierCurveTo(x + w * 0.8, G - 11, x + w - 10, G - 6, x + w, G - 1);
+          ctx.lineTo(x + 10, G - 1); ctx.closePath();
+          A.fillStroke(ctx, '#2a241f', C.ol, 2);
+          A.ellipse(ctx, x + w / 2, G + 4, w / 2 + 4, 9, '#2a241f');
+          for (let k = 0; k < 5; k++) {
+            const sx = x + 40 + k * (w - 80) / 4, sh = (Math.sin(t * 2 + k) + 1) / 2;
+            A.ellipse(ctx, sx, G + 2, 18, 3, ['#7fd0ff', '#d08bff', '#ffd36b', '#7cffb8', '#ff9b7a'][k] + (sh > 0.5 ? 'cc' : '88'));
+          }
+          post(ctx, x + w + 26, 74); A.warnTriangle(ctx, x + w + 26, G - 86, 14);
+          A.text(ctx, 'SLIPPERY', x + w + 26, G - 60, { size: 9, color: C.ol, stroke: C.yellow, strokeW: 3 });
+        } else {
+          A.ellipse(ctx, x + w / 2, G + 4, w / 2 + 4, 9, '#5d5650');
+          for (let k = 0; k < Math.floor(w / 46); k++) A.rect(ctx, x + 8 + k * 46, G - 3, 40, 8, k % 2 ? '#eef2f4' : '#d6dde2', C.ol, 1.5);
+          A.rect(ctx, x - 30, G - 52, 36, 52, '#1d4c85', C.ol, 2.5);
+          for (const cxp of [x - 8, x + w + 8]) { A.poly(ctx, [cxp - 12, G, cxp - 4, G - 32, cxp + 4, G - 32, cxp + 12, G]); A.fillStroke(ctx, C.orange, C.ol, 2); A.rect(ctx, cxp - 7, G - 20, 14, 5, '#fff'); }
+        }
+        break;
+      }
+      case 'suspended_load': {
+        const cx = x + w / 2, crX = x + w + 590; // crawler crane parked beyond the sump, long boom over the load
+        // mobile crane body (behind the walkway)
+        A.shadow(ctx, crX + 60, G + 2, 90, 8);
+        A.rrect(ctx, crX, G - 40, 150, 34, 8, C.yellow, C.ol, 2.5);
+        A.circle(ctx, crX + 26, G - 8, 12, '#333', C.ol, 2); A.circle(ctx, crX + 122, G - 8, 12, '#333', C.ol, 2);
+        A.rect(ctx, crX + 20, G - 80, 70, 40, C.yellowDeep, C.ol, 2.5);
+        A.rect(ctx, crX + 60, G - 74, 24, 22, '#a9e1ff', C.ol, 2);
+        const tipX = done ? x + 40 : cx, tipY = 40;
+        A.poly(ctx, [crX + 30, G - 74, tipX - 6, tipY, tipX + 6, tipY + 10, crX + 50, G - 66]); A.fillStroke(ctx, C.yellow, C.ol, 2.5);
+        if (!done) {
+          // red exclusion zone the player must not enter (no barricade yet)
+          ctx.save(); ctx.globalAlpha = 0.55; A.stripes(ctx, x, G + 1, w, 10, C.red, '#fff', 10); ctx.restore();
+          const sway = Math.sin(t * 1.3) * 10;
+          const ly = G - 270;
+          A.line(ctx, tipX, tipY + 6, cx + sway, ly - 40, '#333', 2.5);
+          A.line(ctx, cx + sway, ly - 40, cx + sway - 50, ly, '#555', 2);
+          A.line(ctx, cx + sway, ly - 40, cx + sway + 50, ly, '#555', 2);
+          A.rect(ctx, cx + sway - 6, ly - 48, 12, 10, C.red, C.ol, 1.5);
+          A.rrect(ctx, cx + sway - 70, ly, 140, 40, 16, '#c9d3da', C.ol, 2.5);
+          A.rect(ctx, cx + sway - 76, ly + 4, 16, 32, '#9fb0bc', C.ol, 2);
+          A.text(ctx, '8 t', cx + sway, ly + 20, { size: 13, color: C.ol });
+          post(ctx, x - 24, 74, C.red); A.warnTriangle(ctx, x - 24, G - 86, 14);
+        } else {
+          // load landed on cribbing; barricade chains; walkway clear
+          const lx = x + 40;
+          A.line(ctx, tipX, tipY + 6, lx, G - 70, '#333', 2.5);
+          A.rect(ctx, lx - 60, G - 20, 26, 20, '#c98a4b', C.ol, 2); A.rect(ctx, lx + 34, G - 20, 26, 20, '#c98a4b', C.ol, 2);
+          A.rrect(ctx, lx - 70, G - 60, 140, 40, 16, '#c9d3da', C.ol, 2.5);
+          for (let k = 0; k < 3; k++) { A.poly(ctx, [x + 110 + k * 50, G, x + 118 + k * 50, G - 24, x + 124 + k * 50, G - 24, x + 132 + k * 50, G]); A.fillStroke(ctx, '#2fbf71', C.ol, 1.5); }
+        }
+        break;
+      }
+      case 'rotating': {
+        const bx = x + 10;
+        if (!done) amberPerimeter(ctx, x, w);
+        A.rect(ctx, bx - 10, G - 24, w, 24, '#9aa8b2', C.ol, 2);
+        A.rrect(ctx, bx, G - 78, 56, 54, 8, '#2a64a8', C.ol, 2.5);
+        for (let k = 0; k < 4; k++) A.line(ctx, bx + 8, G - 70 + k * 12, bx + 48, G - 70 + k * 12, '#1d4c85', 2);
+        A.circle(ctx, bx + 108, G - 52, 26, '#3f9a6b', C.ol, 2.5);
+        // coupling
+        const cxx = bx + 70, cy = G - 52;
+        A.rect(ctx, cxx - 6, cy - 14, 26, 28, '#c4ccd2', C.ol, 2);
+        const spin = done ? 0 : t * 18;
+        ctx.save(); ctx.beginPath(); ctx.rect(cxx - 6, cy - 14, 26, 28); ctx.clip();
+        for (let k = 0; k < 5; k++) {
+          const yy = cy - 14 + (((k * 10 + spin * 6) % 50) + 50) % 50 - 10;
+          A.rect(ctx, cxx - 6, yy, 26, 4, '#5f7889');
+        }
+        ctx.restore();
+        if (!done) {
+          A.text(ctx, '⟳', cxx + 7, cy - 26, { size: 18, color: C.red, stroke: '#fff', strokeW: 3 });
+          A.rect(ctx, bx + 20, G - 8, 34, 6, '#fff3', null);
+          // removed guard lying on floor
+          ctx.save(); ctx.translate(bx + w - 10, G - 6); ctx.rotate(0.2); A.rect(ctx, -18, -8, 36, 12, C.yellow, C.ol, 1.5); ctx.restore();
+        } else {
+          // mesh guard fitted
+          A.rrect(ctx, cxx - 12, cy - 22, 38, 44, 6, 'rgba(255,212,59,0.55)', C.ol, 2.5);
+          for (let k = -10; k < 26; k += 6) A.line(ctx, cxx + k, cy - 22, cxx + k, cy + 22, '#b08a00', 1);
+        }
+        break;
+      }
+    }
+  };
+
+  A.drawHazardLabel = function (ctx, hz, t, near) {
+    const top = { scaffold: G - 262, electrical: G - 250, suspended_load: G - 330, excavation: G - 120, spill: G - 120, housekeeping: G - 110, rotating: G - 120 }[hz.type] || G - 130;
+    const cx = hz.type === 'excavation' ? hz.x + hz.w / 2 : hz.x + hz.w / 2;
+    if (hz.controlled) {
+      A.pill(ctx, '✔ ' + H.HAZARDS[hz.type].label + ' — CONTROLLED', cx, top, '#e6f8ee', '#1d7a47', '#1d7a47');
+    } else if (hz.pending) {
+      A.pill(ctx, '⏳ CONTROL AGREED — FINISH TASK', cx, top, C.amber, C.ol);
+    } else {
+      const flash = Math.floor(t * 3) % 2 === 0;
+      A.pill(ctx, '⚠ HAZARD', cx, top, flash ? C.amber : '#ff8a1e', C.ol);
+      if (near) A.pill(ctx, 'E — REPORT', cx, top - 30, C.navy, C.amber, C.amber);
+    }
+  };
+
+  // ------------------- task stations -------------------
+  A.drawTask = function (ctx, tk, t) {
+    const x = tk.x;
+    // green ground ring + beacon = task identity
+    const pulse = (Math.sin(t * 3) + 1) / 2;
+    A.ellipse(ctx, x, G + 4, 62 + pulse * 6, 11 + pulse, tk.done ? 'rgba(47,191,113,0.25)' : 'rgba(47,191,113,0.4)', C.green, 3);
+    A.rect(ctx, x + 50, G - 150, 6, 150, '#d9e3ea', C.ol, 1.5);
+    A.rrect(ctx, x + 44, G - 170, 18, 20, 6, tk.done ? '#9ff0c4' : (Math.floor(t * 4) % 2 ? C.green : '#7ff2b5'), C.ol, 2);
+    switch (tk.type) {
+      case 'ppe_station': {
+        A.rect(ctx, x - 46, G - 120, 80, 120, '#eef3f6', C.ol, 2.5);
+        A.rect(ctx, x - 46, G - 120, 80, 22, C.green, C.ol, 2.5);
+        A.text(ctx, 'PPE', x - 6, G - 109, { size: 12, color: '#fff' });
+        A.line(ctx, x - 6, G - 98, x - 6, G, C.ol, 2);
+        A.drawPPEIcon(ctx, 'hardhat', x - 26, G - 78, 0.55);
+        A.drawPPEIcon(ctx, 'vest', x + 14, G - 76, 0.55);
+        A.drawPPEIcon(ctx, 'boots', x - 26, G - 36, 0.55);
+        A.drawPPEIcon(ctx, 'goggles', x + 14, G - 38, 0.55);
+        break;
+      }
+      case 'hearing_station': {
+        A.rect(ctx, x - 4, G - 120, 8, 120, '#d9e3ea', C.ol, 2);
+        A.circle(ctx, x, G - 138, 32, '#1f6fc2', C.ol, 2.5);
+        A.drawPPEIcon(ctx, 'hearing', x, G - 136, 0.9);
+        A.rrect(ctx, x - 42, G - 92, 84, 20, 4, '#fff', C.ol, 2);
+        A.text(ctx, 'EARS ON', x, G - 82, { size: 11, color: '#1f6fc2' });
+        break;
+      }
+      case 'excavation_inspection':
+      case 'lifting_plan':
+      case 'handback': {
+        A.rect(ctx, x - 30, G - 80, 6, 80, '#7d93a3', C.ol, 1.5);
+        A.rect(ctx, x + 24, G - 80, 6, 80, '#7d93a3', C.ol, 1.5);
+        A.rect(ctx, x - 44, G - 140, 88, 66, '#ffffff', C.ol, 2.5);
+        A.rect(ctx, x - 44, G - 140, 88, 14, C.green, C.ol, 2);
+        const title = { excavation_inspection: 'INSPECTION', lifting_plan: 'LIFT PLAN', handback: 'PERMITS' }[tk.type];
+        A.text(ctx, title, x, G - 133, { size: 9, color: '#fff' });
+        for (let k = 0; k < 4; k++) {
+          A.rect(ctx, x - 36, G - 120 + k * 11, 7, 7, '#fff', C.ol, 1.2);
+          if (tk.done) A.line(ctx, x - 35, G - 116 + k * 11, x - 30, G - 121 + k * 11, C.green, 2);
+          A.line(ctx, x - 24, G - 116 + k * 11, x + 34, G - 116 + k * 11, '#9fb3c2', 2);
+        }
+        if (tk.type === 'lifting_plan') { A.line(ctx, x + 20, G - 76, x + 40, G - 150, C.yellowDeep, 3); }
+        break;
+      }
+      case 'loto': {
+        A.rect(ctx, x - 48, G - 150, 92, 100, '#eef3f6', C.ol, 2.5);
+        A.rect(ctx, x - 48, G - 150, 92, 18, C.green, C.ol, 2);
+        A.text(ctx, 'LOCKOUT', x - 2, G - 141, { size: 10, color: '#fff' });
+        for (let k = 0; k < 4; k++) {
+          const lx = x - 34 + k * 22;
+          const has = !tk.done || k !== 0;
+          if (has) {
+            ctx.beginPath(); ctx.arc(lx, G - 114, 5, Math.PI, 0); ctx.strokeStyle = '#555'; ctx.lineWidth = 2.5; ctx.stroke();
+            A.rrect(ctx, lx - 7, G - 114, 14, 14, 2, C.red, C.ol, 1.5);
+          }
+          A.rect(ctx, lx - 6, G - 92, 12, 18, '#fff7c2', C.ol, 1.2);
+        }
+        A.rect(ctx, x - 6, G - 50, 8, 50, '#7d93a3', C.ol, 1.5);
+        break;
+      }
+      case 'spill_response': {
+        A.rrect(ctx, x - 40, G - 96, 74, 92, 6, C.yellow, C.ol, 2.5);
+        A.rect(ctx, x - 44, G - 102, 82, 12, '#f2b705', C.ol, 2);
+        A.text(ctx, 'SPILL', x - 3, G - 66, { size: 13, color: C.ol });
+        A.text(ctx, 'KIT', x - 3, G - 50, { size: 13, color: C.ol });
+        A.circle(ctx, x - 28, G - 4, 6, '#333', C.ol, 1.5); A.circle(ctx, x + 22, G - 4, 6, '#333', C.ol, 1.5);
+        break;
+      }
+      case 'fire_response': {
+        A.rect(ctx, x - 50, G - 160, 90, 160, '#c8342a', C.ol, 2.5);
+        A.rect(ctx, x - 44, G - 154, 78, 18, '#fff', C.ol, 1.5);
+        A.text(ctx, 'FIRE POINT', x - 5, G - 145, { size: 10, color: '#c8342a' });
+        A.rrect(ctx, x - 40, G - 128, 30, 30, 4, '#e8453c', '#fff', 2.5);
+        A.rect(ctx, x - 34, G - 122, 18, 18, '#fff');
+        A.rrect(ctx, x + 2, G - 120, 22, 64, 8, '#e8453c', C.ol, 2);
+        A.rect(ctx, x + 2, G - 100, 22, 14, '#fff');
+        A.rect(ctx, x + 8, G - 130, 10, 10, '#222');
+        break;
+      }
+    }
+  };
+  A.drawTaskLabel = function (ctx, tk, t, near) {
+    const top = G - 205;
+    const def = H.TASKS[tk.type];
+    if (tk.done) {
+      A.check(ctx, tk.x, top - 4, 16, t);
+      A.pill(ctx, '✔ ' + def.name + ' COMPLETE', tk.x, top - 34, '#e6f8ee', '#1d7a47', '#1d7a47');
+    } else {
+      A.pill(ctx, '✚ TASK: ' + def.name, tk.x, top, C.green, '#fff', '#16804a');
+      if (near) A.pill(ctx, 'E — INTERACT', tk.x, top - 30, C.navy, C.greenLight, C.green);
+    }
+  };
+
+  // ------------------- checkpoints, gates, finish, signs, vents -------------------
+  A.drawCheckpoint = function (ctx, cp, t) {
+    const x = cp.x;
+    A.rect(ctx, x - 14, G - 6, 28, 6, '#7d93a3', C.ol, 2);
+    A.rect(ctx, x - 3, G - 150, 6, 146, '#e8eef2', C.ol, 2);
+    A.circle(ctx, x, G - 152, 6, C.yellow, C.ol, 2);
+    const wave = Math.sin(t * 4) * 4;
+    ctx.beginPath();
+    ctx.moveTo(x + 3, G - 144);
+    ctx.quadraticCurveTo(x + 30, G - 152 + wave, x + 58, G - 140 + wave * 0.5);
+    ctx.lineTo(x + 58, G - 110 + wave * 0.5);
+    ctx.quadraticCurveTo(x + 30, G - 122 + wave, x + 3, G - 114);
+    ctx.closePath();
+    A.fillStroke(ctx, cp.reached ? C.green : C.navy, C.ol, 2);
+    if (cp.reached) A.text(ctx, '✔', x + 30, G - 129 + wave * 0.6, { size: 16, color: '#fff' });
+    else A.text(ctx, 'CP', x + 30, G - 129 + wave * 0.6, { size: 12, color: C.yellow });
+  };
+  A.drawGate = function (ctx, g, t) {
+    const x = g.x, h = 230;
+    A.rect(ctx, x - 14, G - h - 20, 12, h + 20, '#7d93a3', C.ol, 2);
+    A.rect(ctx, x + 32, G - h - 20, 12, h + 20, '#7d93a3', C.ol, 2);
+    A.stripes(ctx, x - 14, G - h - 34, 58, 16, C.yellow, '#222', 9);
+    ctx.beginPath(); ctx.rect(x - 14, G - h - 34, 58, 16); ctx.strokeStyle = C.ol; ctx.lineWidth = 2; ctx.stroke();
+    const lift = g.open * (h - 20);
+    const py = G - h + 4 - lift;
+    A.rect(ctx, x - 2, py, 34, h - 4, 'rgba(160,180,195,0.55)', C.ol, 2.5);
+    ctx.save(); ctx.beginPath(); ctx.rect(x - 2, py, 34, h - 4); ctx.clip();
+    for (let k = -40; k < h; k += 12) { A.line(ctx, x - 2, py + k, x + 32, py + k + 34, '#6f8597', 1.2); A.line(ctx, x + 32, py + k, x - 2, py + k + 34, '#6f8597', 1.2); }
+    ctx.restore();
+    A.circle(ctx, x + 15, G - h - 46, 8, g.open > 0.5 ? C.green : (Math.floor(t * 3) % 2 ? C.red : '#a52a1f'), C.ol, 2);
+  };
+  A.drawGateLabel = function (ctx, g) {
+    if (g.open >= 1) return;
+    A.pill(ctx, '⛔ ' + g.label, g.x + 15, G - 300, '#ffffff', C.red, C.red);
+  };
+  A.drawFinish = function (ctx, f, t, active) {
+    const x = f.x;
+    if (f.kind === 'muster') {
+      A.ellipse(ctx, x + 40, G + 4, 110, 12, active ? 'rgba(47,191,113,0.45)' : 'rgba(47,191,113,0.2)', C.green, 3);
+      A.rect(ctx, x + 36, G - 170, 8, 170, '#e8eef2', C.ol, 2);
+      A.rect(ctx, x - 14, G - 240, 108, 80, C.green, C.ol, 3);
+      // assembly-point pictogram: four people + arrows
+      for (let k = 0; k < 4; k++) {
+        const px = x + 8 + (k % 2) * 60, py = G - 222 + Math.floor(k / 2) * 36;
+        A.circle(ctx, px, py, 5, '#fff');
+        A.rect(ctx, px - 4, py + 6, 8, 12, '#fff');
+      }
+      A.circle(ctx, x + 40, G - 200, 10, '#fff');
+      A.rect(ctx, x + 34, G - 188, 12, 18, '#fff');
+      A.rect(ctx, x - 14, G - 158, 108, 20, '#fff', C.ol, 2);
+      A.text(ctx, 'MUSTER POINT', x + 40, G - 148, { size: 12, color: '#1d7a47' });
+    } else {
+      A.ellipse(ctx, x + 40, G + 4, 90, 11, active ? 'rgba(47,191,113,0.45)' : 'rgba(47,191,113,0.2)', C.green, 3);
+      A.rect(ctx, x + 10, G - 90, 60, 90, active ? '#7ff2b5' : '#d6dfe5', C.ol, 2.5);
+      A.rect(ctx, x + 10, G - 112, 60, 20, C.green, C.ol, 2);
+      A.text(ctx, 'EXIT', x + 40, G - 102, { size: 12, color: '#fff' });
+    }
+    const label = active ? '★ FINISH — WALK IN' : (f.kind === 'muster' ? 'MUSTER POINT' : 'CONTROL ROOM');
+    A.pill(ctx, label, x + 40, G - 270, active ? C.green : '#e6f8ee', active ? '#fff' : '#1d7a47', '#1d7a47');
+  };
+  A.drawSign = function (ctx, s) {
+    const x = s.x;
+    ctx.font = '800 13px system-ui, "Segoe UI", sans-serif';
+    const label = (H.isTouch && s.touchText) || s.text;
+    const w = Math.max(90, ctx.measureText(label).width + 22);
+    A.rect(ctx, x - 3, G - 96, 6, 96, '#d9e3ea', C.ol, 1.5);
+    const bg = s.kind === 'warn' ? C.yellow : s.kind === 'info' ? C.green : '#1f5f99';
+    const fg = s.kind === 'warn' ? C.ol : '#fff';
+    A.rrect(ctx, x - w / 2, G - 134, w, 36, 6, bg, C.ol, 2.5);
+    if (s.kind === 'warn') A.stripes(ctx, x - w / 2 + 3, G - 104, w - 6, 4, C.yellow, '#222', 6);
+    A.text(ctx, label, x, G - 117, { size: 13, color: fg });
+  };
+  A.drawVent = function (ctx, v, t) {
+    const x = v.x, cx = x + v.w / 2, py = G - 270;
+    for (const sx of [x - 130, x + v.w + 124]) { A.rect(ctx, sx, py - 6, 8, G - py + 6, '#3f78a8', C.ol, 2); A.rect(ctx, sx - 10, py - 4, 28, 6, '#3f78a8', C.ol, 1.5); }
+    A.rect(ctx, x - 140, py - 18, v.w + 280, 18, '#c3ccd2', C.ol, 2.5);
+    A.rect(ctx, cx - 10, py, 20, 22, '#8aa0b0', C.ol, 2);
+    A.rect(ctx, cx - 14, py + 20, 28, 6, '#5f7889', C.ol, 1.5);
+    A.rect(ctx, x + v.w + 10, py - 60, 6, 42, '#d9e3ea', C.ol, 1.5);
+    const col = v.state === 'warn' ? (Math.floor(t * 10) % 2 ? C.amber : '#ffe08a') : v.state === 'on' ? C.red : C.green;
+    A.rrect(ctx, x + v.w + 3, py - 78, 20, 20, 6, col, C.ol, 2);
+    if (v.state === 'on') {
+      for (let k = 0; k < 9; k++) {
+        const p = ((t * 2.2 + k / 9) % 1);
+        const yy = py + 26 + p * (G - py - 30);
+        A.circle(ctx, cx + Math.sin(k * 2.1 + t * 6) * (6 + p * 18), yy, 12 + p * 16, 'rgba(255,255,255,0.85)', 'rgba(170,200,215,0.9)', 1.5);
+      }
+    } else if (v.state === 'warn') {
+      A.circle(ctx, cx, py + 32, 6, 'rgba(255,255,255,0.8)');
+    }
+    A.stripes(ctx, x, G + 1, v.w, 9, v.state === 'off' ? '#9fd8b8' : C.amber, '#222', 10);
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — level runtime: builds solids/platforms/objects from level data and advances them.
+(function (H) {
+  'use strict';
+  const G = H.CFG.GROUND;
+
+  function smooth(p) { return p * p * (3 - 2 * p); }
+
+  class Mover {
+    constructor(d) {
+      Object.assign(this, d);
+      this.x0 = d.x; this.y0 = d.y;
+      this.topY = d.axis === 'y' ? Math.min(d.y, d.y + d.dist) : d.y;
+      this.cycle = 2 * (d.move + d.wait);
+      this.prevX = d.x; this.prevY = d.y; this.dx = 0; this.dy = 0;
+      this.h = 12; this.oneway = true; this.isMover = true;
+      this.warning = false; this.moving = false;
+    }
+    update(time) {
+      const p = time % this.cycle, w = this.wait, m = this.move;
+      let f, warnLeft = Infinity;
+      if (p < w) { f = 0; warnLeft = w - p; this.moving = false; }
+      else if (p < w + m) { f = smooth((p - w) / m); this.moving = true; }
+      else if (p < 2 * w + m) { f = 1; warnLeft = 2 * w + m - p; this.moving = false; }
+      else { f = 1 - smooth((p - 2 * w - m) / m); this.moving = true; }
+      this.warning = warnLeft < 0.6;
+      this.prevX = this.x; this.prevY = this.y;
+      if (this.axis === 'y') this.y = this.y0 + this.dist * f;
+      else this.x = this.x0 + this.dist * f;
+      this.dx = this.x - this.prevX; this.dy = this.y - this.prevY;
+    }
+  }
+
+  H.World = class World {
+    constructor(level, state) {
+      this.level = level;
+      this.width = level.width;
+      this.time = 0;
+      this.popups = [];
+      this.sparkles = [];
+
+      // Ground segments between gaps.
+      const gaps = (level.groundGaps || []).slice().sort((a, b) => a.x0 - b.x0);
+      this.gaps = gaps;
+      this.groundSegs = [];
+      let x = -400;
+      for (const g of gaps) { this.groundSegs.push([x, g.x0]); x = g.x1; }
+      this.groundSegs.push([x, level.width + 400]);
+      this.staticSolids = this.groundSegs.map(([a, b]) => ({ x: a, y: G, w: b - a, h: 400, kind: 'ground' }));
+      for (const s of level.solids) this.staticSolids.push(Object.assign({}, s));
+      // invisible world bounds
+      this.staticSolids.push({ x: -100, y: -1000, w: 100, h: 2000, kind: 'wall' });
+      this.staticSolids.push({ x: level.width, y: -1000, w: 100, h: 2000, kind: 'wall' });
+
+      this.catwalks = level.catwalks.map((c) => ({ x: c.x, y: c.y, w: c.w, h: 12, oneway: true }));
+      this.movers = level.movers.map((m) => new Mover(m));
+
+      this.hazards = level.hazards.map((h) => {
+        const rec = state.hazards[h.id] || {};
+        const hz = Object.assign({}, h, { controlled: !!rec.controlled, pending: !!rec.pending });
+        // Interaction zone (where "E — REPORT" appears) and incident core.
+        const pad = h.blocking ? 230 : 70;
+        hz.zone = { x: h.x - pad, y: G - 320, w: h.w + pad * 2, h: 330 };
+        if (h.type === 'spill') hz.core = { x: h.x + 6, y: G - 24, w: h.w - 12, h: 26 };
+        else if (h.type === 'electrical') hz.core = { x: h.x, y: G - 250, w: h.w, h: 252 };
+        else if (h.type === 'suspended_load') hz.core = { x: h.x, y: -200, w: h.w, h: G + 202 };
+        else hz.core = null;
+        return hz;
+      });
+      this.tasks = level.tasks.map((t) => Object.assign({}, t, {
+        done: !!(state.tasks[t.id] && state.tasks[t.id].done),
+        zone: { x: t.x - 80, y: G - 220, w: 160, h: 222 }, reminded: false
+      }));
+      this.gates = level.gates.map((g) => Object.assign({}, g, { open: state.tasks[g.requires] && state.tasks[g.requires].done ? 1 : 0 }));
+      this.checkpoints = level.checkpoints.map((c, i) => ({ x: c.x, i, reached: state.cpsReached.includes(i) }));
+      this.ppe = level.ppe.filter((p) => !state.ppe.has(p.id)).map((p) => Object.assign({}, p));
+      this.bonuses = level.bonuses.filter((b) => !state.bonuses.includes(b.id)).map((b) => Object.assign({}, b));
+      this.vents = (level.vents || []).map((v) => Object.assign({ state: 'off' }, v, {
+        core: { x: v.x, y: G - 250, w: v.w, h: 252 }
+      }));
+      this.finish = Object.assign({}, level.finish, { zone: { x: level.finish.x - 10, y: G - 220, w: 120, h: 222 } });
+    }
+
+    update(dt) {
+      this.time += dt;
+      for (const m of this.movers) m.update(this.time);
+      for (const g of this.gates) {
+        if (g.target === 1 && g.open < 1) g.open = Math.min(1, g.open + dt * 0.9);
+      }
+      for (const v of this.vents) {
+        const cyc = v.on + v.off, p = (this.time + v.offset) % cyc;
+        v.state = p < v.on ? 'on' : (p > cyc - v.warn ? 'warn' : 'off');
+      }
+      for (const p of this.popups) p.t += dt;
+      this.popups = this.popups.filter((p) => p.t < 1.4);
+      for (const s of this.sparkles) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 300 * dt; }
+      this.sparkles = this.sparkles.filter((s) => s.t < 0.7);
+    }
+
+    // Blocking geometry for collision.
+    solids() {
+      const out = this.staticSolids.slice();
+      for (const g of this.gates) if (g.open < 0.85) out.push({ x: g.x - 2, y: G - 240, w: 34, h: 240, kind: 'gate' });
+      for (const b of this.bridges()) out.push(b);
+      return out;
+    }
+    oneways() { return this.catwalks.concat(this.movers); }
+    bridges() {
+      const out = [];
+      for (const hz of this.hazards) {
+        if (hz.type === 'excavation' && hz.controlled) out.push({ x: hz.x - 4, y: G, w: hz.w + 8, h: 14, kind: 'bridge' });
+      }
+      return out;
+    }
+    openGatesFor(taskId) {
+      for (const g of this.gates) if (g.requires === taskId) g.target = 1;
+    }
+    popup(x, y, text, color) { this.popups.push({ x, y, text, color: color || '#fff', t: 0 }); }
+    burst(x, y, color, n) {
+      for (let i = 0; i < (n || 12); i++) {
+        const a = Math.random() * Math.PI * 2, s = 80 + Math.random() * 160;
+        this.sparkles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, t: 0, c: color || '#ffd43b' });
+      }
+    }
+    zoneAt(x) {
+      const zs = this.level.zones;
+      for (let i = 0; i < zs.length; i++) if (x >= zs[i].x0 && x < zs[i].x1) return i;
+      return zs.length - 1;
+    }
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — player controller + platform physics (delta-time, AABB, one-way and moving platforms).
+(function (H) {
+  'use strict';
+  const CFG = H.CFG;
+
+  H.Player = class Player {
+    constructor(x) {
+      this.w = CFG.PLAYER_W; this.h = CFG.PLAYER_H;
+      this.reset(x);
+      this.walk = 0; this.facing = 1; this.blinkT = 2;
+    }
+    reset(x, y) {
+      this.x = x - this.w / 2;
+      this.y = (y === undefined ? CFG.GROUND : y) - this.h;
+      this.vx = 0; this.vy = 0;
+      this.onGround = true; this.standing = null;
+      this.coyote = 0; this.jumpBuf = 0; this.invuln = 0;
+    }
+    get cx() { return this.x + this.w / 2; }
+    get bottom() { return this.y + this.h; }
+    rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
+
+    update(dt, world, input, frozen) {
+      const left = !frozen && input.isDown('left'), right = !frozen && input.isDown('right');
+      const sprint = input.isDown('sprint');
+      const dir = (right ? 1 : 0) - (left ? 1 : 0);
+      const maxV = sprint ? CFG.SPRINT : CFG.MOVE;
+      const accel = this.onGround ? CFG.ACCEL_GROUND : CFG.ACCEL_AIR;
+      const target = dir * maxV;
+      if (this.vx < target) this.vx = Math.min(target, this.vx + accel * dt);
+      else if (this.vx > target) this.vx = Math.max(target, this.vx - accel * dt);
+      if (dir) this.facing = dir;
+
+      // jump buffering + coyote time
+      if (!frozen && input.wasPressed('jump')) this.jumpBuf = CFG.JUMP_BUFFER;
+      else this.jumpBuf = Math.max(0, this.jumpBuf - dt);
+      this.coyote = this.onGround ? CFG.COYOTE : Math.max(0, this.coyote - dt);
+      let jumped = false;
+      if (this.jumpBuf > 0 && this.coyote > 0) {
+        this.vy = -CFG.JUMP_V; this.jumpBuf = 0; this.coyote = 0;
+        this.onGround = false; this.standing = null; jumped = true;
+      }
+      // variable jump height
+      if (this.vy < 0 && !input.isDown('jump')) this.vy += CFG.GRAVITY * 1.4 * dt;
+      this.vy = Math.min(this.vy + CFG.GRAVITY * dt, 1500);
+
+      // ride moving platforms
+      if (this.standing && this.standing.isMover) {
+        this.x += this.standing.dx;
+        this.y = this.standing.y - this.h;
+      }
+
+      const solids = world.solids();
+      // ---- X axis ----
+      this.x += this.vx * dt;
+      for (const s of solids) {
+        if (H.util.overlap(this, s)) {
+          if (this.vx > 0 || (this.vx === 0 && this.cx < s.x + s.w / 2)) this.x = s.x - this.w;
+          else this.x = s.x + s.w;
+          this.vx = 0;
+        }
+      }
+      // ---- Y axis ----
+      const prevBottom = this.bottom, prevTop = this.y;
+      this.y += this.vy * dt;
+      const wasGround = this.onGround;
+      this.onGround = false; this.standing = null;
+      for (const s of solids) {
+        if (!H.util.overlap(this, s)) continue;
+        if (this.vy >= 0 && prevBottom <= s.y + 1) {
+          this.y = s.y - this.h; this.vy = 0; this.onGround = true; this.standing = s;
+        } else if (this.vy < 0 && prevTop >= s.y + s.h - 1) {
+          this.y = s.y + s.h; this.vy = 0;
+        } else {
+          // embedded (e.g. a gate closed on us): push out horizontally
+          if (this.cx < s.x + s.w / 2) this.x = s.x - this.w; else this.x = s.x + s.w;
+        }
+      }
+      if (this.vy >= 0) {
+        for (const p of world.oneways()) {
+          const top = p.y, prevTopP = p.isMover ? p.prevY : p.y;
+          if (this.x + this.w <= p.x + 2 || this.x >= p.x + p.w - 2) continue;
+          if (prevBottom <= Math.max(prevTopP, top) + 2 && this.bottom >= top) {
+            this.y = top - this.h; this.vy = 0; this.onGround = true; this.standing = p;
+          }
+        }
+      }
+      // animation
+      if (this.onGround) this.walk += Math.abs(this.vx) * dt * 0.055;
+      this.invuln = Math.max(0, this.invuln - dt);
+      this.blinkT -= dt; if (this.blinkT < -0.12) this.blinkT = 2 + Math.random() * 2.5;
+      return { jumped, landed: !wasGround && this.onGround };
+    }
+
+    draw(ctx, ppe, time) {
+      const hurt = this.invuln > 0 && Math.floor(time * 12) % 2 === 0;
+      H.art.drawPlayer(ctx, this.cx, this.bottom, {
+        facing: this.facing, walk: this.walk, air: !this.onGround, vy: this.vy,
+        speed: Math.abs(this.vx), ppe, time, blink: this.blinkT < 0, hurt
+      });
+    }
+  };
+
+  H.Camera = class Camera {
+    constructor() { this.x = 0; this.look = 0; }
+    follow(player, worldW, dt, snap) {
+      const VW = CFG.VIEW_W;
+      this.look = H.util.lerp(this.look, player.facing * 130, Math.min(1, dt * 2.5));
+      const target = H.util.clamp(player.cx + this.look - VW * 0.45, 0, worldW - VW);
+      this.x = snap ? target : H.util.lerp(this.x, target, Math.min(1, dt * 6));
+      this.x = H.util.clamp(this.x, 0, worldW - VW);
+    }
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — mission state, scoring, safety rating, medals, debrief and checkpoint snapshots.
+// Scoring rewards safe decisions and thorough inspection; time is a small capped bonus only.
+(function (H) {
+  'use strict';
+
+  const PTS = {
+    ppe: [50, 10], ppeBonus: [100, 25], bonusNote: [150, 0],
+    identifyFirst: [100, 20], controlFirst: [150, 30], stageRetry: [25, 5],
+    task: [250, 60], checkpoint: [50, 10], timed: [200, 50], complete: [500, 100]
+  };
+  const PENALTY = { wrong: 5, incident: 15, missedHazard: 8 };
+  H.PTS = PTS;
+
+  const M = H.Mission = {
+    newState(level, profile) {
+      const ppe = new Set();
+      if (level.carryPPE && profile) (profile.ppeOwned || []).forEach((p) => ppe.add(p));
+      return {
+        levelId: level.id, score: 0, xp: 0, lives: H.CFG.LIVES, time: 0,
+        ppe, carried: Array.from(ppe), hazards: {}, tasks: {}, bonuses: [], cpsReached: [0], cpIndex: 0,
+        decisions: { total: 0, firstTry: 0 }, wrongLog: [], incidents: [], penalty: 0,
+        fireStarted: false, timed: { active: false, left: 0, done: false, success: false }
+      };
+    },
+    add(state, pair, world, x, y, label) {
+      state.score += pair[0]; state.xp += pair[1];
+      if (world && label !== false) world.popup(x, y, '+' + pair[0] + (label ? ' ' + label : ''), '#ffd43b');
+    },
+    // A decision stage was resolved. wrongPicks = wrong options chosen before the right one.
+    recordStage(state, context, stage, wrongPicks) {
+      state.decisions.total += 1;
+      if (!wrongPicks.length) state.decisions.firstTry += 1;
+      for (const w of wrongPicks) {
+        state.penalty += PENALTY.wrong;
+        state.wrongLog.push({ context, q: stage.q, chosen: w.t, correct: M.correctText(stage), why: w.why || stage.why || '' });
+      }
+    },
+    correctText(stage) {
+      if (stage.kind === 'choice') return stage.options.find((o) => o.ok).t;
+      if (stage.kind === 'sequence') return stage.steps.join(' → ');
+      return stage.options.filter((o) => o.ok).map((o) => o.t).join('; ');
+    },
+    recordIncident(state, cause, lesson, zone) {
+      state.penalty += PENALTY.incident;
+      state.incidents.push({ cause, lesson, zone });
+      state.score = Math.max(0, state.score - 100);
+    },
+    accuracy(state) {
+      return state.decisions.total ? Math.round(100 * state.decisions.firstTry / state.decisions.total) : 100;
+    },
+    rating(state, world, final) {
+      let p = state.penalty;
+      if (final) p += M.missedHazards(state, world).length * PENALTY.missedHazard;
+      return Math.max(0, Math.min(100, 100 - p));
+    },
+    missedHazards(state, world) {
+      return world.hazards.filter((h) => !(state.hazards[h.id] && state.hazards[h.id].controlled));
+    },
+    medal(rating, state) {
+      if (rating >= 90 && state.incidents.length === 0) return 'gold';
+      if (rating >= 75) return 'silver';
+      if (rating >= 55) return 'bronze';
+      return 'none';
+    },
+    finalize(state, world, level) {
+      M.add(state, PTS.complete, null);
+      const timeBonus = Math.max(0, Math.min(200, Math.round(200 - (state.time - 240) / 2)));
+      state.score += timeBonus;
+      const rating = M.rating(state, world, true);
+      const medal = M.medal(rating, state);
+      const missed = M.missedHazards(state, world).map((h) => ({
+        name: H.HAZARDS[h.type].name, zone: level.zones[world.zoneAt(h.x)].name, lesson: H.HAZARDS[h.type].lesson
+      }));
+      const reported = world.hazards.length - missed.length;
+      return {
+        level, rating, medal, timeBonus, missed, reported,
+        hazardsTotal: world.hazards.length,
+        tasksDone: world.tasks.filter((t) => t.done).length, tasksTotal: world.tasks.length,
+        ppe: level.requiredPPE.filter((p) => state.ppe.has(p)).length, ppeTotal: level.requiredPPE.length,
+        bonusPPE: state.ppe.has('hearing') && !level.requiredPPE.includes('hearing'),
+        accuracy: M.accuracy(state), decisions: state.decisions,
+        wrong: state.wrongLog, incidents: state.incidents,
+        checkpoints: state.cpsReached.length - 1, checkpointsTotal: level.checkpoints.length - 1,
+        time: state.time, score: state.score, xp: state.xp, timed: state.timed,
+        notes: state.bonuses.length, notesTotal: level.bonuses.length
+      };
+    },
+    snapshot(state, cpIndex) {
+      const s = JSON.parse(JSON.stringify(Object.assign({}, state, { ppe: Array.from(state.ppe) })));
+      s.cpIndex = cpIndex;
+      s.timed = { active: false, left: 0, done: state.timed.done, success: state.timed.success };
+      return s;
+    },
+    restore(snap) {
+      const s = JSON.parse(JSON.stringify(snap));
+      s.ppe = new Set(s.ppe);
+      return s;
+    }
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — DOM HUD, prompts, toasts, decision dialogs, briefing/pause/debrief overlays.
+(function (H) {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  let keyHandler = null;
+  function setKeys(fn) {
+    if (keyHandler) document.removeEventListener('keydown', keyHandler, true);
+    keyHandler = fn;
+    if (fn) document.addEventListener('keydown', fn, true);
+  }
+
+  const UI = H.ui = {
+    init() {
+      // PPE icon slots in the HUD, drawn with the same art as the world pickups.
+      const wrap = $('#ppeSlots');
+      wrap.innerHTML = '';
+      for (const id of H.PPE_ORDER) {
+        const c = document.createElement('canvas');
+        c.width = 56; c.height = 56; c.className = 'ppe-slot'; c.dataset.id = id;
+        c.title = H.PPE[id].name;
+        const g = c.getContext('2d');
+        g.scale(2, 2);
+        H.art.drawPPEIcon(g, id, 14, 14, 0.6);
+        wrap.appendChild(c);
+      }
+    },
+    hud(state, world, level) {
+      const req = level.requiredPPE;
+      const have = req.filter((p) => state.ppe.has(p)).length;
+      $('#score').textContent = state.score;
+      $('#xp').textContent = state.xp;
+      $('#ppe').textContent = have + '/' + req.length + (state.ppe.has('hearing') && !req.includes('hearing') ? ' +1' : '');
+      const hz = world.hazards.filter((h) => h.controlled).length;
+      $('#hazards').textContent = hz + '/' + world.hazards.length;
+      $('#tasks').textContent = world.tasks.filter((t) => t.done).length + '/' + world.tasks.length;
+      $('#level').textContent = level.id;
+      $('#lives').textContent = '♥'.repeat(Math.max(0, state.lives)) + '♡'.repeat(Math.max(0, H.CFG.LIVES - state.lives));
+      const r = H.Mission.rating(state, world, false);
+      const sEl = $('#safety');
+      sEl.textContent = r + '%';
+      sEl.className = r >= 90 ? 'good' : r >= 75 ? 'ok' : 'bad';
+      $('#time').textContent = H.util.fmtTime(state.time);
+      document.querySelectorAll('.ppe-slot').forEach((c) => {
+        const id = c.dataset.id;
+        c.classList.toggle('have', state.ppe.has(id));
+        c.classList.toggle('req', req.includes(id));
+      });
+      // live objectives panel
+      const tasksLeft = world.tasks.filter((t) => !t.done).length;
+      const fin = state.finished;
+      const rows = [
+        [have === req.length, 'Collect required PPE (' + have + '/' + req.length + ')'],
+        [hz === world.hazards.length, 'Report & control hazards (' + hz + '/' + world.hazards.length + ')'],
+        [tasksLeft === 0, 'Complete task stations (' + (world.tasks.length - tasksLeft) + '/' + world.tasks.length + ')'],
+        [state.cpsReached.length >= level.checkpoints.length, 'Reach checkpoints (' + (state.cpsReached.length - 1) + '/' + (level.checkpoints.length - 1) + ')'],
+        [!!fin, level.finish.kind === 'muster' ? 'Evacuate to the muster point' : 'Reach the control room']
+      ];
+      $('#objectives').innerHTML = rows.map(([ok, t]) => '<div class="obj ' + (ok ? 'done' : '') + '">' + (ok ? '☑' : '☐') + ' ' + esc(t) + '</div>').join('');
+    },
+    zone(level, i) {
+      const z = level.zones[i];
+      $('#missionTitle').textContent = level.code + ' · ZONE ' + (i + 1) + ' — ' + z.name.toUpperCase();
+      $('#missionText').textContent = z.hint;
+    },
+    prompt(text, kind) {
+      const p = $('#prompt');
+      if (!text) { p.classList.add('hidden'); return; }
+      p.classList.remove('hidden');
+      p.className = 'prompt ' + (kind || '');
+      p.textContent = text;
+    },
+    toast(text, kind, dur) {
+      const box = $('#toasts');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (kind || '');
+      el.textContent = text;
+      box.appendChild(el);
+      while (box.children.length > 3) box.removeChild(box.firstChild);
+      setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, dur || 3200);
+    },
+    timer(sec, label) {
+      const t = $('#timer');
+      if (sec === null) { t.classList.add('hidden'); return; }
+      t.classList.remove('hidden');
+      t.innerHTML = '⏱ ' + esc(label) + ' <b>' + Math.ceil(sec) + 's</b>';
+      t.classList.toggle('urgent', sec < 10);
+    },
+    banner(text, sub) {
+      const b = $('#banner');
+      if (!text) { b.classList.add('hidden'); return; }
+      b.innerHTML = '<div class="b-title">' + esc(text) + '</div>' + (sub ? '<div class="b-sub">' + esc(sub) + '</div>' : '');
+      b.classList.remove('hidden');
+    },
+
+    // ---------------- overlay helper ----------------
+    overlay(html, cls) {
+      const o = $('#overlay');
+      o.className = 'overlay ' + (cls || '');
+      o.innerHTML = html;
+      o.classList.remove('hidden');
+      return o;
+    },
+    // Phones: try fullscreen + landscape lock (works on Android; iPhone Safari ignores it, layout still fits).
+    goFullscreen() {
+      if (!H.isTouch) return;
+      try {
+        const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (rq && !document.fullscreenElement) {
+          const p = rq.call(el, { navigationUI: 'hide' });
+          if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {});
+        }
+      } catch (e) { /* not allowed here: play on without fullscreen */ }
+    },
+    closeOverlay() { $('#overlay').classList.add('hidden'); $('#overlay').innerHTML = ''; setKeys(null); },
+
+    briefing(level, opts, onStart) {
+      const p = H.save.profile;
+      let btns = '';
+      if (opts.resume) {
+        btns += '<button class="btn primary" data-go="resume">▶ Resume from checkpoint ' + opts.resume.cp + '</button>';
+        btns += '<button class="btn" data-go="restart">↺ Restart mission</button>';
+      } else {
+        btns += '<button class="btn primary" data-go="start">▶ Start mission</button>';
+      }
+      const lv = H.LEVELS.slice(1).filter((l) => l.id !== level.id && l.id <= p.unlocked);
+      for (const l of lv) btns += '<button class="btn" data-go="level' + l.id + '">' + l.code + ': ' + esc(l.name) + '</button>';
+      const medals = Object.keys(p.medals).map((k) => 'Level ' + k + ': ' + p.medals[k].toUpperCase()).join(' · ');
+      const o = UI.overlay(
+        '<div class="card brief">' +
+        '<div class="kicker">' + level.code + ' — MISSION BRIEFING</div>' +
+        '<h2>' + esc(level.name) + '</h2>' +
+        '<p>' + esc(level.briefing.text) + '</p>' +
+        '<ul class="objs">' + level.briefing.objectives.map((o) => '<li>' + esc(o) + '</li>').join('') + '</ul>' +
+        '<p class="tip">💡 ' + esc(level.briefing.tip) + '</p>' +
+        '<div class="legend"><span class="chip amber">AMBER ⚠ = HAZARD · E — REPORT</span><span class="chip green">GREEN ✚ = TASK · E — INTERACT</span></div>' +
+        '<div class="btns">' + btns + '</div>' +
+        (medals ? '<div class="muted small">Best medals — ' + esc(medals) + '</div>' : '') +
+        '</div>', 'dim');
+      const go = (v) => { H.audio.ensure(); UI.goFullscreen(); UI.closeOverlay(); onStart(v); };
+      o.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+      setKeys((e) => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); go(opts.resume ? 'resume' : 'start'); } });
+      o.querySelector('.btn.primary').focus();
+    },
+
+    pause(onAction) {
+      const o = UI.overlay(
+        '<div class="card small-card"><h2>Paused</h2>' +
+        '<div class="btns col">' +
+        '<button class="btn primary" data-a="resume">▶ Resume (P)</button>' +
+        '<button class="btn" data-a="checkpoint">↺ Restart from last checkpoint</button>' +
+        '<button class="btn" data-a="restart">⟲ Restart level</button>' +
+        '<button class="btn" data-a="mute">' + (H.audio.muted ? '🔈 Sound on' : '🔇 Sound off') + ' (M)</button>' +
+        '<button class="btn" data-a="menu">☰ Mission briefing / level select</button>' +
+        '</div><p class="muted small">A/D or ←/→ move · Space/W/↑ jump · Shift sprint · E interact/report · P/Esc pause</p></div>', 'dim');
+      o.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => onAction(b.dataset.a)));
+      setKeys((e) => {
+        if (['KeyP', 'Escape', 'Enter'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); onAction('resume'); }
+      });
+    },
+
+    stopWork(onRetry) {
+      const o = UI.overlay(
+        '<div class="card small-card stop"><div class="kicker red">STOP WORK</div><h2>Safety stand-down</h2>' +
+        '<p>You have had ' + H.CFG.LIVES + ' incidents. Your supervisor has stopped the job so the team can review what went wrong.</p>' +
+        '<p class="muted">Every incident stays on your record and lowers your safety rating. Control hazards <b>before</b> you pass them.</p>' +
+        '<div class="btns"><button class="btn primary">Review complete — continue from checkpoint</button></div></div>', 'dim');
+      const go = () => { UI.closeOverlay(); onRetry(); };
+      o.querySelector('button').addEventListener('click', go);
+      setKeys((e) => { if (e.code === 'Enter') { e.preventDefault(); go(); } });
+    },
+
+    // ---------------- decision dialog engine ----------------
+    // cfg: {kind:'hazard'|'task', title, subtitle, stages, startStage, onStage(i, wrongPicks), onDone(), onCancel()}
+    dialog(cfg) {
+      let i = cfg.startStage || 0;
+      const o = UI.overlay('', 'dialog-wrap');
+      const render = () => {
+        const st = cfg.stages[i];
+        const wrong = [];
+        let solved = false;
+        o.innerHTML =
+          '<div class="card dialog ' + cfg.kind + '">' +
+          '<div class="kicker">' + (cfg.kind === 'hazard' ? '⚠ HAZARD REPORT' : '✚ TASK STATION') +
+          (cfg.stages.length > 1 ? ' · STEP ' + (i + 1) + ' OF ' + cfg.stages.length : '') + '</div>' +
+          '<h2>' + esc(cfg.title) + '</h2>' +
+          '<p class="q">' + esc(st.q) + '</p>' +
+          '<div class="dstage"></div>' +
+          '<div class="feedback hidden"></div>' +
+          '<div class="btns"><button class="btn ghost" data-x="cancel">Step back<span class="kh"> (Esc)</span></button><button class="btn primary hidden" data-x="next">Continue ▶<span class="kh"> (Enter)</span></button></div>' +
+          '</div>';
+        const box = o.querySelector('.dstage'), fb = o.querySelector('.feedback');
+        const next = o.querySelector('[data-x="next"]'), cancel = o.querySelector('[data-x="cancel"]');
+        const say = (ok, text) => {
+          fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
+          fb.textContent = (ok ? '✔ ' : '✘ ') + text;
+        };
+        const solve = (text) => {
+          solved = true;
+          H.audio.play('correct');
+          say(true, text);
+          next.classList.remove('hidden'); next.focus({ preventScroll: true });
+          cancel.classList.add('hidden');
+          cfg.onStage(i, wrong);
+        };
+        const miss = (pick, text) => {
+          wrong.push(pick);
+          H.audio.play('wrong');
+          say(false, text);
+          if (cfg.onWrong) cfg.onWrong();
+        };
+
+        if (st.kind === 'choice') {
+          const opts = H.util.shuffle(st.options);
+          box.innerHTML = opts.map((op, k) => '<button class="opt" data-k="' + k + '"><span class="num">' + (k + 1) + '</span>' + esc(op.t) + '</button>').join('');
+          box.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => {
+            if (solved || b.disabled) return;
+            const op = opts[+b.dataset.k];
+            if (op.ok) { b.classList.add('right'); box.querySelectorAll('.opt').forEach((x) => { x.disabled = true; }); solve(op.why || st.why || 'Correct.'); }
+            else { b.classList.add('wrong'); b.disabled = true; miss(op, op.why || 'That is not a safe choice.'); }
+          }));
+        } else if (st.kind === 'sequence') {
+          const order = [];
+          const pool = H.util.shuffle(st.steps.map((t, k) => ({ t, k })));
+          box.innerHTML = '<div class="seq-cols"><div><div class="sub">Steps (click in order)</div><div class="pool"></div></div>' +
+            '<div><div class="sub">Your order</div><ol class="order"></ol></div></div>';
+          const poolEl = box.querySelector('.pool'), ordEl = box.querySelector('.order');
+          pool.forEach((p, n) => {
+            const b = document.createElement('button');
+            b.className = 'opt'; b.innerHTML = '<span class="num">' + (n + 1) + '</span>' + esc(p.t);
+            b.addEventListener('click', () => {
+              if (solved || b.disabled) return;
+              if (p.k === order.length) {
+                order.push(p.k); b.disabled = true; b.classList.add('used');
+                const li = document.createElement('li'); li.textContent = p.t; ordEl.appendChild(li);
+                H.audio.play('click');
+                fb.className = 'feedback hidden';
+                if (order.length === st.steps.length) solve(st.why);
+              } else {
+                b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400);
+                miss({ t: p.t + ' (out of order)', why: st.why }, 'Not next. Think about what must happen before “' + p.t + '”.');
+              }
+            });
+            poolEl.appendChild(b);
+          });
+        } else if (st.kind === 'checklist') {
+          const opts = H.util.shuffle(st.options);
+          const sel = new Set();
+          box.innerHTML = opts.map((op, k) => '<button class="opt check" data-k="' + k + '"><span class="num">' + (k + 1) + '</span><span class="tick">☐</span>' + esc(op.t) + '</button>').join('') +
+            '<button class="btn submit">Submit checklist</button>';
+          const btns = box.querySelectorAll('.opt');
+          btns.forEach((b) => b.addEventListener('click', () => {
+            if (solved) return;
+            const k = +b.dataset.k;
+            if (sel.has(k)) sel.delete(k); else sel.add(k);
+            b.classList.toggle('on', sel.has(k));
+            b.querySelector('.tick').textContent = sel.has(k) ? '☑' : '☐';
+            b.classList.remove('wrong', 'missed');
+            H.audio.play('click');
+          }));
+          box.querySelector('.submit').addEventListener('click', () => {
+            if (solved) return;
+            let ok = true; const bad = [];
+            opts.forEach((op, k) => {
+              const b = btns[k];
+              b.classList.remove('wrong', 'missed');
+              if (sel.has(k) && !op.ok) { ok = false; b.classList.add('wrong'); bad.push('selected “' + op.t + '”'); }
+              if (!sel.has(k) && op.ok) { ok = false; b.classList.add('missed'); bad.push('missed “' + op.t + '”'); }
+            });
+            if (ok) { btns.forEach((b) => { b.disabled = true; }); solve(st.why); }
+            else miss({ t: bad.join('; ') }, 'Not quite: ' + bad.length + ' item(s) wrong (red = should not be ticked, amber = missing). ' + st.why);
+          });
+          box.querySelector('.submit').dataset.submit = '1';
+        }
+        next.addEventListener('click', () => {
+          i += 1;
+          if (i < cfg.stages.length) render();
+          else { UI.closeOverlay(); cfg.onDone(); }
+        });
+        cancel.addEventListener('click', () => { UI.closeOverlay(); cfg.onCancel(i); });
+        setKeys((e) => {
+          if (e.code === 'Escape' && !solved) { e.preventDefault(); e.stopPropagation(); cancel.click(); return; }
+          if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+            e.preventDefault(); e.stopPropagation();
+            if (solved) next.click();
+            else { const s = o.querySelector('.submit'); if (s) s.click(); }
+            return;
+          }
+          const m = /^(Digit|Numpad)([1-9])$/.exec(e.code);
+          if (m) {
+            e.preventDefault(); e.stopPropagation();
+            const list = o.querySelectorAll('.dstage .opt');
+            const b = list[+m[2] - 1]; if (b) b.click();
+          }
+          if (['Space', 'KeyE', 'KeyP'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); }
+        });
+      };
+      render();
+    },
+
+    // ---------------- debrief ----------------
+    debrief(r, hasNext, onAction) {
+      const medalCol = { gold: '#f5c542', silver: '#c9d3da', bronze: '#d08a4c', none: '#7d93a3' }[r.medal];
+      const medalTxt = { gold: 'GOLD', silver: 'SILVER', bronze: 'BRONZE', none: 'NO MEDAL' }[r.medal];
+      const row = (k, v) => '<tr><td>' + esc(k) + '</td><td><b>' + esc(v) + '</b></td></tr>';
+      let lists = '';
+      if (r.missed.length) lists += '<h3>Missed hazards</h3><ul class="dlist">' + r.missed.map((m) => '<li><b>' + esc(m.name) + '</b> (' + esc(m.zone) + ') — ' + esc(m.lesson) + '</li>').join('') + '</ul>';
+      if (r.wrong.length) lists += '<h3>Incorrect decisions</h3><ul class="dlist">' + r.wrong.map((w) => '<li><b>' + esc(w.context) + ':</b> your answer — ' + esc(w.chosen) + '.<br><span class="good-ans">Correct: ' + esc(w.correct) + '</span>' + (w.why ? '<br><span class="muted">' + esc(w.why) + '</span>' : '') + '</li>').join('') + '</ul>';
+      if (r.incidents.length) lists += '<h3>Incidents</h3><ul class="dlist">' + r.incidents.map((i) => '<li><b>' + esc(i.cause) + '</b> (' + esc(i.zone) + ') — ' + esc(i.lesson) + '</li>').join('') + '</ul>';
+      if (!lists) lists = '<p class="good-ans">✔ Perfect walk: every hazard controlled, every decision right first time, no incidents.</p>';
+      const timedTxt = r.timed.done ? (r.timed.success ? 'Completed in time (+bonus)' : 'Missed the time limit (no bonus)') : '—';
+      const o = UI.overlay(
+        '<div class="card debrief">' +
+        '<div class="kicker">' + r.level.code + ' COMPLETE — MISSION DEBRIEF</div>' +
+        '<h2>' + esc(r.level.name) + '</h2>' +
+        '<div class="debrief-top"><div class="medal" style="--m:' + medalCol + '"><div class="medal-disc">' + (r.medal === 'none' ? '—' : '★') + '</div><div>' + medalTxt + '</div></div>' +
+        '<div class="rating"><div class="big">' + r.rating + '%</div><div>SAFETY RATING</div><div class="muted small">Medals are based on safety performance: Gold ≥ 90% with no incidents, Silver ≥ 75%, Bronze ≥ 55%.</div></div>' +
+        '<table class="stats">' +
+        row('Score', r.score) + row('XP', r.xp) +
+        row('Hazards reported & controlled', r.reported + ' / ' + r.hazardsTotal) +
+        row('Tasks completed', r.tasksDone + ' / ' + r.tasksTotal) +
+        row('Decision accuracy (first try)', r.accuracy + '% (' + r.decisions.firstTry + '/' + r.decisions.total + ')') +
+        row('Required PPE', r.ppe + ' / ' + r.ppeTotal + (r.bonusPPE ? ' + bonus hearing protection' : '')) +
+        row('Checkpoints', r.checkpoints + ' / ' + r.checkpointsTotal) +
+        row('Incidents', r.incidents.length) +
+        row('Inspection notes found', r.notes + ' / ' + r.notesTotal) +
+        row('Timed challenge', timedTxt) +
+        row('Time', H.util.fmtTime(r.time) + ' (time bonus +' + r.timeBonus + ', capped)') +
+        '</table></div>' +
+        '<div class="lists">' + lists + '</div>' +
+        '<div class="btns">' +
+        (hasNext ? '<button class="btn primary" data-a="next">Continue to Level ' + (r.level.id + 1) + ' ▶ (Enter)</button>' : '<div class="kicker green">ALL MISSIONS COMPLETE — great safety leadership!</div>') +
+        '<button class="btn" data-a="replay">↺ Replay Level ' + r.level.id + '</button>' +
+        (!hasNext ? '<button class="btn primary" data-a="first">Play from Level 1</button>' : '') +
+        '</div>' +
+        (hasNext ? '<p class="unlock">🔓 Level ' + (r.level.id + 1) + ' unlocked and saved.</p>' : '') +
+        '</div>', 'dim scroll');
+      o.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { UI.closeOverlay(); onAction(b.dataset.a); }));
+      setKeys((e) => {
+        if (e.code === 'Enter') { e.preventDefault(); UI.closeOverlay(); onAction(hasNext ? 'next' : 'first'); }
+      });
+      const p = o.querySelector('.btn.primary'); if (p) p.focus({ preventScroll: true });
+      o.scrollTop = 0;
+    }
+  };
+})(window.HSE);
+
+</script>
+<script>
+// HSE Quest — main game: state machine, update loop (requestAnimationFrame + delta time), rendering.
+(function (H) {
+  'use strict';
+  const CFG = H.CFG, A = H.art, U = H.util, M = H.Mission, UI = H.ui;
+  const G = CFG.GROUND;
+
+  const game = H.game = {
+    mode: 'menu', // menu | play | dialog | paused | incident | stopwork | complete
+    level: null, world: null, state: null, player: null, cam: new H.Camera(),
+    scenery: null, t: 0, zoneIdx: -1, near: null, toastCooldown: {}, incidentT: 0,
+
+    init() {
+      this.canvas = document.getElementById('game');
+      this.ctx = this.canvas.getContext('2d');
+      H.save.load();
+      H.audio.muted = !!H.save.profile.muted;
+      H.input.init();
+      UI.init();
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+      window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 250));
+      document.addEventListener('contextmenu', (e) => { if (H.isTouch) e.preventDefault(); });
+      this.showMenu();
+      let last = performance.now();
+      const frame = (now) => {
+        const dt = Math.min(0.033, (now - last) / 1000);
+        last = now;
+        this.tick(dt);
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    },
+    resize() {
+      const r = this.canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(320, Math.round(r.width * dpr));
+      this.canvas.width = w;
+      this.canvas.height = Math.round(w * CFG.VIEW_H / CFG.VIEW_W);
+      this.scale = w / CFG.VIEW_W;
+    },
+
+    // ---------------- flow ----------------
+    showMenu(levelId) {
+      const p = H.save.profile;
+      const cp = p.checkpoint;
+      const id = levelId || (cp ? cp.level : Math.min(p.unlocked, H.LEVELS.length - 1));
+      this.loadLevel(id, null, true);
+      this.mode = 'menu';
+      UI.briefing(this.level, { resume: cp && cp.level === id ? { cp: cp.cp } : null }, (v) => {
+        if (v === 'resume') this.loadLevel(id, cp.snapshot);
+        else if (v.startsWith('level')) { this.showMenu(+v.slice(5)); return; }
+        else { if (v === 'restart') H.save.clearCheckpoint(); this.loadLevel(id, null); }
+        this.mode = 'play';
+        H.input.clear();
+      });
+    },
+    loadLevel(id, snapshot, preview) {
+      const level = H.LEVELS[id];
+      this.level = level;
+      this.state = snapshot ? M.restore(snapshot) : M.newState(level, H.save.profile);
+      this.world = new H.World(level, this.state);
+      this.scenery = A.buildScenery(level);
+      const cp = level.checkpoints[this.state.cpIndex || 0];
+      this.player = new H.Player(cp.x + 40);
+      this.cam.follow(this.player, level.width, 0, true);
+      this.zoneIdx = -1; this.near = null; this.toastCooldown = {};
+      UI.timer(null); UI.banner(null); UI.prompt(null);
+      if (!snapshot && !preview) {
+        if (level.carryPPE && this.state.carried.length) UI.toast('PPE carried over from Level ' + (id - 1) + ': ' + this.state.carried.map((p) => H.PPE[p].name).join(', '), 'info', 4500);
+      }
+      if (snapshot && !preview) UI.toast('Resumed from checkpoint ' + this.state.cpIndex, 'good');
+      UI.hud(this.state, this.world, level);
+    },
+    restartFromCheckpoint() {
+      const snap = H.save.profile.checkpoint;
+      if (snap && snap.level === this.level.id) this.loadLevel(this.level.id, snap.snapshot);
+      else this.loadLevel(this.level.id, null);
+      this.mode = 'play';
+    },
+
+    // ---------------- main tick ----------------
+    tick(dt) {
+      this.t += dt;
+      const inp = H.input;
+      const upright = H.isPortraitPhone();
+      document.body.classList.toggle('portrait-block', upright);
+      if (upright) { this.render(); inp.endFrame(); return; }
+      if (inp.wasPressed('mute')) {
+        H.save.profile.muted = H.audio.toggle(); H.save.store();
+        UI.toast(H.audio.muted ? 'Sound off' : 'Sound on', 'info', 1200);
+      }
+      if (this.mode === 'play') {
+        if (inp.wasPressed('pause')) this.pause();
+        else this.update(dt);
+      } else if (this.mode === 'incident') {
+        this.world.update(dt);
+        this.player.update(dt, this.world, inp, true);
+        this.incidentT -= dt;
+        if (this.incidentT <= 0) this.afterIncident();
+      } else if (this.mode === 'menu' || this.mode === 'complete') {
+        this.world.update(dt);
+      }
+      if (this.mode !== 'menu' && this.mode !== 'complete' && this.mode !== 'paused') this.cam.follow(this.player, this.world.width, dt);
+      this.render();
+      inp.endFrame();
+    },
+
+    update(dt) {
+      const st = this.state, w = this.world, p = this.player, lv = this.level, inp = H.input;
+      st.time += dt;
+      w.update(dt);
+      const res = p.update(dt, w, inp, false);
+      if (res.jumped) H.audio.play('jump');
+      const pr = p.rect();
+
+      // zone banner
+      const zi = w.zoneAt(p.cx);
+      if (zi !== this.zoneIdx) { this.zoneIdx = zi; UI.zone(lv, zi); if (st.time > 0.5) UI.toast('Zone ' + (zi + 1) + ': ' + lv.zones[zi].name, 'info', 2200); }
+
+      // PPE pickups
+      for (const item of w.ppe) {
+        if (item.taken) continue;
+        if (U.overlap(pr, { x: item.x - 24, y: item.y - 24, w: 48, h: 48 })) {
+          item.taken = true; st.ppe.add(item.id);
+          const bonus = item.bonus || !lv.requiredPPE.includes(item.id);
+          M.add(st, bonus ? H.PTS.ppeBonus : H.PTS.ppe, w, item.x, item.y - 30);
+          w.burst(item.x, item.y, '#ffd43b', 14);
+          H.audio.play('pickup');
+          UI.toast((bonus ? 'BONUS PPE: ' : 'PPE collected: ') + H.PPE[item.id].name + ' — ' + H.PPE[item.id].desc, 'good', 3000);
+        }
+      }
+      w.ppe = w.ppe.filter((i) => !i.taken);
+      // bonus inspection notes
+      for (const b of w.bonuses) {
+        if (b.taken) continue;
+        if (U.overlap(pr, { x: b.x - 22, y: b.y - 24, w: 44, h: 48 })) {
+          b.taken = true; st.bonuses.push(b.id);
+          M.add(st, [H.PTS.bonusNote[0], b.xp], w, b.x, b.y - 30);
+          w.burst(b.x, b.y, '#6ee7a5', 12);
+          H.audio.play('pickup');
+          UI.toast(H.FACTS[b.fact], 'info', 5500);
+        }
+      }
+      w.bonuses = w.bonuses.filter((b) => !b.taken);
+
+      // checkpoints
+      for (const cp of w.checkpoints) {
+        if (cp.reached || cp.i === 0) continue;
+        if (Math.abs(p.cx - cp.x) < 40 && p.bottom > G - 200) {
+          cp.reached = true;
+          st.cpsReached.push(cp.i); st.cpIndex = cp.i;
+          M.add(st, H.PTS.checkpoint, w, cp.x, G - 170, 'CHECKPOINT');
+          H.audio.play('checkpoint');
+          w.burst(cp.x + 30, G - 130, '#2fbf71', 16);
+          H.save.saveCheckpoint(lv.id, cp.i, M.snapshot(st, cp.i));
+          UI.toast('Checkpoint ' + cp.i + ' reached — progress saved.', 'good', 2400);
+        }
+      }
+
+      // emergency trigger (Level 1 fire)
+      if (lv.fireTriggerX && !st.fireStarted && p.cx > lv.fireTriggerX) {
+        st.fireStarted = true;
+        H.audio.play('alarm');
+        UI.toast('🔥 FIRE at pump P-101! Go to the green FIRE POINT ahead and respond.', 'bad', 5000);
+      }
+
+      // timed challenge countdown
+      if (st.timed.active) {
+        st.timed.left -= dt;
+        UI.timer(st.timed.left, lv.timed.label);
+        if (Math.floor(st.timed.left * 2) % 6 === 0 && Math.floor((st.timed.left + dt) * 2) % 6 !== 0) H.audio.play('alarm');
+        if (st.timed.left <= 0) {
+          st.timed.active = false; st.timed.done = true; st.timed.success = false;
+          UI.timer(null);
+          UI.toast('Muster time passed — no bonus. Keep going safely to the muster point.', 'warn', 4000);
+        }
+      }
+
+      // incidents: blocking hazards, vents, falls
+      if (p.invuln <= 0) {
+        for (const hz of w.hazards) {
+          if (hz.controlled || !hz.core) continue;
+          if (U.overlap(pr, hz.core)) { this.incident(H.HAZARDS[hz.type].incident, H.HAZARDS[hz.type].lesson); return; }
+        }
+        for (const v of w.vents) {
+          if (v.state === 'on' && U.overlap(pr, v.core)) { this.incident('You walked into the hot steam vent.', 'Watch warning lights and wait for the safe (green) signal before passing.'); return; }
+        }
+      }
+      if (p.y > CFG.FALL_LIMIT) {
+        const gap = w.gaps.find((g) => p.cx > g.x0 - 40 && p.cx < g.x1 + 40);
+        if (gap && gap.kind === 'trench') this.incident(H.HAZARDS.excavation.incident, H.HAZARDS.excavation.lesson);
+        else this.incident('You fell into the open sump.', 'Use the guarded trolley bridge only when its light is green, or take the upper pipe bridge.');
+        return;
+      }
+
+      // gates: tell the player what is needed
+      for (const g of w.gates) {
+        if (g.open < 1 && Math.abs(p.cx - g.x) < 70) this.once('gate' + g.id, () => UI.toast('⛔ ' + g.label, 'warn', 2600), 5);
+      }
+      // reminders for skipped mandatory tasks
+      for (const tk of w.tasks) {
+        if (!tk.done && tk.mandatory && !tk.reminded && p.cx > tk.x + 450) {
+          tk.reminded = true;
+          UI.toast('Reminder: you skipped the ' + H.TASKS[tk.type].name + ' task (green ring behind you). It is required to finish.', 'warn', 4500);
+        }
+      }
+
+      // finish
+      if (U.overlap(pr, w.finish.zone)) this.tryFinish();
+
+      // nearest interactable
+      this.near = null;
+      let best = Infinity;
+      for (const hz of w.hazards) {
+        if (hz.controlled || hz.pending) continue;
+        if (U.overlap(pr, hz.zone)) {
+          const d = Math.abs(p.cx - (hz.x + hz.w / 2)) - (hz.blocking ? 100 : 0);
+          if (d < best) { best = d; this.near = { kind: 'hazard', obj: hz }; }
+        }
+      }
+      for (const tk of w.tasks) {
+        if (tk.done) continue;
+        if (U.overlap(pr, tk.zone)) {
+          const d = Math.abs(p.cx - tk.x) - 150;
+          if (d < best) { best = d; this.near = { kind: 'task', obj: tk }; }
+        }
+      }
+      if (this.near) {
+        UI.prompt(this.near.kind === 'hazard' ? 'E — REPORT HAZARD' : 'E — INTERACT: ' + H.TASKS[this.near.obj.type].name, this.near.kind);
+        if (inp.wasPressed('interact')) this.interact(this.near);
+      } else UI.prompt(null);
+
+      UI.hud(st, w, lv);
+    },
+    once(key, fn, cooldown) {
+      const now = this.state.time;
+      if (this.toastCooldown[key] && now - this.toastCooldown[key] < cooldown) return;
+      this.toastCooldown[key] = now; fn();
+    },
+
+    // ---------------- interactions ----------------
+    interact(n) {
+      if (n.kind === 'hazard') this.openHazard(n.obj);
+      else this.openTask(n.obj);
+    },
+    openHazard(hz) {
+      const st = this.state, def = H.HAZARDS[hz.type];
+      const rec = st.hazards[hz.id] = st.hazards[hz.id] || { mistakes: 0, stage: 0 };
+      const others = U.shuffle(H.HAZARD_ORDER.filter((k) => k !== hz.type)).slice(0, 2);
+      const identify = {
+        kind: 'choice', q: 'Look closely. What hazard have you found here?',
+        options: [{ t: def.name, ok: true, why: 'Correctly identified: ' + def.name + '.' }]
+          .concat(others.map((k) => ({ t: H.HAZARDS[k].name, ok: false, why: 'Look again — that is not what is in front of you.' })))
+      };
+      const stages = [identify, Object.assign({ kind: 'choice' }, def.control)];
+      this.mode = 'dialog'; UI.prompt(null);
+      UI.dialog({
+        kind: 'hazard', title: 'Inspect & report', stages, startStage: rec.stage || 0,
+        onStage: (i, wrong) => {
+          rec.mistakes += wrong.length;
+          M.recordStage(st, 'Hazard — ' + def.name + (i === 0 ? ' (identification)' : ' (control)'), stages[i], wrong);
+          const base = i === 0 ? H.PTS.identifyFirst : H.PTS.controlFirst;
+          M.add(st, wrong.length ? H.PTS.stageRetry : base, this.world, hz.x + hz.w / 2, G - 160);
+          rec.stage = i + 1;
+        },
+        onDone: () => {
+          rec.reported = true;
+          if (hz.requiresTask && !(st.tasks[hz.requiresTask] && st.tasks[hz.requiresTask].done)) {
+            rec.pending = true; hz.pending = true;
+            UI.toast('Control agreed. Complete the ' + H.TASKS[this.world.tasks.find((t) => t.id === hz.requiresTask).type].name + ' task to put it in place.', 'warn', 4500);
+          } else this.controlHazard(hz);
+          this.resume();
+        },
+        onCancel: () => this.resume()
+      });
+    },
+    controlHazard(hz) {
+      const st = this.state;
+      const rec = st.hazards[hz.id];
+      rec.controlled = true; rec.pending = false;
+      hz.controlled = true; hz.pending = false;
+      H.audio.play('correct');
+      this.world.burst(hz.x + hz.w / 2, G - 60, '#6ee7a5', 18);
+      UI.toast('✔ Hazard controlled: ' + H.HAZARDS[hz.type].name, 'good', 2600);
+    },
+    openTask(tk) {
+      const st = this.state, def = H.TASKS[tk.type];
+      const missing = (def.needsPPE || []).filter((p) => !st.ppe.has(p));
+      if (missing.length) {
+        UI.toast('This station needs: ' + missing.map((p) => H.PPE[p].name).join(', ') + '. Find the PPE first.', 'warn', 3500);
+        H.audio.play('wrong');
+        return;
+      }
+      if (tk.type === 'fire_response') st.fireStarted = true;
+      const rec = st.tasks[tk.id] = st.tasks[tk.id] || { mistakes: 0, stage: 0 };
+      this.mode = 'dialog'; UI.prompt(null);
+      UI.dialog({
+        kind: 'task', title: def.title, stages: def.stages, startStage: rec.stage || 0,
+        onStage: (i, wrong) => {
+          rec.mistakes += wrong.length;
+          M.recordStage(st, def.title, def.stages[i], wrong);
+          rec.stage = i + 1;
+        },
+        onDone: () => {
+          rec.done = true; tk.done = true;
+          M.add(st, rec.mistakes ? [Math.round(H.PTS.task[0] * 0.6), H.PTS.task[1]] : H.PTS.task, this.world, tk.x, G - 180, 'TASK');
+          H.audio.play('complete');
+          this.world.burst(tk.x, G - 120, '#2fbf71', 22);
+          UI.toast('✔ Task complete: ' + def.name, 'good', 2600);
+          if (this.world.gates.some((g) => g.requires === tk.id)) {
+            this.world.openGatesFor(tk.id); H.audio.play('gate');
+            UI.toast('Gate opening — access granted.', 'good', 2400);
+          }
+          for (const hz of this.world.hazards) if (hz.pending && hz.requiresTask === tk.id) this.controlHazard(hz);
+          if (this.level.timed && this.level.timed.task === tk.id && !st.timed.done) {
+            st.timed.active = true; st.timed.left = this.level.timed.seconds;
+            H.audio.play('alarm');
+            UI.toast('🚨 Site alarm! ' + this.level.timed.label + ' — follow the escape route and wait for the steam vent light.', 'bad', 5000);
+          }
+          this.resume();
+        },
+        onCancel: () => this.resume()
+      });
+    },
+    resume() { this.mode = 'play'; H.input.clear(); UI.hud(this.state, this.world, this.level); },
+
+    tryFinish() {
+      const st = this.state, lv = this.level, w = this.world;
+      const missingPPE = lv.requiredPPE.filter((p) => !st.ppe.has(p));
+      const missingTasks = lv.finish.requires.filter((id) => !(st.tasks[id] && st.tasks[id].done));
+      if (missingPPE.length || missingTasks.length) {
+        const parts = [];
+        if (missingPPE.length) parts.push('PPE: ' + missingPPE.map((p) => H.PPE[p].name).join(', '));
+        if (missingTasks.length) parts.push('tasks: ' + missingTasks.map((id) => H.TASKS[w.tasks.find((t) => t.id === id).type].name).join(', '));
+        this.once('finish', () => UI.toast('Not yet — still needed: ' + parts.join(' · '), 'warn', 4000), 4);
+        return;
+      }
+      this.completeLevel();
+    },
+    completeLevel() {
+      const st = this.state, lv = this.level;
+      if (st.timed.active) {
+        st.timed.active = false; st.timed.done = true; st.timed.success = true;
+        M.add(st, H.PTS.timed, this.world, this.player.cx, G - 120, 'ON TIME');
+        UI.timer(null);
+      }
+      st.finished = true;
+      this.mode = 'complete';
+      UI.prompt(null);
+      H.audio.play('complete');
+      const result = M.finalize(st, this.world, lv);
+      H.save.completeLevel(lv.id, result.medal, result.score, Array.from(st.ppe));
+      UI.hud(st, this.world, lv);
+      const hasNext = !!H.LEVELS[lv.id + 1];
+      setTimeout(() => UI.debrief(result, hasNext, (a) => {
+        if (a === 'next') this.startFresh(lv.id + 1);
+        else if (a === 'replay') this.startFresh(lv.id);
+        else if (a === 'first') this.startFresh(1);
+      }), 600);
+    },
+    startFresh(id) {
+      H.save.clearCheckpoint();
+      this.showMenu(id);
+    },
+
+    // ---------------- incidents ----------------
+    incident(cause, lesson) {
+      const st = this.state;
+      M.recordIncident(st, cause, lesson, this.level.zones[this.world.zoneAt(this.player.cx)].name);
+      st.lives -= 1;
+      this.mode = 'incident'; this.incidentT = 2.2;
+      UI.prompt(null);
+      H.audio.play('incident');
+      UI.banner('INCIDENT — ' + cause, lesson);
+      UI.hud(st, this.world, this.level);
+    },
+    afterIncident() {
+      UI.banner(null);
+      const st = this.state;
+      if (st.lives <= 0) {
+        this.mode = 'stopwork';
+        UI.stopWork(() => { st.lives = CFG.LIVES; this.respawn(); this.mode = 'play'; H.input.clear(); });
+        return;
+      }
+      this.respawn();
+      this.mode = 'play';
+    },
+    respawn() {
+      const cp = this.level.checkpoints[this.state.cpIndex];
+      this.player.reset(cp.x + 40);
+      this.player.invuln = 1.5;
+      this.cam.follow(this.player, this.world.width, 0, true);
+      UI.hud(this.state, this.world, this.level);
+    },
+
+    pause() {
+      this.mode = 'paused';
+      UI.prompt(null);
+      UI.pause((a) => {
+        if (a === 'mute') { H.save.profile.muted = H.audio.toggle(); H.save.store(); UI.closeOverlay(); this.pause(); return; }
+        UI.closeOverlay();
+        if (a === 'resume') this.resume();
+        else if (a === 'checkpoint') { this.restartFromCheckpoint(); H.input.clear(); }
+        else if (a === 'restart') { H.save.clearCheckpoint(); this.loadLevel(this.level.id, null); this.mode = 'play'; H.input.clear(); }
+        else if (a === 'menu') this.showMenu(this.level.id);
+      });
+    },
+
+    // ---------------- render ----------------
+    render() {
+      const ctx = this.ctx, w = this.world, st = this.state, t = this.t;
+      ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+      ctx.lineJoin = 'round';
+      const cam = this.cam;
+      A.drawBackground(ctx, this.scenery, cam, t);
+
+      ctx.save();
+      ctx.translate(-Math.round(cam.x * this.scale) / this.scale, 0);
+      const vis = (x, wd) => x + (wd || 0) > cam.x - 300 && x < cam.x + CFG.VIEW_W + 300;
+      const fireState = { fireActive: st.fireStarted && !st.finished, alarm: st.timed.active };
+
+      for (const d of this.level.decor) if (vis(d.x, 420)) A.drawDecor(ctx, d, t, fireState);
+      for (const g of w.gaps) if (vis(g.x0, g.x1 - g.x0)) A.drawGap(ctx, g);
+      for (const [a, b] of w.groundSegs) A.drawGround(ctx, a, b, cam);
+      for (const s of this.level.signs) if (vis(s.x - 120, 240)) A.drawSign(ctx, s);
+      for (const c of w.catwalks) if (vis(c.x, c.w)) A.drawCatwalk(ctx, c);
+      for (const m of w.movers) if (vis(m.x - 220, m.w + 440)) A.drawMover(ctx, m, t);
+      for (const s of w.staticSolids) if (s.kind !== 'ground' && s.kind !== 'wall' && vis(s.x, s.w)) A.drawSolid(ctx, s);
+      for (const hz of w.hazards) if (vis(hz.x - 260, hz.w + 1100)) A.drawHazard(ctx, hz, t);
+      for (const b of w.bridges()) A.drawSolid(ctx, b);
+      for (const tk of w.tasks) if (vis(tk.x - 100, 200)) A.drawTask(ctx, tk, t);
+      for (const cp of w.checkpoints) if (cp.i > 0 && vis(cp.x - 20, 100)) A.drawCheckpoint(ctx, cp, t);
+      if (vis(w.finish.x - 120, 300)) A.drawFinish(ctx, w.finish, t, this.finishReady());
+      for (const g of w.gates) if (vis(g.x - 40, 100)) A.drawGate(ctx, g, t);
+      for (const item of w.ppe) if (vis(item.x - 40, 80)) A.drawPPEPickup(ctx, item, t);
+      for (const b of w.bonuses) if (vis(b.x - 40, 80)) A.drawBonusNote(ctx, b, t);
+
+      this.player.draw(ctx, st.ppe, t);
+
+      for (const v of w.vents) if (vis(v.x - 160, v.w + 320)) A.drawVent(ctx, v, t);
+      // labels on top
+      const near = this.near && this.near.obj;
+      for (const hz of w.hazards) if (vis(hz.x - 200, hz.w + 400)) A.drawHazardLabel(ctx, hz, t, near === hz);
+      for (const tk of w.tasks) if (vis(tk.x - 150, 300)) A.drawTaskLabel(ctx, tk, t, near === tk);
+      for (const g of w.gates) if (vis(g.x - 200, 400)) A.drawGateLabel(ctx, g);
+      for (const s of w.sparkles) A.circle(ctx, s.x, s.y, 4 * (1 - s.t / 0.7) + 1, s.c, '#fff', 1);
+      for (const p of w.popups) {
+        ctx.globalAlpha = Math.max(0, 1 - p.t / 1.4);
+        A.text(ctx, p.text, p.x, p.y - p.t * 50, { size: 18, color: p.color, stroke: '#16304a', strokeW: 5 });
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+      A.drawForeground(ctx, this.scenery, cam);
+      // placeholder-art watermark (small, unobtrusive)
+      A.text(ctx, 'Placeholder vector art — replace with approved HSE Quest assets', CFG.VIEW_W - 8, CFG.VIEW_H - 10, { size: 10, color: 'rgba(255,255,255,0.85)', align: 'right', weight: '600' });
+    },
+    finishReady() {
+      const st = this.state, lv = this.level;
+      return lv.requiredPPE.every((p) => st.ppe.has(p)) && lv.finish.requires.every((id) => st.tasks[id] && st.tasks[id].done);
+    }
+  };
+
+  // Developer/test hook (only with ?debug=1): teleport and inspect state.
+  if (/[?&]debug=1/.test(location.search)) {
+    H.debug = {
+      tp(x, y) { game.player.reset(x, y); game.cam.follow(game.player, game.world.width, 0, true); },
+      get state() { return game.state; }, get world() { return game.world; }, get player() { return game.player; },
+      get mode() { return game.mode; }, game
+    };
+  }
+
+  window.addEventListener('load', () => game.init());
+})(window.HSE);
+
+</script>
+</body>
+</html>
