@@ -13,13 +13,13 @@ icon = base64.b64encode(open(os.path.join(root, 'icons/icon-180.png'), 'rb').rea
 s = s.replace('<link rel="manifest" href="manifest.webmanifest">\n', '')
 s = s.replace('href="icons/icon-180.png"', 'href="data:image/png;base64,' + icon + '"')
 s = s.replace('<link rel="icon" type="image/png" href="icons/icon-192.png">', '<link rel="icon" type="image/png" href="data:image/png;base64,' + icon + '">')
-# sprite PNGs as data URIs, looked up by path in js/art/art-hero-sprite.js
+# hero PNGs as data URIs, looked up by path in js/art/art-hero-sprite.js
 assets = {}
-for dp, _, fs in os.walk(os.path.join(root, 'assets', 'hero')):
-    for f in sorted(fs):
-        if f.startswith('idle_') and f.endswith('.png'):
-            rel = os.path.relpath(os.path.join(dp, f), root).replace(os.sep, '/')
-            assets[rel] = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(dp, f), 'rb').read()).decode()
+for sub, pred in (('assets/hero', lambda f: f.startswith('idle_') and f.endswith('.png')), ('assets/hero/rig', lambda f: f.endswith('.png'))):
+    d = os.path.join(root, sub)
+    for f in sorted(os.listdir(d)):
+        if pred(f):
+            assets[sub + '/' + f] = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode()
 import json
 first = s.index('<script>')
 s = s[:first] + '<script>window.HSE_ASSETS = ' + json.dumps(assets) + ';</script>\n' + s[first:]

@@ -1,77 +1,107 @@
-// HSE Quest — approved HSE HERO sprite (assets/hero). Replaces the code-drawn player with the real PNG frames.
-// Only the idle set exists so far: idle_01..04 (543×724 each, identical to the cells of HSE_Idle_Sprite_Sheet.png).
-// The character is not at the same spot in each cell, so every frame is registered on its own feet (anchor
-// below, measured from the opaque boot pixels) — the PNGs themselves are used unmodified.
-// Until the images have loaded (or if one fails) the previous code-drawn engineer is used as a fallback.
+// HSE Quest — the approved HSE HERO character, drawn from the supplied PNG art (assets/hero).
+//
+// Body: the no-PPE frames (idle ×4, walk ×6). PPE: separate layers per frame (helmet, goggles, ear defenders,
+// vest, gloves) cut from the matching full-PPE frames and registered onto the body by tools/hero-rig
+// (see assets/hero/README.md). Only the items in pose.ppe are drawn, so the engineer visibly puts on each
+// item as it is collected, in every animation state.
+//
+// States: idle (breathing loop) · walk / run (frames advance with distance travelled, so feet keep pace with
+// speed) · jump · fall · interact · celebrate. Art for run, jump, fall, interact and celebrate has not been
+// supplied yet; those states re-use the closest supplied frames (listed in assets/hero/README.md).
+// The title screen (large, all PPE) uses the full-resolution idle frames assets/hero/idle_01..04.png.
+// Until the images have loaded the previous code-drawn engineer is used.
 (function (H) {
   'use strict';
   const A = H.art;
-  const SRC = (window.HSE_ASSETS || {});
-  const IDLE = {
-    files: ['assets/hero/idle_01.png', 'assets/hero/idle_02.png', 'assets/hero/idle_03.png', 'assets/hero/idle_04.png'],
-    // [feet centre x, ground line y] in source pixels, per frame
-    anchors: [[347.9, 711], [280.7, 710], [219.5, 711], [152.9, 711]],
-    fps: 6,
-    bodyH: 696            // source height of the character (helmet top to sole)
-  };
-  const DRAW_H = 92;      // on-screen height in world units (the old drawing was ~92 tall, hitbox is 70)
-  const K = DRAW_H / IDLE.bodyH;
+  const SRC = window.HSE_ASSETS || {};
+  const RIG = H.HERO_RIG;
+  const DIR = 'assets/hero/rig/';
+  const DRAW_H = 92;                       // world units from helmet top to sole (hitbox is 70)
+  const RIG_H = 703 * RIG.scale;           // that height in rig pixels
+  const K = DRAW_H / RIG_H;
+  const IDLE_FPS = 6;
+  const WALK_CYCLE = 3.9;                  // player.walk units per 6-frame cycle (≈70 px travelled = two steps)
+  // ppe id in the game → layer name in the rig
+  const PPE_LAYER = { vest: 'vest', gloves: 'gloves', hearing: 'earmuffs', hardhat: 'helmet', goggles: 'goggles' };
+  const ORDER = ['vest', 'gloves', 'earmuffs', 'helmet', 'goggles'];
 
-  const frames = IDLE.files.map((f) => {
-    const img = new Image();
-    const fr = { img, ok: false, failed: false, levels: null, file: f };
-    img.onload = () => { fr.ok = img.naturalWidth > 0; };
-    img.onerror = () => { fr.failed = true; console.warn('HSE hero sprite missing: ' + f); };
-    img.src = SRC[f] || f;
-    return fr;
-  });
-  A.heroSprite = {
-    frames, IDLE, DRAW_H,
-    ready() { return frames.every((f) => f.ok); },
-    status() { return frames.map((f) => ({ file: f.file, loaded: f.ok, failed: f.failed, w: f.img.naturalWidth, h: f.img.naturalHeight })); },
-    frameAt(t) { const n = frames.length, i = Math.floor((+t || 0) * IDLE.fps) % n; return i < 0 ? i + n : i; }
-  };
-
-  // Downscaled copies (halving steps) so a 724px frame drawn at ~90px stays smooth instead of aliased.
-  function level(fr, needH) {
-    if (!fr.levels) {
-      fr.levels = [{ c: fr.img, s: 1 }];
-      let src = fr.img, w = fr.img.naturalWidth, h = fr.img.naturalHeight, s = 1;
-      while (h > 120) {
-        w = Math.round(w / 2); h = Math.round(h / 2); s /= 2;
-        const c = document.createElement('canvas'); c.width = w; c.height = h;
-        const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-        g.drawImage(src, 0, 0, w, h);
-        fr.levels.push({ c, s }); src = c;
-      }
-    }
-    let best = fr.levels[0];
-    for (const l of fr.levels) if (l.c.height >= needH) best = l;
-    return best;
+  let pending = 0, failed = [];
+  const cache = {};
+  function img(path) {
+    if (cache[path]) return cache[path];
+    const im = new Image(); pending++;
+    im.onload = () => { pending--; };
+    im.onerror = () => { pending--; failed.push(path); console.warn('HSE hero art missing: ' + path); };
+    im.src = SRC[path] || path;
+    return (cache[path] = im);
   }
+  const states = {};
+  for (const st in RIG.states) {
+    states[st] = RIG.states[st].map((fr) => {
+      const L = {};
+      for (const k in fr.layers) L[k] = img(DIR + fr.layers[k]);
+      return { anchor: fr.anchor, L };
+    });
+  }
+  // full-resolution full-PPE idle frames for the title screen
+  const BIG = {
+    imgs: ['idle_01', 'idle_02', 'idle_03', 'idle_04'].map((n) => img('assets/hero/' + n + '.png')),
+    anchors: [[347.9, 711], [280.7, 710], [219.5, 711], [152.9, 711]], bodyH: 696
+  };
+  const ready = () => pending === 0 && !failed.length;
+
+  // Which frame to show. Exposed for tests.
+  function pick(pose) {
+    const moving = pose.speed > 20 && !pose.air;
+    const t = +pose.time || 0;
+    if (pose.air) return pose.vy < 0 ? { state: 'jump', set: 'walk', i: 2 } : { state: 'fall', set: 'walk', i: 1 };
+    if (moving) {
+      const ph = ((pose.walk % WALK_CYCLE) + WALK_CYCLE) % WALK_CYCLE;
+      return { state: pose.speed > 300 ? 'run' : 'walk', set: 'walk', i: Math.floor(ph / WALK_CYCLE * 6) % 6 };
+    }
+    const i = ((Math.floor(t * IDLE_FPS) % 4) + 4) % 4;
+    if (pose.work) return { state: 'interact', set: 'idle', i };
+    if (pose.mood === 'happy') return { state: 'celebrate', set: 'idle', i };
+    return { state: 'idle', set: 'idle', i };
+  }
+
+  A.heroSprite = {
+    ready, pick, RIG, DRAW_H,
+    status() {
+      return Object.keys(cache).map((p) => ({ file: p, loaded: cache[p].complete && cache[p].naturalWidth > 0, w: cache[p].naturalWidth, h: cache[p].naturalHeight }));
+    },
+    failed: () => failed.slice()
+  };
 
   const drawCode = A.drawPlayer;
   A.drawPlayerCode = drawCode;
-  // Same signature as before: (x, y) = feet centre on the ground; pose.facing < 0 flips to face left.
+  // Same signature as before: (x, y) = feet centre on the ground; pose.facing < 0 mirrors to face left.
   A.drawPlayer = function (ctx, x, y, pose) {
-    if (!A.heroSprite.ready()) return drawCode(ctx, x, y, pose);
-    const fi = A.heroSprite.frameAt(pose.time || 0), fr = frames[fi], an = IDLE.anchors[fi];
-    const run = Math.min(1, (pose.speed || 0) / 390);
-    const moving = pose.speed > 20 && !pose.air;
-    // no walk/run/jump frames supplied yet: a small step bob + lean keeps movement readable
-    const bob = moving ? Math.abs(Math.sin(pose.walk)) * (1.5 + run) : 0;
+    if (!ready()) return drawCode(ctx, x, y, pose);
+    const ppe = pose.ppe || new Set();
     ctx.save();
     ctx.translate(x, y);
     if (!pose.air) A.shadow(ctx, 0, 1, 20, 4);
     if (pose.facing < 0) ctx.scale(-1, 1);
     if (pose.hurt) ctx.globalAlpha *= 0.55;
-    if (moving) ctx.rotate(run * 0.06);
-    ctx.translate(0, -bob);
-    const m = ctx.getTransform(), px = Math.hypot(m.a, m.b) * K * fr.img.naturalHeight;
-    const lv = level(fr, px);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.scale(K, K);
-    ctx.drawImage(lv.c, -an[0], -an[1], fr.img.naturalWidth, fr.img.naturalHeight);
+    const m = ctx.getTransform(), devPx = Math.hypot(m.a, m.b) * DRAW_H;
+    const allPPE = H.PPE_ORDER.every((p) => ppe.has(p));
+    const p = pick(pose);
+    if (devPx > RIG_H * 1.4 && allPPE && p.set === 'idle') {
+      // large and fully equipped (title screen): use the full-resolution approved frames
+      const k = DRAW_H / BIG.bodyH, im = BIG.imgs[p.i], an = BIG.anchors[p.i];
+      ctx.scale(k, k); ctx.drawImage(im, -an[0], -an[1]);
+    } else {
+      const fr = states[p.set][p.i];
+      ctx.scale(K, K);
+      const ox = -fr.anchor[0], oy = -fr.anchor[1];
+      ctx.drawImage(ppe.has('hardhat') ? fr.L.base_hat : fr.L.base, ox, oy);
+      for (const layer of ORDER) {
+        const id = Object.keys(PPE_LAYER).find((k) => PPE_LAYER[k] === layer);
+        if (ppe.has(id) && fr.L[layer]) ctx.drawImage(fr.L[layer], ox, oy);
+      }
+    }
     ctx.restore();
   };
 })(window.HSE);
