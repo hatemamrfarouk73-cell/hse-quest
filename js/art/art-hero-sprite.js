@@ -107,7 +107,7 @@
     const m = ctx.getTransform(), devPx = Math.hypot(m.a, m.b) * DRAW_H;
     const allPPE = H.PPE_ORDER.every((p) => ppe.has(p));
     const p = pick(pose);
-    if (allPPE && p.state === 'idle') {
+    if (allPPE && p.set === 'jump' && (p.i === 0 || p.i === 7)) {
       // standing with the full outfit: the approved idle art itself (4 frames at 6 fps), as supplied
       const bi = ((Math.floor((+pose.time || 0) * 6) % 4) + 4) % 4;
       const big = devPx > 300, im = big ? BIG.imgs[bi] : smallIdle(bi), s = big ? 1 : SMALL;

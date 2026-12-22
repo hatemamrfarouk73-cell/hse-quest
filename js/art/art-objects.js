@@ -273,7 +273,7 @@
     const top = { scaffold: G - 262, electrical: G - 250, suspended_load: G - 330, excavation: G - 120, spill: G - 120, housekeeping: G - 110, rotating: G - 120 }[hz.type] || G - 130;
     const cx = hz.type === 'excavation' ? hz.x + hz.w / 2 : hz.x + hz.w / 2;
     if (hz.controlled) {
-      A.pill(ctx, '✔ ' + H.HAZARDS[hz.type].label + ' — CONTROLLED', cx, top, '#e6f8ee', '#1d7a47', '#1d7a47');
+      A.pill(ctx, H.tf('✔ {0} — CONTROLLED', H.tr(H.HAZARDS[hz.type].label)), cx, top, '#e6f8ee', '#1d7a47', '#1d7a47');
     } else if (hz.pending) {
       A.pill(ctx, '⏳ CONTROL AGREED — FINISH TASK', cx, top, C.amber, C.ol);
     } else {
@@ -370,9 +370,9 @@
     const def = H.TASKS[tk.type];
     if (tk.done) {
       A.check(ctx, tk.x, top - 4, 16, t);
-      A.pill(ctx, '✔ ' + def.name + ' COMPLETE', tk.x, top - 34, '#e6f8ee', '#1d7a47', '#1d7a47');
+      A.pill(ctx, H.tf('✔ {0} COMPLETE', H.tr(def.name)), tk.x, top - 34, '#e6f8ee', '#1d7a47', '#1d7a47');
     } else {
-      A.pill(ctx, '✚ TASK: ' + def.name, tk.x, top, C.green, '#fff', '#16804a');
+      A.pill(ctx, H.tf('✚ TASK: {0}', H.tr(def.name)), tk.x, top, C.green, '#fff', '#16804a');
       if (near) A.pill(ctx, 'E — INTERACT', tk.x, top - 30, C.navy, C.greenLight, C.green);
     }
   };
@@ -410,7 +410,7 @@
   };
   A.drawGateLabel = function (ctx, g) {
     if (g.open >= 1) return;
-    A.pill(ctx, '⛔ ' + g.label, g.x + 15, G - 300, '#ffffff', C.red, C.red);
+    A.pill(ctx, '⛔ ' + H.tr(g.label), g.x + 15, G - 300, '#ffffff', C.red, C.red);
   };
   A.drawFinish = function (ctx, f, t, active) {
     const x = f.x;
@@ -440,7 +440,7 @@
   A.drawSign = function (ctx, s) {
     const x = s.x;
     ctx.font = '800 13px system-ui, "Segoe UI", sans-serif';
-    const label = (H.isTouch && s.touchText) || s.text;
+    const label = H.tr((H.isTouch && s.touchText) || s.text);
     const w = Math.max(90, ctx.measureText(label).width + 22);
     const top = s.low ? G - 84 : G - 134; // low signs sit under catwalks
     A.rect(ctx, x - 3, top + 38, 6, G - top - 38, '#d9e3ea', C.ol, 1.5);

@@ -17,60 +17,61 @@
 </head>
 <body>
 <div class="nojs" id="nojs"><h2>This preview can't run the game</h2><p>You're seeing a file preview (for example the iPhone Files or WhatsApp viewer). Previews show the page but don't run games.</p><ul><li><b>Best on iPhone:</b> open the game's web link in Safari.</li><li><b>Android:</b> tap ⋮ → <b>Open with Chrome</b>.</li><li><b>Computer:</b> double-click the file to open it in your browser.</li></ul></div>
-<div class="rotate" id="rotate"><div class="phone-ico"></div><h2>Turn your phone sideways</h2><p>HSE Quest plays in landscape. Rotate your phone to start or continue — the game is paused.</p></div>
+<div class="rotate" id="rotate"><div class="phone-ico"></div><h2 data-i18n>Turn your phone sideways</h2><p data-i18n>HSE Quest plays in landscape. Rotate your phone to start or continue — the game is paused.</p></div>
 <header>
-  <div class="brand">HSE <span>QUEST</span> <small>— 2D SAFETY PLATFORMER</small></div>
+  <div class="brand">HSE <span>QUEST</span> <small data-i18n>— 2D SAFETY PLATFORMER</small></div>
   <div class="hud">
-    <div class="stat">SCORE <b id="score">0</b></div>
-    <div class="stat ppe-stat">PPE <b id="ppe">0/5</b><span id="ppeSlots" class="ppe-slots"></span></div>
-    <div class="stat">HAZARDS <b id="hazards">0/0</b></div>
-    <div class="stat">TASKS <b id="tasks">0/0</b></div>
-    <div class="stat">SAFETY <b id="safety" class="good">100%</b></div>
-    <div class="stat">TOKENS <b id="tokens">0/0</b></div>
-    <div class="stat streak hidden" id="streakStat">STREAK <b id="streak">×1</b></div>
-    <div class="stat">XP <b id="xp">0</b></div>
-    <div class="stat">LIVES <b id="lives" class="lives">♥♥♥</b></div>
-    <div class="stat">TIME <b id="time">0:00</b></div>
-    <div class="stat">LEVEL <b id="level">1</b></div>
+    <div class="stat"><span data-i18n>SCORE</span> <b id="score">0</b></div>
+    <div class="stat ppe-stat"><span data-i18n>PPE</span> <b id="ppe">0/5</b><span id="ppeSlots" class="ppe-slots"></span></div>
+    <div class="stat"><span data-i18n>HAZARDS</span> <b id="hazards">0/0</b></div>
+    <div class="stat"><span data-i18n>TASKS</span> <b id="tasks">0/0</b></div>
+    <div class="stat"><span data-i18n>SAFETY</span> <b id="safety" class="good">100%</b></div>
+    <div class="stat"><span data-i18n>TOKENS</span> <b id="tokens">0/0</b></div>
+    <div class="stat streak hidden" id="streakStat"><span data-i18n>STREAK</span> <b id="streak">×1</b></div>
+    <div class="stat"><span data-i18n>XP</span> <b id="xp">0</b></div>
+    <div class="stat"><span data-i18n>LIVES</span> <b id="lives" class="lives">♥♥♥</b></div>
+    <div class="stat"><span data-i18n>TIME</span> <b id="time">0:00</b></div>
+    <div class="stat"><span data-i18n>LEVEL</span> <b id="level">1</b></div>
   </div>
 </header>
 <main>
   <section class="stage" id="stage">
     <canvas id="game" width="1280" height="560" aria-label="HSE Quest platform game area"></canvas>
-    <div class="mission"><h2 id="missionTitle">MISSION 01 — SITE ENTRY</h2><p id="missionText">Collect your PPE and complete the PPE station.</p></div>
+    <div class="mission"><h2 id="missionTitle" data-i18n>MISSION 01 — SITE ENTRY</h2><p id="missionText" data-i18n>Collect your PPE and complete the PPE station.</p></div>
     <div class="timer hidden" id="timer"></div>
     <div class="toasts" id="toasts"></div>
     <div class="prompt hidden" id="prompt"></div>
     <div class="banner hidden" id="banner"></div>
     <div class="touch" id="touch" aria-hidden="true">
       <div class="pad-l"><button data-act="left">◀</button><button data-act="right">▶</button></div>
-      <div class="pad-r"><button data-act="sprint" class="small">RUN</button><button data-act="interact" class="e">E</button><button data-act="jump" class="jump">▲</button></div>
+      <div class="pad-r"><button data-act="sprint" class="small" data-i18n>RUN</button><button data-act="interact" class="e">E</button><button data-act="jump" class="jump">▲</button></div>
       <button data-act="pause" class="pause-btn">II</button>
     </div>
     <div class="overlay hidden" id="overlay"></div>
   </section>
   <section class="footer">
-    <div class="panel"><h3>Mission objectives</h3><div class="muted" id="objectives"></div></div>
-    <div class="panel"><h3>Controls</h3>
+    <div class="panel"><h3 data-i18n>Mission objectives</h3><div class="muted" id="objectives"></div></div>
+    <div class="panel"><h3 data-i18n>Controls</h3>
       <div class="keys">
-        <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> move</span>
-        <span><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> jump</span>
-        <span><kbd>Shift</kbd> sprint</span>
-        <span><kbd>E</kbd> interact / report</span>
-        <span><kbd>P</kbd> / <kbd>Esc</kbd> pause</span>
-        <span><kbd>M</kbd> sound</span>
-        <span>In dialogs: <kbd>1</kbd>–<kbd>6</kbd> choose · <kbd>Enter</kbd> confirm</span>
-        <span>🎮 Gamepad: stick/D-pad move · <kbd>A</kbd> jump/select · <kbd>X</kbd> interact · <kbd>RB</kbd> sprint · <kbd>Start</kbd> pause</span>
+        <span><bdi dir="ltr"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></bdi> <span data-i18n>move</span></span>
+        <span><bdi dir="ltr"><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd></bdi> <span data-i18n>jump</span></span>
+        <span><kbd>Shift</kbd> <span data-i18n>sprint</span></span>
+        <span><kbd>E</kbd> <span data-i18n>interact / report</span></span>
+        <span><kbd>P</kbd> <span data-i18n>pause</span></span>
+        <span><kbd>M</kbd> <span data-i18n>sound</span></span>
+        <span>🎮 <kbd>A</kbd> <span data-i18n>jump</span> · <kbd>X</kbd> <span data-i18n>interact</span> · <kbd>RB</kbd> <span data-i18n>sprint</span></span>
       </div>
     </div>
-    <div class="panel"><h3>Legend</h3>
-      <div class="muted"><span class="chip amber">AMBER ⚠ HAZARD</span> report it and choose a control. Hazards in your path must be controlled before you pass.<br>
-      <span class="chip green">GREEN ✚ TASK</span> complete the station.<br>
-      <span class="chip gold">● TOKEN</span> collect for points · <span class="chip red">MOVING HAZARD</span> drums, dropped tools, forklifts: avoid them, a touch is a near miss.<br>
-      <b>Art:</b> all visuals are code-drawn placeholders (no original assets were supplied) and can be replaced per asset in <code>js/art/</code>.</div>
+    <div class="panel"><h3 data-i18n>Legend</h3>
+      <div class="muted"><span class="chip amber" data-i18n>AMBER ⚠ HAZARD</span> <span data-i18n>report it and choose a control.</span><br>
+      <span class="chip green" data-i18n>GREEN ✚ TASK</span> <span data-i18n>complete the station.</span><br>
+      <span class="chip gold" data-i18n>● TOKEN</span> <span data-i18n>collect for points</span><br>
+      <span class="chip red" data-i18n>MOVING HAZARD</span> <span data-i18n>drums, falling tools, forklifts: keep away.</span></div>
     </div>
   </section>
 </main>
+<script src="js/i18n-ar.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/util.js"></script>
 <script src="js/input.js"></script>
 <script src="js/audio.js"></script>

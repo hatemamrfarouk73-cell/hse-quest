@@ -10,17 +10,6 @@
 
   H.LEVELS = [null, {
     id: 1, code: 'MISSION 01', name: 'Site Safety Walk', width: 7000, seed: 11, sky: 'morning',
-    briefing: {
-      text: 'You are the HSE engineer on today’s site safety walk at the refinery. Collect and check your PPE, report every hazard you find, complete the safety task stations and reach the muster point.',
-      objectives: [
-        'Collect the required PPE (hard hat, goggles, vest, gloves, boots)',
-        'Report AMBER hazards — press E, identify them and choose the correct control',
-        'Complete GREEN task stations — press E',
-        'Touch the flags to save checkpoints',
-        'Respond to the emergency and evacuate to the muster point'
-      ],
-      tip: 'Hazards in your path must be controlled before you pass. Walking into one is an incident.'
-    },
     requiredPPE: ['hardhat', 'goggles', 'vest', 'gloves', 'boots'],
     carryPPE: false,
     zones: [
@@ -118,17 +107,6 @@
     finish: { x: 6800, kind: 'muster', requires: ['t_ppe', 't_exc', 't_loto', 't_fire'] }
   }, {
     id: 2, code: 'MISSION 02', name: 'Turnaround Maintenance', width: 6300, seed: 29, sky: 'sunset',
-    briefing: {
-      text: 'Level 2 unlocked. The unit is in turnaround: compressors running, heavy lifts and tank-farm work. Enter the noise area correctly, check the lift plan, respond to a leak and hand the permit back safely.',
-      objectives: [
-        'Wear all six PPE items, including hearing protection',
-        'Report AMBER hazards (rotating equipment, suspended load, housekeeping, scaffold)',
-        'Complete the NOISE, LIFT PLAN, SPILL RESPONSE and PERMIT HANDBACK stations',
-        'Cross the sump on the trolley bridge — or take the safe upper pipe bridge',
-        'Reach the CONTROL ROOM to finish'
-      ],
-      tip: 'Moving platforms flash amber before they change direction.'
-    },
     requiredPPE: ['hardhat', 'goggles', 'vest', 'gloves', 'boots', 'hearing'],
     carryPPE: true,
     zones: [

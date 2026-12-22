@@ -141,6 +141,8 @@
   };
   A.text = function (ctx, str, x, y, opts) {
     opts = opts || {};
+    str = H.tr(str);
+    ctx.direction = /[\u0600-\u06FF]/.test(str) ? 'rtl' : 'ltr';
     ctx.font = (opts.weight || '800') + ' ' + (opts.size || 14) + 'px system-ui, "Segoe UI", sans-serif';
     ctx.textAlign = opts.align || 'center';
     ctx.textBaseline = opts.base || 'middle';
@@ -150,6 +152,7 @@
   };
   // Label pill above objects (hazard = amber, task = green, done = green check).
   A.pill = function (ctx, str, x, y, bg, fg, border) {
+    str = H.tr(str);
     ctx.font = '800 13px system-ui, "Segoe UI", sans-serif';
     const w = ctx.measureText(str).width + 20;
     A.rrect(ctx, x - w / 2, y - 12, w, 24, 12, bg, border || A.C.ol, 2);

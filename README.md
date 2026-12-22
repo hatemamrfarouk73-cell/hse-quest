@@ -44,6 +44,7 @@ js/dynamics.js      moving hazards: rolling drums, dropped objects, forklift
 js/world.js         level runtime: solids, one-way + moving platforms, objects, tokens
 js/player.js        player physics (delta time, coyote time, jump buffer) + camera
 js/missions.js      scoring, safety rating, medals, debrief, snapshots
+js/i18n.js          language switch (English / Arabic); js/i18n-ar.js holds the Arabic text, keyed by the English string
 js/ui.js            HUD, prompts, decision dialogs, briefing/pause/debrief
 js/game.js          state machine + requestAnimationFrame loop
 ```
@@ -55,7 +56,8 @@ js/game.js          state machine + requestAnimationFrame loop
 - Medals depend on the safety rating (Gold ≥ 90 % with no incidents, Silver ≥ 75 %, Bronze ≥ 55 %). Time is a small capped bonus.
 - **Moving hazards** (rolling drums, tools dropped from scaffolds, a patrolling forklift): touching one is a *near miss*, which knocks you back, costs 50 points and lowers the safety rating by 3. Drums and dropped tools stop once you report the linked hazard (housekeeping, scaffold). Forklift lanes have a raised pedestrian walkway.
 - **Safety tokens** (gold coins) are placed along platforming routes, and collecting all of them in a level gives a bonus. A **safe-decision streak** (consecutive first-try answers) multiplies decision points ×1.5, ×2 and ×3.
-- Level 1 is played on a morning shift and Level 2 at golden hour (sunset palette). Your best score, medal, token count and fastest time are shown on each mission briefing.
+- Level 1 is played on a morning shift and Level 2 at golden hour (sunset palette). Your best score, medal and fastest time are shown on each mission start card.
+- **Arabic:** the 🌐 button on the title screen and in the pause menu switches the whole game between English and Arabic, and the choice is remembered.
 - Level 2 unlocks automatically, and the debrief has a **Continue** button that goes straight to it.
 
 Developer hook: add `?debug=1` to the URL to expose `HSE.debug` (teleport/state inspection) for testing. Add `&calm=1` to turn the moving hazards off for scripted test runs.

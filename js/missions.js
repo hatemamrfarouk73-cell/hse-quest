@@ -28,7 +28,7 @@
     },
     add(state, pair, world, x, y, label) {
       state.score += pair[0]; state.xp += pair[1];
-      if (world && label !== false) world.popup(x, y, '+' + pair[0] + (label ? ' ' + label : ''), '#ffd43b');
+      if (world && label !== false) world.popup(x, y, '+' + pair[0] + (label ? ' ' + H.tr(label) : ''), '#ffd43b');
     },
     // A decision stage was resolved. wrongPicks = wrong options chosen before the right one.
     recordStage(state, context, stage, wrongPicks) {
@@ -41,8 +41,8 @@
     },
     correctText(stage) {
       if (stage.kind === 'choice') return stage.options.find((o) => o.ok).t;
-      if (stage.kind === 'sequence') return stage.steps.join(' → ');
-      return stage.options.filter((o) => o.ok).map((o) => o.t).join('; ');
+      if (stage.kind === 'sequence') return stage.steps.map(H.tr).join(H.isAr() ? ' ← ' : ' → ');
+      return stage.options.filter((o) => o.ok).map((o) => H.tr(o.t)).join('; ');
     },
     streakMult,
     // Update the streak after a decision stage; returns the multiplier earned by this stage.

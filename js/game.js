@@ -47,6 +47,7 @@
       const p = H.save.profile;
       this.loadLevel(Math.min(p.unlocked, H.LEVELS.length - 1), null, true);
       this.mode = 'title'; this.titleT = 10;
+      document.body.classList.remove('brief-mode');
       document.body.classList.add('title-mode');
       UI.title((a) => {
         if (a === 'sound') { H.save.profile.muted = H.audio.toggle(); H.save.store(); return; }
@@ -56,6 +57,7 @@
       });
     },
     showMenu(levelId) {
+      document.body.classList.add('brief-mode');
       const p = H.save.profile;
       const cp = p.checkpoint;
       const id = levelId || (cp ? cp.level : Math.min(p.unlocked, H.LEVELS.length - 1));
@@ -66,9 +68,10 @@
         if (v === 'resume') this.loadLevel(id, cp.snapshot);
         else if (v.startsWith('level')) { this.showMenu(+v.slice(5)); return; }
         else { if (v === 'restart') H.save.clearCheckpoint(); this.loadLevel(id, null); }
+        document.body.classList.remove('brief-mode');
         this.mode = 'play';
         H.input.clear();
-        if (v === 'resume') this.fx.title('CHECKPOINT ' + this.state.cpIndex, this.level.name, { dur: 2 });
+        if (v === 'resume') this.fx.title(H.tf('CHECKPOINT {0}', this.state.cpIndex), this.level.name, { dur: 2 });
         else this.fx.title(this.level.code, this.level.name);
       });
     },
@@ -87,9 +90,9 @@
       this.zoneIdx = -1; this.near = null; this.toastCooldown = {};
       UI.timer(null); UI.banner(null); UI.prompt(null);
       if (!snapshot && !preview) {
-        if (level.carryPPE && this.state.carried.length) UI.toast('PPE carried over from Level ' + (id - 1) + ': ' + this.state.carried.map((p) => H.PPE[p].name).join(', '), 'info', 4500);
+        if (level.carryPPE && this.state.carried.length) UI.toast(H.tf('PPE carried over from Level {0}: {1}', id - 1, this.state.carried.map((p) => H.tr(H.PPE[p].name)).join(', ')), 'info', 4500);
       }
-      if (snapshot && !preview) UI.toast('Resumed from checkpoint ' + this.state.cpIndex, 'good');
+      if (snapshot && !preview) UI.toast(H.tf('Resumed from checkpoint {0}', this.state.cpIndex), 'good');
       UI.hud(this.state, this.world, level);
     },
     restartFromCheckpoint() {
@@ -163,7 +166,7 @@
           if (st.tokens.length === w.tokensTotal) {
             M.add(st, H.PTS.allTokens, w, tk.x, tk.y - 40, 'ALL TOKENS!');
             this.fx.confetti(tk.x - 200, tk.x + 200, tk.y, 60);
-            UI.toast('★ Every safety token collected — sharp eyes! +' + H.PTS.allTokens[0], 'good', 3500);
+            UI.toast(H.tf('★ Every safety token collected — sharp eyes! +{0}', H.PTS.allTokens[0]), 'good', 3500);
           }
         }
       }
@@ -171,7 +174,7 @@
 
       // zone banner
       const zi = w.zoneAt(p.cx);
-      if (zi !== this.zoneIdx) { this.zoneIdx = zi; UI.zone(lv, zi); if (st.time > 0.5) UI.toast('Zone ' + (zi + 1) + ': ' + lv.zones[zi].name, 'info', 2200); }
+      if (zi !== this.zoneIdx) { this.zoneIdx = zi; UI.zone(lv, zi); if (st.time > 0.5) UI.toast(H.tf('Zone {0}: {1}', zi + 1, H.tr(lv.zones[zi].name)), 'info', 2200); }
 
       // PPE pickups
       for (const item of w.ppe) {
@@ -184,7 +187,7 @@
           w.burst(item.x, item.y, '#ffd43b', 14);
           this.fx.ring(item.x, item.y, '#ffd43b', 60); this.fx.stars(item.x, item.y, 8);
           H.audio.play('pickup');
-          UI.toast((bonus ? 'BONUS PPE: ' : 'PPE collected: ') + H.PPE[item.id].name + ' — ' + H.PPE[item.id].desc, 'good', 3000);
+          UI.toast(H.tf(bonus ? 'BONUS PPE: {0} — {1}' : 'PPE collected: {0} — {1}', H.tr(H.PPE[item.id].name), H.tr(H.PPE[item.id].desc)), 'good', 3000);
         }
       }
       w.ppe = w.ppe.filter((i) => !i.taken);
@@ -212,7 +215,7 @@
           w.burst(cp.x + 30, G - 130, '#2fbf71', 16);
           this.fx.confetti(cp.x - 40, cp.x + 100, G - 160, 26); this.fx.ring(cp.x + 30, G - 130, '#2fbf71', 70);
           H.save.saveCheckpoint(lv.id, cp.i, M.snapshot(st, cp.i));
-          UI.toast('Checkpoint ' + cp.i + ' reached — progress saved.', 'good', 2400);
+          UI.toast(H.tf('Checkpoint {0} reached — progress saved.', cp.i), 'good', 2400);
         }
       }
 
@@ -258,13 +261,13 @@
 
       // gates: tell the player what is needed
       for (const g of w.gates) {
-        if (g.open < 1 && Math.abs(p.cx - g.x) < 70) this.once('gate' + g.id, () => UI.toast('⛔ ' + g.label, 'warn', 2600), 5);
+        if (g.open < 1 && Math.abs(p.cx - g.x) < 70) this.once('gate' + g.id, () => UI.toast('⛔ ' + H.tr(g.label), 'warn', 2600), 5);
       }
       // reminders for skipped mandatory tasks
       for (const tk of w.tasks) {
         if (!tk.done && tk.mandatory && !tk.reminded && p.cx > tk.x + 450) {
           tk.reminded = true;
-          UI.toast('Reminder: you skipped the ' + H.TASKS[tk.type].name + ' task (green ring behind you). It is required to finish.', 'warn', 4500);
+          UI.toast(H.tf('Reminder: you skipped the {0} task (green ring behind you). It is required to finish.', H.tr(H.TASKS[tk.type].name)), 'warn', 4500);
         }
       }
 
@@ -289,7 +292,7 @@
         }
       }
       if (this.near) {
-        UI.prompt(this.near.kind === 'hazard' ? 'E — REPORT HAZARD' : 'E — INTERACT: ' + H.TASKS[this.near.obj.type].name, this.near.kind);
+        UI.prompt(this.near.kind === 'hazard' ? 'E — REPORT HAZARD' : H.tf('E — INTERACT: {0}', H.tr(H.TASKS[this.near.obj.type].name)), this.near.kind);
         if (inp.wasPressed('interact')) this.interact(this.near);
       } else UI.prompt(null);
 
@@ -304,7 +307,7 @@
       this.fx.shake(7, 0.35); this.fx.stars(p.cx, p.y + 20, 8, '#ff6b5b');
       this.world.popup(p.cx, p.y - 20, 'NEAR MISS −50', '#ff8a7a');
       H.audio.play('nearmiss');
-      this.once('nm' + d.type, () => UI.toast('⚠ ' + info.cause + ' ' + info.lesson, 'bad', 4500), 8);
+      this.once('nm' + d.type, () => UI.toast('⚠ ' + H.tr(info.cause) + ' ' + H.tr(info.lesson), 'bad', 4500), 8);
       UI.hud(st, this.world, this.level);
     },
     // Ambient effects: sparking live cable, fire embers and smoke, forklift reversing beeper.
@@ -347,7 +350,7 @@
       const others = U.shuffle(H.HAZARD_ORDER.filter((k) => k !== hz.type)).slice(0, 2);
       const identify = {
         kind: 'choice', q: 'Look closely. What hazard have you found here?',
-        options: [{ t: def.name, ok: true, why: 'Correctly identified: ' + def.name + '.' }]
+        options: [{ t: def.name, ok: true, why: H.tf('Correctly identified: {0}.', H.tr(def.name)) }]
           .concat(others.map((k) => ({ t: H.HAZARDS[k].name, ok: false, why: 'Look again — that is not what is in front of you.' })))
       };
       const stages = [identify, Object.assign({ kind: 'choice' }, def.control)];
@@ -356,7 +359,7 @@
         kind: 'hazard', title: 'Inspect & report', stages, startStage: rec.stage || 0,
         onStage: (i, wrong) => {
           rec.mistakes += wrong.length;
-          M.recordStage(st, 'Hazard — ' + def.name + (i === 0 ? ' (identification)' : ' (control)'), stages[i], wrong);
+          M.recordStage(st, H.tf(i === 0 ? 'Hazard — {0} (identification)' : 'Hazard — {0} (control)', H.tr(def.name)), stages[i], wrong);
           const base = i === 0 ? H.PTS.identifyFirst : H.PTS.controlFirst;
           const mult = this.streak(!wrong.length);
           M.add(st, wrong.length ? H.PTS.stageRetry : [Math.round(base[0] * mult), base[1]], this.world, hz.x + hz.w / 2, G - 160, mult > 1 ? '×' + mult : '');
@@ -366,7 +369,7 @@
           rec.reported = true;
           if (hz.requiresTask && !(st.tasks[hz.requiresTask] && st.tasks[hz.requiresTask].done)) {
             rec.pending = true; hz.pending = true;
-            UI.toast('Control agreed. Complete the ' + H.TASKS[this.world.tasks.find((t) => t.id === hz.requiresTask).type].name + ' task to put it in place.', 'warn', 4500);
+            UI.toast(H.tf('Control agreed. Complete the {0} task to put it in place.', H.tr(H.TASKS[this.world.tasks.find((t) => t.id === hz.requiresTask).type].name)), 'warn', 4500);
           } else this.controlHazard(hz);
           this.resume();
         },
@@ -381,13 +384,13 @@
       hz.controlled = true; hz.pending = false;
       H.audio.play('correct');
       this.world.burst(hz.x + hz.w / 2, G - 60, '#6ee7a5', 18);
-      UI.toast('✔ Hazard controlled: ' + H.HAZARDS[hz.type].name, 'good', 2600);
+      UI.toast(H.tf('✔ Hazard controlled: {0}', H.tr(H.HAZARDS[hz.type].name)), 'good', 2600);
     },
     openTask(tk) {
       const st = this.state, def = H.TASKS[tk.type];
       const missing = (def.needsPPE || []).filter((p) => !st.ppe.has(p));
       if (missing.length) {
-        UI.toast('This station needs: ' + missing.map((p) => H.PPE[p].name).join(', ') + '. Find the PPE first.', 'warn', 3500);
+        UI.toast(H.tf('This station needs: {0}. Find the PPE first.', missing.map((p) => H.tr(H.PPE[p].name)).join(', ')), 'warn', 3500);
         H.audio.play('wrong');
         return;
       }
@@ -406,11 +409,11 @@
           rec.done = true; tk.done = true;
           this.player.happyT = 1.6;
           const mult = M.streakMult(st.streak);
-          M.add(st, rec.mistakes ? [Math.round(H.PTS.task[0] * 0.6), H.PTS.task[1]] : [Math.round(H.PTS.task[0] * mult), H.PTS.task[1]], this.world, tk.x, G - 180, 'TASK' + (mult > 1 && !rec.mistakes ? ' ×' + mult : ''));
+          M.add(st, rec.mistakes ? [Math.round(H.PTS.task[0] * 0.6), H.PTS.task[1]] : [Math.round(H.PTS.task[0] * mult), H.PTS.task[1]], this.world, tk.x, G - 180, H.tr('TASK') + (mult > 1 && !rec.mistakes ? ' ×' + mult : ''));
           this.fx.confetti(tk.x - 60, tk.x + 60, G - 160, 30);
           H.audio.play('complete');
           this.world.burst(tk.x, G - 120, '#2fbf71', 22);
-          UI.toast('✔ Task complete: ' + def.name, 'good', 2600);
+          UI.toast(H.tf('✔ Task complete: {0}', H.tr(def.name)), 'good', 2600);
           if (this.world.gates.some((g) => g.requires === tk.id)) {
             this.world.openGatesFor(tk.id); H.audio.play('gate');
             UI.toast('Gate opening — access granted.', 'good', 2400);
@@ -419,7 +422,7 @@
           if (this.level.timed && this.level.timed.task === tk.id && !st.timed.done) {
             st.timed.active = true; st.timed.left = this.level.timed.seconds;
             H.audio.play('alarm');
-            UI.toast('🚨 Site alarm! ' + this.level.timed.label + ' — follow the escape route and wait for the steam vent light.', 'bad', 5000);
+            UI.toast(H.tf('🚨 Site alarm! {0} — follow the escape route and wait for the steam vent light.', H.tr(this.level.timed.label)), 'bad', 5000);
           }
           this.resume();
         },
@@ -430,7 +433,7 @@
     streak(firstTry) {
       const st = this.state, before = M.streakMult(st.streak);
       const mult = M.bumpStreak(st, firstTry);
-      if (mult > before) { UI.toast('🔥 Safe-decision streak ×' + mult + ' — decision points multiplied!', 'good', 2600); H.audio.play('streak'); }
+      if (mult > before) { UI.toast(H.tf('🔥 Safe-decision streak ×{0} — decision points multiplied!', mult), 'good', 2600); H.audio.play('streak'); }
       else if (!firstTry && before > 1) UI.toast('Streak lost — take your time and think it through.', 'warn', 2400);
       return mult;
     },
@@ -442,9 +445,9 @@
       const missingTasks = lv.finish.requires.filter((id) => !(st.tasks[id] && st.tasks[id].done));
       if (missingPPE.length || missingTasks.length) {
         const parts = [];
-        if (missingPPE.length) parts.push('PPE: ' + missingPPE.map((p) => H.PPE[p].name).join(', '));
-        if (missingTasks.length) parts.push('tasks: ' + missingTasks.map((id) => H.TASKS[w.tasks.find((t) => t.id === id).type].name).join(', '));
-        this.once('finish', () => UI.toast('Not yet — still needed: ' + parts.join(' · '), 'warn', 4000), 4);
+        if (missingPPE.length) parts.push(H.tf('PPE: {0}', missingPPE.map((p) => H.tr(H.PPE[p].name)).join(', ')));
+        if (missingTasks.length) parts.push(H.tf('tasks: {0}', missingTasks.map((id) => H.tr(H.TASKS[w.tasks.find((t) => t.id === id).type].name)).join(', ')));
+        this.once('finish', () => UI.toast(H.tf('Not yet — still needed: {0}', parts.join(' · ')), 'warn', 4000), 4);
         return;
       }
       this.completeLevel();
@@ -464,7 +467,7 @@
       H.save.completeLevel(lv.id, result.medal, result.score, Array.from(st.ppe), { tokens: result.tokens, time: result.time });
       UI.hud(st, this.world, lv);
       const hasNext = !!H.LEVELS[lv.id + 1];
-      this.fx.title('MISSION COMPLETE', lv.name + ' — safety rating ' + result.rating + '%', { dur: 2.2, color: '#6ee7a5' });
+      this.fx.title('MISSION COMPLETE', H.tf('{0} — safety rating {1}%', H.tr(lv.name), result.rating), { dur: 2.2, color: '#6ee7a5' });
       this.fx.confetti(this.cam.x, this.cam.x + CFG.VIEW_W, 120, 160);
       setTimeout(() => UI.debrief(result, hasNext, (a) => {
         if (a === 'next') this.startFresh(lv.id + 1);
@@ -487,7 +490,7 @@
       this.fx.shake(11, 0.55); this.fx.puff(this.player.cx, this.player.y + 30, 12, '#ffffff');
       UI.prompt(null);
       H.audio.play('incident');
-      UI.banner('INCIDENT — ' + cause, lesson);
+      UI.banner(H.tf('INCIDENT — {0}', H.tr(cause)), lesson);
       UI.hud(st, this.world, this.level);
     },
     afterIncident() {
@@ -514,6 +517,7 @@
       UI.prompt(null);
       UI.pause((a) => {
         if (a === 'mute') { H.save.profile.muted = H.audio.toggle(); H.save.store(); UI.closeOverlay(); this.pause(); return; }
+        if (a === 'lang') { UI.closeOverlay(); H.setLang(H.isAr() ? 'en' : 'ar'); UI.hud(this.state, this.world, this.level); UI.zone(this.level, Math.max(0, this.zoneIdx)); this.pause(); return; }
         UI.closeOverlay();
         if (a === 'resume') this.resume();
         else if (a === 'checkpoint') { this.restartFromCheckpoint(); H.input.clear(); }
@@ -539,7 +543,8 @@
       for (const d of this.level.decor) if (vis(d.x, 420)) A.drawDecor(ctx, d, t, fireState);
       for (const g of w.gaps) if (vis(g.x0, g.x1 - g.x0)) A.drawGap(ctx, g, cam);
       for (const [a, b] of w.groundSegs) A.drawGround(ctx, a, b, cam);
-      for (const s of this.level.signs) if (vis(s.x - 120, 240)) A.drawSign(ctx, s);
+      const words = this.mode !== 'title' && this.mode !== 'menu';   // no signs or labels behind the start screens
+      if (words) for (const s of this.level.signs) if (vis(s.x - 120, 240)) A.drawSign(ctx, s);
       for (const c of w.catwalks) if (vis(c.x, c.w)) A.drawCatwalk(ctx, c);
       for (const m of w.movers) if (vis(m.x - 220, m.w + 440)) A.drawMover(ctx, m, t);
       for (const s of w.staticSolids) if (s.kind !== 'ground' && s.kind !== 'wall' && vis(s.x, s.w)) A.drawSolid(ctx, s);
@@ -560,9 +565,9 @@
       for (const v of w.vents) if (vis(v.x - 160, v.w + 320)) A.drawVent(ctx, v, t);
       // labels on top
       const near = this.near && this.near.obj;
-      for (const hz of w.hazards) if (vis(hz.x - 200, hz.w + 400)) A.drawHazardLabel(ctx, hz, t, near === hz);
-      for (const tk of w.tasks) if (vis(tk.x - 150, 300)) A.drawTaskLabel(ctx, tk, t, near === tk);
-      for (const g of w.gates) if (vis(g.x - 200, 400)) A.drawGateLabel(ctx, g);
+      if (words) for (const hz of w.hazards) if (vis(hz.x - 200, hz.w + 400)) A.drawHazardLabel(ctx, hz, t, near === hz);
+      if (words) for (const tk of w.tasks) if (vis(tk.x - 150, 300)) A.drawTaskLabel(ctx, tk, t, near === tk);
+      if (words) for (const g of w.gates) if (vis(g.x - 200, 400)) A.drawGateLabel(ctx, g);
       for (const s of w.sparkles) A.circle(ctx, s.x, s.y, 4 * (1 - s.t / 0.7) + 1, s.c, '#fff', 1);
       this.fx.draw(ctx, cam, CFG.VIEW_W);
       for (const p of w.popups) {
@@ -575,9 +580,7 @@
       }
       ctx.restore();
       A.drawForeground(ctx, this.scenery, cam);
-      // placeholder-art watermark (small, unobtrusive)
       this.fx.drawCard(ctx, CFG.VIEW_W, CFG.VIEW_H);
-      A.text(ctx, 'Placeholder vector art — replace with approved HSE Quest assets', CFG.VIEW_W - 8, CFG.VIEW_H - 10, { size: 10, color: 'rgba(255,255,255,0.85)', align: 'right', weight: '600' });
     },
     finishReady() {
       const st = this.state, lv = this.level;
